@@ -1,0 +1,93 @@
+/* Scoped operational forms; shared colors and input-field controls remain authoritative. */
+.mess-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 16px;
+}
+
+.mess-field-grid > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.mess-field-grid .input-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mess-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mess-form-actions > button {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.mess-fixed-contract {
+  max-width: 680px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.mess-fixed-contract > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mess-fixed-contract .modal-header,
+.mess-fixed-contract .modal-footer {
+  flex-shrink: 0;
+}
+
+.mess-fixed-contract .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mess-fixed-contract .modal-footer {
+  margin-top: 0;
+}
+
+.mess-contract-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.mess-field-grid > .mess-checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  grid-column: 1 / -1;
+}
+
+.mess-checkbox > input[type="checkbox"] {
+  width: auto;
+  min-width: 0;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.mess-attendance-date-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.mess-attendance-cell {
+  padding: 10px 16px;
+  text-align: center;
+}

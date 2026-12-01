@@ -1,0 +1,188 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Audit remediation interfaces",
+    "version": "2026-10-16",
+    "description": "Local implementations, not production or device acceptance. See the audit disposition register."
+  },
+  "paths": {
+    "/api/room-service/stays/{id}/guest-link": {
+      "post": {
+        "summary": "Replace a private active-stay capability",
+        "description": "Current staff/product/location access is required. Replaces the stored hash through compare-and-set. The secret is returned once, with no-store; concurrent state changes conflict. A lost response requires a deliberate new rotation, not assumption of rollback.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New fragment-based private guest path; do not log or cache"
+          },
+          "404": {
+            "description": "No active owned stay"
+          },
+          "409": {
+            "description": "Concurrent rotation/checkout conflict"
+          },
+          "503": {
+            "description": "Persistence unavailable; do not infer the old link remains active"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "402": {
+            "description": "Owning product access required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/restaurant/orders/{id}/print/{kind}": {
+      "get": {
+        "summary": "Download a bounded ESC/POS job for deliberate local printing",
+        "description": "Rechecks actual order location. KOT requires an accepted order. Downloading/submitting bytes never confirms a physical print, payment or financial posting. Reconcile before any reprint. Printable ASCII profile only.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "receipt",
+                "kot"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Non-cacheable ESC/POS byte file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Order access denied"
+          },
+          "409": {
+            "description": "Unaccepted order cannot produce a KOT"
+          },
+          "422": {
+            "description": "Unsupported text; use verified Unicode driver/PDF path"
+          },
+          "503": {
+            "description": "Source document could not be verified"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "402": {
+            "description": "Owning product access required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/menu/week": {
+      "delete": {
+        "summary": "Reject unsafe destructive menu cleanup",
+        "description": "Preserves linked menu, task and credit history. This is not an implemented archive workflow.",
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "weekStartDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "MENU_DELETION_DISABLED; no records changed"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "402": {
+            "description": "Owning product access required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

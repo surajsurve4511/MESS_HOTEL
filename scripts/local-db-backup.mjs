@@ -1,0 +1,20 @@
+/** Back up the existing Mess database without inheriting hosted connection settings. */
+import { parse } from 'dotenv';
+import { readFileSync, mkdirSync, chmodSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+const s = parse(readFileSync('.env.postgres.local'));
+if (!['127.0.0.1','localhost','::1'].includes(s.LOCAL_PG_HOST)) throw Error('Local host required');
+if (!s.LOCAL_PG_PASSWORD) throw Error('LOCAL_PG_PASSWORD is required');
+const directory = resolve('.local-db', new Date().toISOString().replaceAll(':','-'));
+mkdirSync(directory, { recursive: true, mode: 0o700 });
+const env = { PATH: process.env.PATH, LANG: 'C', PGHOST: s.LOCAL_PG_HOST, PGPORT: s.LOCAL_PG_PORT || '5432', PGUSER: s.LOCAL_PG_USER || 'postgres', PGPASSWORD: s.LOCAL_PG_PASSWORD, PGDATABASE: 'messmaster', PGCONNECT_TIMEOUT: '5', PGSSLMODE: 'disable' };
+const args = ['--no-password', '--format=custom', '--file', `${directory}/messmaster.dump`];
+const result = spawnSync('/usr/lib/postgresql/18/bin/pg_dump', args, { env, encoding: 'utf8' });
+if (result.status !== 0) throw Error('Local backup failed. Original database was not modified.');
+chmodSync(`${directory}/messmaster.dump`, 0o600);
+const check = spawnSync('/usr/lib/postgresql/18/bin/pg_restore', ['--list', `${directory}/messmaster.dump`], { env, encoding: 'utf8' });
+if (check.status !== 0) throw Error('Backup catalogue validation failed.');
+writeFileSync(`${directory}/manifest.json`, JSON.stringify({ database: 'messmaster', archive: 'messmaster.dump', format: 'custom', catalogueEntries: check.stdout.split('\n').filter(l=>l&&!l.startsWith(';')).length, createdAt: new Date().toISOString() }, null, 2), { mode: 0o600 });
+writeFileSync('.local-db/latest-backup', directory, { mode: 0o600 });
+console.log(`Backup created and archive catalogue verified: ${directory}/messmaster.dump`);

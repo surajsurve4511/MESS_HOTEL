@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-16",
+  "profile": "FIXED-PILOT",
+  "status": "implemented-unverified",
+  "production_certified": false,
+  "source_revision": "1fa881a997487b9ece7bf9337e9c8d44b7b521e4",
+  "working_tree": "pre-existing and new uncommitted changes; not a pinned release",
+  "migrations_installed": false,
+  "checks": [
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "test_files": 43,
+      "tests": 1161
+    },
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "test_files": 34,
+      "tests": 432
+    },
+    {
+      "command": "npm run build --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "notes": "TypeScript and production bundle; existing large-chunk warning remains."
+    },
+    {
+      "command": "npm run test:fixed-pilot-db",
+      "result": "PASS",
+      "environment": "temporary isolated local PostgreSQL, synthetic schema-shaped data only",
+      "covers": [
+        "existing contract/renewal/collection/cancellation/credit concurrency",
+        "atomic one-time redemption across counters",
+        "both cancellation/redemption race orders",
+        "preparation freeze and bounded late admission",
+        "immutable attendance and request replay",
+        "statement/session/redemption runtime response validation against SQL",
+        "archive completion, replay and original history retention",
+        "refund liability blocks archive through request/approval/dispatch until recorded return",
+        "durable inbox deduplication, expired lease recovery and stale/null lease denial",
+        "actual existing payment RPC activation and failed-application rollback",
+        "staff skip/attend changes count without repricing",
+        "staff access and invitation closeout retain audit history",
+        "archived owner session history read",
+        "waiting redemption is denied after staff grant revocation"
+      ]
+    },
+    {
+      "command": "npx vitest run --maxWorkers=1 src/tests/fixedPilot.unit.test.js (apps/api)",
+      "result": "PASS",
+      "tests": 12,
+      "notes": "Final focused response-validation and scope regressions, after full-suite run."
+    },
+    {
+      "command": "npm run docs:check && npm run check:structure; git diff --check",
+      "result": "PASS"
+    }
+  ],
+  "not_run": [
+    "actual installed-schema rollback rehearsal and migration installation",
+    "hosted API/workspace deployment and browser acceptance",
+    "phone QR scanner/camera decoding and touch/keyboard acceptance",
+    "real email confirmation/recovery and staff invitation acceptance",
+    "Razorpay test checkout/signed webhook/provider calls",
+    "serverless scheduler configuration and delivered operational alert",
+    "backup restore rehearsal",
+    "provider credential rotations",
+    "qualified tax/privacy/refund review and final GO record"
+  ],
+  "sha256": {
+    "database/migrations/035_fixed_meal_sessions.sql": "b5a48188810b876ff1c241f2597457ccd6b69af6bb039a22e68463dbfc3ac1a8",
+    "database/migrations/036_member_refunds.sql": "a0047cea0c928d3941825495b3460ac453cfeabf5cd2f920d7ac82751b432df4",
+    "database/migrations/037_fixed_statement_archive.sql": "66a3d354a8a29477dce11f77c7f8ca00054eb2f54724f57bca5c96f769328034",
+    "database/migrations/038_payment_event_inbox.sql": "3817ae960013a272e0410a15ccb81114e3a3ced642dbbf8f7a013bce9f432a3f",
+    "apps/api/src/tests/fixedPilot.rollback.sql": "2d5dcbdf4854a2da89b48be7c922f590bb9f25292bffd2811bd63d5e3aa62cc4",
+    "scripts/test-fixed-pilot-db.mjs": "c822b0d963ec4f0f869551e47682892b84be92110d2fc0d6ebeb86c13c99d0f0"
+  }
+}

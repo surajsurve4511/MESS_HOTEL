@@ -1,0 +1,60 @@
+{
+  "steps": [
+    {
+      "id": "project",
+      "tool": "project_create",
+      "args": {
+        "path": "/home/suraj/Suraj/MY_OS/MESS/demos/kdenlive/client-demo",
+        "name": "HospitalityOS Client Demo",
+        "settings": {
+          "fps": { "numerator": 25, "denominator": 1 },
+          "width": 1920,
+          "height": 1080,
+          "audioSampleRate": 48000,
+          "color": { "primaries": "bt709", "transfer": "bt709", "matrix": "bt709", "range": "limited" },
+          "exportDefaults": { "profile": "mezzanine-ffv1", "videoCodec": "ffv1", "audioCodec": "pcm_s16le" }
+        }
+      }
+    },
+    {
+      "id": "footage",
+      "tool": "media_import",
+      "args": {
+        "projectId": { "$ref": "project.id" },
+        "expectedRevision": { "$ref": "project.revision" },
+        "paths": ["/home/suraj/Suraj/MY_OS/MESS/demos/client-demo.mp4"],
+        "mode": "external"
+      }
+    },
+    {
+      "id": "timeline",
+      "tool": "timeline_add_clips",
+      "args": {
+        "projectId": { "$ref": "project.id" },
+        "expectedRevision": { "$ref": "footage.revision" },
+        "requests": [{ "assetId": { "$ref": "footage.imported.0.id" }, "sourceIn": 0, "sourceOut": 665, "linkedAv": false }],
+        "options": { "mode": "append" }
+      }
+    },
+    {
+      "id": "title",
+      "tool": "text_edit",
+      "args": {
+        "projectId": { "$ref": "project.id" },
+        "expectedRevision": { "$ref": "timeline.revision" },
+        "action": "add",
+        "items": [{ "start": 12, "end": 87, "text": "HospitalityOS | Client walkthrough", "style": { "fontSize": 7, "x": 0.06, "y": 0.05, "width": 0.55 } }]
+      }
+    },
+    {
+      "id": "validation",
+      "tool": "project_validate",
+      "args": { "projectId": { "$ref": "project.id" } }
+    },
+    {
+      "id": "timelineExport",
+      "tool": "interchange_export",
+      "args": { "projectId": { "$ref": "project.id" }, "format": "kdenlive", "outputName": "hospitalityos-client-demo" }
+    }
+  ]
+}

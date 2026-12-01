@@ -1,0 +1,505 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Guest order capability boundary",
+    "version": "2026-10-09",
+    "description": "Minimal capability-bound status/feedback and atomic guest acceptance. Forward restaurant_business_integrity SQL is required; production rollout and manual acceptance are pending."
+  },
+  "servers": [
+    {
+      "url": "/api/public/restaurant"
+    }
+  ],
+  "paths": {
+    "/order/{orderId}/status": {
+      "get": {
+        "security": [
+          {
+            "qrCapability": []
+          }
+        ],
+        "summary": "Read minimal status for the current persisted guest session",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current matching order status",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Requires signed session/table/location binding, original expiry and current product access. Active sessions retain normal scope. A session explicitly closed by settlement permits only its own paid/completed orders; revoked, expired or historical unclassified closed sessions remain denied. No new-order authority is granted."
+      }
+    },
+    "/feedback": {
+      "post": {
+        "security": [
+          {
+            "qrCapability": []
+          }
+        ],
+        "summary": "Submit bounded feedback for an order in the current guest session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Feedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Feedback persisted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request denied or verification unavailable; no private persistence details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Requires signed session/table/location binding, original expiry and current product access. Active sessions retain normal scope. A session explicitly closed by settlement permits only its own paid/completed orders; revoked, expired or historical unclassified closed sessions remain denied. No new-order authority is granted."
+      }
+    },
+    "/order": {
+      "post": {
+        "security": [
+          {
+            "qrCapability": []
+          }
+        ],
+        "summary": "Create a QR order or return a currently session-scoped replay receipt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored currently session/table/location-scoped replay; no post-order session write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderReceipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Existing fresh-order response; full session linking/atomicity acceptance remains open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid items/key; retry key must be nonblank string <=200 characters if supplied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/closed/expired session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Business or restaurant product inactive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session order quota reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Table not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORDER_REPLAY_SCOPE_CONFLICT or location/table conflict; no private receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds retained 20,000-character guard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Session rate/table cooldown exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled order/service failure; committed-result recovery still needs reconciliation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ORDER_REPLAY_UNAVAILABLE or ORDER_RESULT_UNAVAILABLE; session verification may also be unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "One session-bound transaction commits order/price snapshots, session linkage and count. Session/table locks serialize acceptance with settlement; retry key and normalized request payload must match the original session. Same-payload retry returns its receipt even at quota or during cooldown. New requests remain quota/cooldown gated; no follow-up linkage writes. Historical requests without a stored payload conflict for reconciliation. Missing transaction returns 503."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "qrCapability": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Signed QR-session JWT",
+        "description": "Current persisted session/table/location binding and expiry are rechecked; order/table IDs alone do not authorize."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orderId",
+          "status",
+          "etaMins"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "etaMins": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0
+          }
+        }
+      },
+      "Feedback": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "rating"
+        ],
+        "description": "Additional scope fields are ignored; stored capability predicates control authority. Complete deduplication/moderation remains open.",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comments": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        }
+      },
+      "OrderReceipt": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "deduplicated"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "deduplicated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "description": "Existing ordering input; IDs supplied for table/location/session do not override the session. Full price/modifier/atomicity acceptance remains open.",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "dishId",
+                "quantity"
+              ],
+              "properties": {
+                "dishId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "string",
+                      "description": "Legacy parseInt compatibility; strict type validation remains open"
+                    }
+                  ]
+                },
+                "variantName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "modifiers": {
+                  "type": "array",
+                  "items": {}
+                },
+                "notes": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "task": "IMP-02",
+  "slice": "guest-order-capability",
+  "recorded_at": "2026-10-08T15:38:05.862536+00:00",
+  "revision": "Inherited dirty tree; fingerprints identify reviewed sources, no clean release artifact",
+  "source_sha256": {
+    "apps/api/src/products/restaurant/guestSession.js": "0c45c3e23fa53ff5c80b51c133ee797fa2f54c702d0af2ae9589144bb6a7ec53",
+    "apps/api/src/products/restaurant/guestOrders.routes.js": "aab125a07c4d383d602c671fbec5318b9f4ef244d8753acb04cf25a3b96abb36",
+    "apps/api/src/products/restaurant/guest.routes.js": "210d0af88e226bb5634f295c789802f95b23e7213741fa00d69ebbc7d0bf3a37",
+    "apps/api/src/tests/guestAuthority.unit.test.js": "b27835fd74039b757e1f2e2b33fe8f4b5d45439ded279d450649a248cf5388ee",
+    "apps/api/src/lib/session.js": "0df35e0e41667962c18afac92199e10a702742531954acb1920d08f3febe0c34",
+    "apps/api/src/platform/subscriptions/products.js": "8c1962616be695a211b56cbb777cc193315d81490778f3608a53273d7147022c",
+    "apps/workspace/src/hooks/guestOrderClient.ts": "e8c71f18ea8c6f084f812127eb428b76de322820ee23af75a0b8166d86a68a85",
+    "apps/workspace/src/hooks/guestOrderClient.unit.test.ts": "86bdd6fad7612a73895a311168548df89199ac1f55c058aec4fd2abd072767d8",
+    "apps/workspace/src/hooks/useRealtime.tsx": "646e5e86c7f271ac442bf340f6d5cb6f5b01f3078694836ccd31b8a270c5c4c4",
+    "apps/workspace/src/hooks/useQRSession.ts": "4cc812d49e3e145408ce6a832c53db530990f64ccdb4b84d8dd61cfb57159375",
+    "apps/workspace/src/pages/customer/QRMenuPage.tsx": "2a54a8fb2fdf7b50098d2bb616a82d551f54bb5fb0cb8858216273807d144826",
+    "database/migrations/009_realtime_fix.sql": "42af1a7ad7a956f51aff8d178fbb1b823e9b7f456eeae05e0269bd79be3a3377",
+    "database/proposals/guest_order_access.sql": "47432d059b03b29acb92d17bab4efa3db4b7db2fc11111d499c447466f48c432",
+    "scripts/test-guest-order-db.mjs": "249237d7d6377db43ac9e154d282dc24565861f142dc2b045bfa92db58504754",
+    "apps/api/package.json": "9fcd7ed6f5a5e5199886210208efa96784811169627f558ceaafe5dc5483ef96",
+    "apps/workspace/package.json": "e3ed3d916389f601cacd9a0fe84f53e438f8ff7789d278904d325a93be33c1fc",
+    "package.json": "5ddc2c5987be56611e87e0920a33e3ac30a28c0374072cc11f7db7d412087919"
+  },
+  "installed_migrations": "029-031 unchanged; no remote state verification in this slice. Guest-order proposal is unnumbered and NOT installed.",
+  "environment": "Single-worker synthetic/mock Express and client tests; isolated native PostgreSQL with TCP disabled; no provider or browser",
+  "checks": [
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 692,
+      "files": 24,
+      "new_guest_tests": 51
+    },
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "tests": 164,
+      "files": 15,
+      "new_guest_tests": 18
+    },
+    {
+      "command": "node scripts/test-guest-order-db.mjs",
+      "result": "PASS",
+      "assertions": 20,
+      "sandbox_note": "Initial sandbox socket startup failed; approved socket-only rerun passed and cleaned up its temporary cluster."
+    },
+    {
+      "command": "node --max-old-space-size=384 node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/workspace/tsconfig.app.json",
+      "result": "PASS"
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "active_documents": 32,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run check:structure",
+      "result": "PASS",
+      "source_files": 311
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "artifact": "docs/generated/index.html"
+    },
+    {
+      "command": "node --check on guestSession, guestOrders.routes, guest.routes and native test harness",
+      "result": "PASS"
+    },
+    {
+      "command": "Focused ESLint on guestOrderClient and its unit suite",
+      "result": "PASS"
+    },
+    {
+      "command": "Verify SHA-256 against source_sha256",
+      "result": "PASS",
+      "matched_files": 17
+    }
+  ],
+  "not_run": [
+    "Remote installed-history/schema/role preflight, promotion, rehearsal or installation",
+    "Actual hosted PostgREST/GraphQL/RPC denial and service ordering",
+    "Existing anonymous/staff realtime channel revocation and event privacy",
+    "Browser/mobile manual tracking and feedback",
+    "Static-QR seating issuance, historical session storage and full order/payment acceptance"
+  ],
+  "production_certified": false,
+  "parent_status": "in-progress"
+}

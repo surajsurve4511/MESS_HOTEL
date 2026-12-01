@@ -1,0 +1,43 @@
+-- Synthetic rollback-only receipt and scope assertions. Codex, 2026-10-03.
+BEGIN;
+DO $$ DECLARE actor UUID:=gen_random_uuid(); staff UUID:=gen_random_uuid(); org UUID; site UUID:=gen_random_uuid();
+ other UUID:=gen_random_uuid(); bill UUID:=gen_random_uuid(); role UUID; request UUID:=gen_random_uuid(); receipt JSONB;
+BEGIN
+ INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data) VALUES(actor,actor::TEXT||'@example.invalid',now(),
+ jsonb_build_object('name','TEST ONLY receipts','org_name','TEST ONLY receipts','business_tag','tst-'||actor,'product','mess'));
+ org:=(public.bootstrap_owner_workspace(actor)->>'org_id')::UUID;
+ UPDATE public.organizations SET approval_status='active' WHERE id=org;
+ INSERT INTO public.profiles(id,org_id,name) VALUES(staff,org,'TEST ONLY branch manager');
+ INSERT INTO public.messes(id,org_id,name) VALUES(site,org,'TEST ONLY permitted'),(other,org,'TEST ONLY unassigned');
+ SELECT id INTO role FROM public.roles WHERE org_id=org AND name='manager';
+ INSERT INTO public.user_mess_roles(user_id,mess_id,role_id) VALUES(staff,site,role);
+ INSERT INTO public.product_subscriptions(org_id,product_id,status,current_period_end) VALUES(org,'mess','trial',now()+interval '1 day');
+ INSERT INTO public.invoices(id,mess_id,amount_due,status) VALUES(bill,other,30,'generated');
+ BEGIN PERFORM public.record_member_collection(org,staff,bill,request,1000,'cash',NULL); RAISE EXCEPTION 'TEST borrowed branch role';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'COLLECTION_ACCESS_DENIED' THEN RAISE; END IF; END;
+ ASSERT NOT EXISTS(SELECT 1 FROM public.payments WHERE invoice_id=bill),'denial wrote payment';
+ UPDATE public.invoices SET mess_id=site WHERE id=bill;
+ receipt:=public.record_member_collection(org,staff,bill,request,1001,'cash',NULL);
+ ASSERT receipt->>'remainingPaise'='1999' AND receipt->>'evidence'='staff_recorded' AND receipt->>'status'='partial','incorrect partial receipt';
+ ASSERT (public.record_member_collection(org,staff,bill,request,1001,'cash',NULL)->>'replayed')='true','retry did not replay';
+ ASSERT (SELECT count(*) FROM public.payments WHERE invoice_id=bill)=1,'duplicate receipt';
+ BEGIN PERFORM public.record_member_collection(org,staff,bill,request,1002,'cash',NULL); RAISE EXCEPTION 'TEST reused key';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'IDEMPOTENCY_CONFLICT' THEN RAISE; END IF; END;
+ BEGIN PERFORM public.record_member_collection(org,actor,bill,gen_random_uuid(),2000,'cash',NULL); RAISE EXCEPTION 'TEST overpayment';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'AMOUNT_EXCEEDS_BALANCE' THEN RAISE; END IF; END;
+ BEGIN PERFORM public.record_member_collection(org,actor,bill,gen_random_uuid(),100,'upi',NULL); RAISE EXCEPTION 'TEST missing reference';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'REFERENCE_REQUIRED' THEN RAISE; END IF; END;
+ PERFORM public.begin_location_closing(org,actor,site,gen_random_uuid(),'TEST ONLY close with invoice');
+ receipt:=public.record_member_collection(org,actor,bill,gen_random_uuid(),1999,'upi','TEST ONLY received');
+ ASSERT receipt->>'remainingPaise'='0' AND receipt->>'status'='paid','closing collection failed';
+ ASSERT (SELECT status FROM public.invoices WHERE id=bill)='paid','invoice status did not commit';
+ ASSERT (SELECT sum(amount) FROM public.payments WHERE invoice_id=bill)=30,'paise arithmetic incorrect';
+ BEGIN UPDATE public.payments SET amount=1 WHERE invoice_id=bill; RAISE EXCEPTION 'TEST receipt mutable';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'RECEIPT_IMMUTABLE' THEN RAISE; END IF; END;
+ ASSERT NOT has_function_privilege('authenticated','public.record_member_collection(uuid,uuid,uuid,uuid,bigint,text,text)','EXECUTE'),'browser can forge actor';
+ ASSERT has_function_privilege('service_role','public.record_member_collection(uuid,uuid,uuid,uuid,bigint,text,text)','EXECUTE'),'API cannot collect';
+ ASSERT NOT has_table_privilege('service_role','public.payments','INSERT'),'legacy API bypass';
+ ASSERT NOT has_table_privilege('authenticated','public.payments','INSERT'),'browser bypass';
+ ASSERT NOT has_table_privilege('service_role','public.member_collection_requests','INSERT'),'receipt forgery';
+END; $$;
+ROLLBACK;

@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-15",
+  "scope": "Current persisted business-owner and recent-MFA HTTP/UI slice for all team routes, fixed-contract cancellations and fee credits; shared injected authenticator helper",
+  "source_sha256": {
+    "packages/ui/authenticator.ts": "3bd53dcbbf708e63c7605a3dd2acc7e4a2058bb8f1fe4dce5c889ee6c85aa185",
+    "packages/contracts/src/ownerSecurity.js": "4b11cbc426b0e543da6ade319ecef602e738f16a27e81c05cb72c1e831dc8a0d",
+    "apps/admin/src/lib/mfa.ts": "733a39162fc58f334d6a8e911686eb0e5795a566c1f0d7f394f3c59db8d80794",
+    "apps/api/src/platform/team/team.routes.js": "3cd6a9e1e928d3068b7da15048de7dc84bb03d0526ce89c258d01b228a146fce",
+    "apps/api/src/products/mess/fixedContracts.routes.js": "0f6e0ae4384c9e143eaa3c4b937d59d60213386c38e90156280dfcb33bcb11cf",
+    "apps/api/src/tests/ownerMfa.unit.test.js": "294b62184e839dd5114e6c6c2a8ef8f5b8ca61f7b2a0f6a7d361222883c371f7",
+    "apps/workspace/src/features/products/api.ts": "4375bc7edeb4847671bdcc7a35f92d069eee3add4492baa8533eca75aebac75a",
+    "apps/workspace/src/platform/identity/OwnerSecurityGate.tsx": "e15492ea680f8d8575bcbb5ccf0d820144bfa7361e9796087cd25437e44574e6",
+    "apps/workspace/src/platform/identity/ownerSecurityWatcher.ts": "5d0bcbb4133659b16c25ae299a02f4c4a7338dc297ab0d7713f70f2aa42625e7",
+    "apps/workspace/src/platform/identity/ownerSecurityWatcher.unit.test.ts": "1c3a1002efcf3b8d9a35bb18a1e15dc541712c8e16a6a508f2ac46bbbc2ed91a",
+    "apps/workspace/src/platform/identity/authenticator.unit.test.ts": "105e9d1633e2288e98d847cd880379f2642f2b77242f462a5e25a9842c531cad",
+    "apps/workspace/src/platform/identity/ownerSecurityTransport.unit.test.ts": "bf46c108234ea8910dacc9eb3143cea44e546899c258c077d7347fe959f65a45",
+    "apps/workspace/src/platform/identity/OwnerSecurityGate.unit.test.tsx": "cff48eff1062b5ecb64ecc7febed0f7c14677429f94c43c48cd9745119918b4a",
+    "apps/workspace/src/platform/team/TeamPage.tsx": "fe11ddc57a3ea06b72000caebdfffaade48d0a4ec377201108e48984fbd6316a",
+    "apps/workspace/src/products/mess/CancellationModal.tsx": "bc34139e70bf4491d85500d609468a83b33e75db9fe1ab872f89655596c8021a",
+    "apps/workspace/src/products/mess/CreditNoteControl.tsx": "d8ccabfde4c9f3bf3ce14f980eb5806b800cbbd20ff5f2924d1ff6dd7790f5c5",
+    "apps/workspace/src/platform/identity/ownerSecurityClient.ts": "ddf74bd91a421532c438edbcaf498fc5b7148001dfc5de965c8c78c1d2bf8e82",
+    "apps/workspace/src/platform/identity/ownerSecurityClient.unit.test.ts": "e92edacb8550f75082c0661336baf7b364afd3dc5b60c421dfeb89ebcee7d511"
+  },
+  "checks": {
+    "api_unit_tests": 1057,
+    "api_files": 36,
+    "workspace_unit_tests": 407,
+    "workspace_files": 32,
+    "focused_owner_and_admin_api_tests": 34,
+    "workspace_typecheck": "PASS (512 MiB cap)",
+    "admin_typecheck": "PASS via workspace compiler",
+    "changed_workspace_eslint": "PASS",
+    "docs_and_register": "PASS",
+    "structure_source_files": 386,
+    "changed_admin_eslint": "PASS",
+    "publication_guard_tests": 5,
+    "publication_candidate_files": 755
+  },
+  "migration_required": false,
+  "remote_operations_performed": false,
+  "hosted_or_provider_mfa_journeys": "NOT RUN",
+  "manual_device_acceptance": "NOT RUN",
+  "limitations": [
+    "Other sensitive owner operations, durable denied-outcome audit, audited recovery and tenant/ticket-scoped support remain incomplete.",
+    "Existing transaction audit and idempotency preserved; no transaction-time MFA assurance recheck after lock waits added.",
+    "Compatible API/client deployment and actual factor enrollment/challenge acceptance remain unverified."
+  ],
+  "production_certified": false
+}

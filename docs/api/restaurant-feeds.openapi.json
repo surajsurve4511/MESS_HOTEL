@@ -1,0 +1,329 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Restaurant staff feed authority",
+    "version": "2026-10-09",
+    "description": "Partial IMP-02 contract for existing read APIs. Current persisted operating location authority is checked per request; complete action policies remain open. Staff clients use serial ten-second API polling. Three unnumbered SQL access proposals remain uninstalled. No hosted/realtime/SLA or paid-release certification. Follow-on responses now include current location-specific order allowed_transitions and KDS can_update_status hints; all mutations independently reauthorize."
+  },
+  "servers": [
+    {
+      "url": "/api/restaurant"
+    }
+  ],
+  "security": [
+    {
+      "staffBearer": []
+    }
+  ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "summary": "Read orders within current operating locations",
+        "description": "An explicit messId requires current operating access. Otherwise current grants intersect the business locations; no grants returns an empty array. Existing exact status/orderType and legacy date filters are retained; status=active is not expanded into a lifecycle set. Newest first, capped at 100; pagination/completeness and business date semantics remain open. The active filter includes legacy active plus pending, confirmed, preparing, partially_ready, ready, served, bill_requested and billed; it is not a literal stored status.",
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized legacy rows. The staff client validates unique identities and selected location before adoption; complete display schemas and pagination remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScopedRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid location request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Business/product unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current operating authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Location unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Persistence/verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Shared authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kot": {
+      "get": {
+        "summary": "Read kitchen tickets within the selected operating location",
+        "description": "Requires messId. Existing new/acknowledged/preparing status filter, oldest first. No explicit pagination; provider row limits and full ticket lifecycle acceptance remain open.",
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized legacy rows. The staff client validates unique identities and selected location before adoption; complete display schemas and pagination remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScopedRow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid location request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Business/product unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current operating authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Location unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Persistence/verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Shared authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Current application API credential; authentication, active business/product and persisted location authority apply. Coarse operating roles are retained; IDs alone do not authorize."
+      }
+    },
+    "schemas": {
+      "ScopedRow": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "mess_id",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mess_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "created_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_transitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Orders only: current lifecycle intersected with current row-location permission; absent means no mutation UI."
+          },
+          "can_update_status": {
+            "type": "boolean",
+            "description": "KDS only: explicit current row-location kitchen permission hint; absent means no mutation UI."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

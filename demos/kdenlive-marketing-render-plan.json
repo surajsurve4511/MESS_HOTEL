@@ -1,0 +1,10 @@
+{
+  "steps": [
+    { "id": "project", "tool": "project_open", "args": { "path": "/home/suraj/Suraj/MY_OS/MESS/demos/kdenlive/marketing-demo" } },
+    { "id": "preview", "tool": "preview_submit", "args": { "projectId": { "$ref": "project.id" }, "kind": "frame", "start": 60 } },
+    { "id": "previewComplete", "waitJob": { "$ref": "preview.id" }, "timeoutMs": 180000 },
+    { "id": "render", "tool": "render_submit", "args": { "projectId": { "$ref": "project.id" }, "profileId": "youtube-1080p", "outputName": "hospitalityos-marketing-demo-final" } },
+    { "id": "renderComplete", "waitJob": { "$ref": "render.id" }, "timeoutMs": 600000 },
+    { "id": "verification", "tool": "job_verify", "args": { "jobId": { "$ref": "render.id" } } }
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "steps": [{ "id": "jobs", "tool": "job_list", "args": {} }]
+}

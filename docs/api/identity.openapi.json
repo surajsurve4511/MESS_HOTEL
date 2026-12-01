@@ -1,0 +1,286 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HospitalityOS verified account setup",
+    "version": "1.0.0",
+    "description": "One-time progressive owner setup and owner-only setup read. Supabase signup/signin/recovery use Supabase Auth directly. Legacy /api/auth/business-setup alias has the same guards."
+  },
+  "paths": {
+    "/api/v1/identity/business-setup": {
+      "post": {
+        "operationId": "completeOwnerBusinessSetup",
+        "summary": "Complete or recover confirmed owner signup",
+        "description": "Verified confirmed Auth UUID supplies authority. Identity is the durable one-time request key; retry returns the established business/settings without overwriting it. Staff-linked identities cannot create/move a business. The atomic service-only transaction snapshots timezone/billing contact and provisions one canonical owner business with pending approval. Existing memberships/terms are preserved. New owners' /api/auth/me returns 409 BUSINESS_SETUP_REQUIRED until this explicit step.",
+        "security": [
+          {
+            "supabaseBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Previously created business/setup retained",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "error"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SetupResult"
+                    },
+                    "error": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "One business/profile and immutable initial setup settings; no approval, location seed or paid access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "error"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SetupResult"
+                    },
+                    "error": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or unexpected authority overrides"
+          },
+          "401": {
+            "description": "Missing, malformed, expired or rejected session"
+          },
+          "403": {
+            "description": "Email confirmation required, unavailable account, or owner-only read denied"
+          },
+          "409": {
+            "description": "BUSINESS_SETUP_REQUIRED, INVITATION_REQUIRED, BUSINESS_TAG_TAKEN, DIRECTORY_IDENTITY_CONFLICT, MEMBERSHIP_ALREADY_ATTACHED or WORKSPACE_REPAIR_REQUIRED; no identity is merged or moved"
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded"
+          },
+          "503": {
+            "description": "Auth, database, RPC or verified response unavailable; retry the same account and details"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getOwnerBusinessSetup",
+        "summary": "Read current business's recorded billing/timezone setup",
+        "description": "Confirmed Supabase identity and current business membership required. Owner-only API read; direct browser table access is denied. Returns settings:null when no initial snapshot is recorded, not fabricated defaults. Never selects another business from a caller ID. Both operations return Cache-Control:no-store.",
+        "security": [
+          {
+            "supabaseBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current owner business and recorded settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "organizationId",
+                    "settings"
+                  ],
+                  "properties": {
+                    "organizationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "required": [
+                        "timezone",
+                        "billingEmail"
+                      ],
+                      "properties": {
+                        "timezone": {
+                          "type": "string",
+                          "enum": [
+                            "Asia/Kolkata",
+                            "UTC"
+                          ]
+                        },
+                        "billingEmail": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 254
+                        }
+                      },
+                      "additionalProperties": false,
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or unexpected authority overrides"
+          },
+          "401": {
+            "description": "Missing, malformed, expired or rejected session"
+          },
+          "403": {
+            "description": "Email confirmation required, unavailable account, or owner-only read denied"
+          },
+          "409": {
+            "description": "BUSINESS_SETUP_REQUIRED, INVITATION_REQUIRED, BUSINESS_TAG_TAKEN, DIRECTORY_IDENTITY_CONFLICT, MEMBERSHIP_ALREADY_ATTACHED or WORKSPACE_REPAIR_REQUIRED; no identity is merged or moved"
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded"
+          },
+          "503": {
+            "description": "Auth, database, RPC or verified response unavailable; retry the same account and details"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "supabaseBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Supabase access token"
+      }
+    },
+    "schemas": {
+      "SetupInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "businessName",
+          "businessTag",
+          "product",
+          "phone",
+          "timezone",
+          "billingEmail"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "businessName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "businessTag": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "mess",
+              "restaurant",
+              "room_service"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "Asia/Kolkata",
+              "UTC"
+            ]
+          },
+          "billingEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetupResult": {
+        "type": "object",
+        "required": [
+          "profileId",
+          "organizationId",
+          "created",
+          "settings"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "settings": {
+            "type": "object",
+            "required": [
+              "timezone",
+              "billingEmail"
+            ],
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "enum": [
+                  "Asia/Kolkata",
+                  "UTC"
+                ]
+              },
+              "billingEmail": {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

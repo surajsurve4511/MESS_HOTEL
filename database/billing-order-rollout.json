@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "status": "uninstalled",
+  "baseline_sha256": "8a57bb8dcbb353fdb8c9da53e99898f5dce10d74f455e7ffb06ceeb07c0a0082",
+  "proposal_sha256": {
+    "restaurant_staff_acceptance": "6873c928472d5ef5da98286990a91fc6b614805035bd39ea72b671cfc76f6e24",
+    "legacy_invoice_generation": "0c3bdf8906e4c3e1bd0ae3e695170887e87eafa87e5cd68dc1b47c9ec63b40eb",
+    "restaurant_sequence_width": "f3a9c2c1363e0c61ad57d748edaad58b95c29ecc4c60e28a96efd1690e7d7892"
+  },
+  "combined_sha256": "f5eb80597e850b536b7fc1a45855854942f548fdcbf950a88275e3f256bacc16",
+  "function_source_sha256": {
+    "restaurant_confirm_order": "ea928916d6ce6aba6a1ef1f34692fe47e3662c00e2784dd16694bca82f9227d4",
+    "restaurant_create_staff_order": "85c97354a4360258f8671367ec0cb7d3a16925771807dd6e982e66da75c0a732",
+    "restaurant_cancel_staff_order_request": "6716f738f0a4a8d565a2bb836c3d7346cc4a1a95f10a6c9b9d7bae93f6dd97bd",
+    "generate_legacy_member_invoice": "027f0559d55d99dc2624a4d334ab4dd18139ea763e1d3f61ac0eec2ba1bb901c",
+    "create_qr_order": "b9c08de64993e5a0c42172a3d0311cbf9d19605351ef7fbc6458d53076f72843"
+  },
+  "event_triggers": [
+    {
+      "name": "issue_graphql_placeholder",
+      "event": "sql_drop",
+      "tags": [
+        "DROP EXTENSION"
+      ],
+      "enabled": "O",
+      "function": "set_graphql_placeholder",
+      "schema": "extensions",
+      "sourceSha256": "80e0c97f0a475697c1b517e0d27887bfa0c2baf138229735a58a345d2168505b",
+      "definitionSha256": "b0cadab880dc68f569b3e01057dc6f5acee9d05e122de6f4256130ae330bbcec",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    },
+    {
+      "name": "issue_pg_cron_access",
+      "event": "ddl_command_end",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "enabled": "O",
+      "function": "grant_pg_cron_access",
+      "schema": "extensions",
+      "sourceSha256": "00db212b76cecd4b0794b2f20c414ab4988d675959747cd12d3eb4c6d6736f38",
+      "definitionSha256": "eb3fa2e82a0135bc04a6236f93331911861c91b45d72cba5d9c03c1be2c34b4c",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    },
+    {
+      "name": "issue_pg_graphql_access",
+      "event": "ddl_command_end",
+      "tags": [
+        "CREATE FUNCTION"
+      ],
+      "enabled": "O",
+      "function": "grant_pg_graphql_access",
+      "schema": "extensions",
+      "sourceSha256": "03de03bb70da1d448f7a674215d1b63a924dc7115db657dae34b1aa8977e030e",
+      "definitionSha256": "9ec845adab4ba00bbf7740458b6c4461094697023f0f7adc693b373e2ea54f68",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    },
+    {
+      "name": "issue_pg_net_access",
+      "event": "ddl_command_end",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "enabled": "O",
+      "function": "grant_pg_net_access",
+      "schema": "extensions",
+      "sourceSha256": "754e58111dbe32030af4d91591dfd78cb3cf8e8f4f56a5fcc199bb0cf7f4ac2b",
+      "definitionSha256": "e38c4060751c9695123350596f1cb0d0c943015f3267a2a455d8efe02c711184",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    },
+    {
+      "name": "pgrst_ddl_watch",
+      "event": "ddl_command_end",
+      "tags": null,
+      "enabled": "O",
+      "function": "pgrst_ddl_watch",
+      "schema": "extensions",
+      "sourceSha256": "de987df746eb39647098459e7993bd8595e592969b0cd647828a3d13d37cffe0",
+      "definitionSha256": "2b4b5d702ddf70fbd1a05c9825f9f9016d5c0ef97dd3df5f5b012ea23d9b94b1",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    },
+    {
+      "name": "pgrst_drop_watch",
+      "event": "sql_drop",
+      "tags": null,
+      "enabled": "O",
+      "function": "pgrst_drop_watch",
+      "schema": "extensions",
+      "sourceSha256": "791b41f0632fc86e0fc86a303ec0fd710c4e2ecf947a23422dae2b7a2c122f1d",
+      "definitionSha256": "3a2696133853e17a0456cbfbb233a03815f50895492143e84df983b558d76593",
+      "language": "plpgsql",
+      "definer": false,
+      "config": [
+        "search_path=\"\""
+      ],
+      "owner": "supabase_admin"
+    }
+  ]
+}

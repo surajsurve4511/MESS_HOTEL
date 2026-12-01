@@ -1,0 +1,135 @@
+{
+  "assets": [
+    {
+      "id": "29d9620b-2cfb-449b-9c09-634d7a7787a9",
+      "kind": "video",
+      "location": {
+        "kind": "external",
+        "path": "/home/suraj/Suraj/MY_OS/MESS/demos/client-demo.mp4"
+      },
+      "name": "client-demo.mp4",
+      "probe": {
+        "audio": null,
+        "durationFrames": 665,
+        "durationSeconds": 26.6,
+        "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+        "sizeBytes": 2014550,
+        "video": {
+          "codec": "h264",
+          "colorPrimaries": null,
+          "colorSpace": null,
+          "colorTransfer": null,
+          "frameRate": {
+            "denominator": 1,
+            "numerator": 25
+          },
+          "height": 1080,
+          "pixelFormat": "yuv420p",
+          "rotation": 0,
+          "variableFrameRate": true,
+          "width": 1920
+        }
+      },
+      "sha256": "140504ab45aee8922cebf70265854c7fad89dc69abd110c99fd3d2bbb335ebc4"
+    }
+  ],
+  "captions": [],
+  "createdAt": "2026-11-21T16:52:11.657Z",
+  "id": "c071d0fc-81ad-42c8-a721-94fbbe704b7a",
+  "markers": [],
+  "masterEffects": [],
+  "name": "HospitalityOS Client Demo",
+  "revision": 3,
+  "schemaVersion": 2,
+  "settings": {
+    "audioSampleRate": 48000,
+    "color": {
+      "matrix": "bt709",
+      "primaries": "bt709",
+      "range": "limited",
+      "transfer": "bt709"
+    },
+    "exportDefaults": {
+      "audioCodec": "pcm_s16le",
+      "profile": "mezzanine-ffv1",
+      "videoCodec": "ffv1"
+    },
+    "fps": {
+      "denominator": 1,
+      "numerator": 25
+    },
+    "height": 1080,
+    "width": 1920
+  },
+  "texts": [
+    {
+      "end": 87,
+      "id": "11a7e1b2-6833-49c3-a96c-3ed6eed712c9",
+      "start": 12,
+      "style": {
+        "backgroundColor": "#00000000",
+        "color": "#ffffffff",
+        "fontFamily": "Sans",
+        "fontSize": 7,
+        "height": 0.15,
+        "horizontalAlign": "center",
+        "preset": "default",
+        "verticalAlign": "middle",
+        "width": 0.55,
+        "x": 0.06,
+        "y": 0.05
+      },
+      "text": "HospitalityOS | Client walkthrough"
+    }
+  ],
+  "tracks": [
+    {
+      "clips": [
+        {
+          "assetId": "29d9620b-2cfb-449b-9c09-634d7a7787a9",
+          "audio": {
+            "muted": false,
+            "pan": 0,
+            "volume": 1
+          },
+          "crop": {
+            "bottom": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0
+          },
+          "effects": [],
+          "id": "f4338ba7-3b33-4d21-9edf-c479e65d567c",
+          "linkedClipIds": [],
+          "name": "client-demo.mp4",
+          "opacity": 1,
+          "propertyKeyframes": {},
+          "sourceIn": 0,
+          "sourceOut": 665,
+          "speed": {
+            "denominator": 1,
+            "numerator": 1
+          },
+          "timelineStart": 0,
+          "transform": {
+            "height": 1,
+            "rotation": 0,
+            "width": 1,
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "effects": [],
+      "hidden": false,
+      "id": "ecd40699-2ad2-46b0-a7b9-4c834ad80a5f",
+      "kind": "video",
+      "locked": false,
+      "muted": false,
+      "name": "V1",
+      "syncLocked": true
+    }
+  ],
+  "transitions": [],
+  "updatedAt": "2026-11-21T16:52:13.131Z"
+}

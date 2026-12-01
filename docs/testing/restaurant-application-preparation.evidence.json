@@ -1,0 +1,128 @@
+{
+  "date": "2026-10-09",
+  "scope": "Compatible API/workspace deployment preparation and existing HTTP/QR origin corrections; not hosted deployment or parent/release acceptance.",
+  "deployment": "NOT DEPLOYED. Hosting target/project URL and credentials unavailable; clarification requested. No Vercel project link, CLI, CLI login or Vercel deployment environment found.",
+  "source_sha256": {
+    ".gitignore": "b127ef344cf689573dbe205da7504f9f66108c5e42849d33459c3d5a924a280a",
+    "apps/workspace/.gitignore": "b15fedb152a38543a00f8724cafd59de60b60dfb111267f3b8957b28140d817f",
+    "apps/workspace/.env.example": "92dd928118137c48eff831db71d9ad41440dd1ab45b04411962a3a94380cd564",
+    "apps/workspace/.env.production": "74e82ccb9a06dde2f4afbf03b2a97e6d963af44f9a60790ef1657c8195d1f5cd",
+    "apps/workspace/package.json": "a78642efb9cfd44fc0ea3e13a1720fd2fbf31e19682a7cd18faf6f9ff6d634be",
+    "apps/workspace/src/lib/apiBase.ts": "2d90401190b626a2ad7c5c96083f784e49f2a96c7bff70be04047ccbc2445ba7",
+    "apps/workspace/src/lib/apiBase.unit.test.ts": "4e869d2302608aa8e323ff40bb470f156899fe49088909945af31ca906d40a9e",
+    "apps/workspace/src/lib/api.ts": "a1cb9b8ba1726fde185bc4c75eb63c66575123a639e12329de17fff892cc1bb2",
+    "apps/workspace/src/hooks/guestOrderClient.ts": "5481e3704b251ba54da6deebdc01010063705c123702193d8547c6749260b0ca",
+    "apps/workspace/src/features/products/api.ts": "276e8a41cdafba1cc2cc5b60ea3d4d2d791243b36321f66ca15a782060a2757a",
+    "apps/workspace/src/products/mess/collectionClient.ts": "c78be832cb31c702bbe6bf9da5fd13909d47147a7b4db1b88e8022ddeca9047c",
+    "apps/workspace/src/products/mess/cancellationClient.ts": "d2b7d79ed208cc624497440067547d105c24918b7da2689dbf1ea23a1b508836",
+    "apps/workspace/src/products/mess/creditNoteClient.ts": "28f4fa79a362ecae0fd27f2d082eb24a9328dce5845d6816802d50add336d82b",
+    "apps/workspace/src/products/mess/fixedContractClient.ts": "e0d4d21aa4e8d20082fa1f97636c99be1d73c21bbaeb89d13636620cc01c2a6d",
+    "apps/workspace/src/pages/PublicMenuPage.tsx": "2d19962c87789ff4322c92e02aa73c497bcb0d1de45bc678e3e38f7500661384",
+    "apps/workspace/src/pages/DishesPage.tsx": "c930dcd2c4c4c32618804d8f43574ef8e1694d0fe8a99ff48fc6910198376c67",
+    "apps/workspace/src/pages/POSPage.tsx": "1d9859adaa116b808af42f3d2a388076e8a6472c16752c5f0588bc59ec8c0410",
+    "apps/workspace/src/pages/KDSPage.tsx": "28b402d05456ec31246c5152d84d18114b351b087bfc746e3fe08d33aa5c9f58",
+    "apps/workspace/src/products/restaurant/pages/RestaurantOrdersPage.tsx": "31396d787f7ec3041819388aba6b921f357f06f2a434ab12fc3ce2140414db26",
+    "apps/workspace/src/products/restaurant/pages/RestaurantReservationsPage.tsx": "cec2666edf6ae338f3a04a0d531b493e9160791a6b834543c27cbc36db2b6de9",
+    "apps/workspace/src/products/restaurant/pages/RestaurantTablesPage.tsx": "1c30d3fc944c3bd18514763eedba8e53c95cc7d10676593f9ca3f65bb3703a0c",
+    "api/index.js": "be6dd3aa3392d81e38d6a84f93835437c922a1fa9e00e94ade276a4dca1f2666",
+    "vercel.json": "82c656bade731a5911b82d672f218f5a62fdd7bd389d4adf252449c54c641aa8",
+    "docs/operations/BUSINESS_INTEGRITY_FIXES.md": "9072c69bf08e16654421fa606a46bcf21217b52c719c63d0a38a10dc2e5c35da"
+  },
+  "database": "Migration 032 remains installed; all 37 installed SQL file fingerprints match the prior rollout record. No remote database operation occurred in this preparation.",
+  "checks": [
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=512 npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "tests": 264,
+      "files": 22,
+      "new_url_qr_tests": 24
+    },
+    {
+      "command": "node --max-old-space-size=384 ../../node_modules/eslint/bin/eslint.js src/lib/apiBase.ts src/lib/apiBase.unit.test.ts",
+      "cwd": "apps/workspace",
+      "result": "PASS",
+      "note": "Initial invocation from root could not locate the app ESLint config; corrected app-directory invocation exited 0, with sandbox stream-fd diagnostics and no lint errors."
+    },
+    {
+      "command": "node scripts/check-structure.mjs",
+      "result": "PASS",
+      "sources": 337
+    },
+    {
+      "command": "NODE_ENV=test VERCEL=1 node import ./api/index.js with fetch forbidden",
+      "result": "PASS",
+      "scope": "Express export is callable; zero fetch calls. Test mode suppresses storage provisioning/listening; not production startup or hosted HTTP validation."
+    },
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=512 npm run build --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "scope": "TypeScript project build and Vite production bundle; 2490 modules transformed."
+    },
+    {
+      "command": "Exact configured server-secret scan and compiled API root import",
+      "result": "PASS",
+      "artifactFiles": 35,
+      "privateValuesChecked": 5,
+      "compiledApiRoot": "/api",
+      "scope": "Known configured private values absent; not a comprehensive secret detector."
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "documents": 36,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "output": "docs/generated"
+    }
+  ],
+  "build_note": "Initial workspace build at 384 MB Node heap failed with OOM before Vite compilation; 512 MB bounded build passed. Optional model-viewer AR chunk has a size advisory (~1038 kB minified); device performance not measured.",
+  "not_run": [
+    "Hosted API/workspace deployment, host build/function packaging and version verification",
+    "Production-mode startup and storage provisioning qualification",
+    "Manual browser/device served-feedback-payment/table-reuse/offline/invoice retry journeys",
+    "Website/admin production builds and deployments",
+    "Live provider/printer, restore/load, release signoff"
+  ],
+  "production_certified": false,
+  "artifact_sha256": {
+    "apps/workspace/dist/assets/ARModelViewer-DtYm5wfL.js": "13992f2d1a2772feb1a082e6a4bf06788d9d5aba8e6dd0dddc449a2d1c8978b8",
+    "apps/workspace/dist/assets/AccountAccessPage-C6PlKpj3.js": "993ddc42a4284dabbe58a675611a4b2516d4a512677ba2d3acd96ab8ac9c9772",
+    "apps/workspace/dist/assets/AccountRegistrationPage-Blj96BAU.js": "203a8e60f705ff865198675d618f05c071a0873c49547bab7b064d4a43b8c68d",
+    "apps/workspace/dist/assets/App-BRx3S_wi.js": "25131f18db05f9272e56c0a94518b3884ed239ef6e0db7fd3b34f14a1aa0179b",
+    "apps/workspace/dist/assets/App-CKZYn2LE.css": "d861fce25331f3945ece103dd4976af8f4f5c2dc9ba40d3cd686f2757269bcbb",
+    "apps/workspace/dist/assets/BusinessSetupPage-kQSzvs9g.js": "7fecc1ec4973f6a7add48ce4e1930807d6ab9d2f46b42d9499e776133561ffa7",
+    "apps/workspace/dist/assets/GuestExperiencePage-CSck6_Jn.css": "30bae3126b4247ccf3cd22847843fec97e222eb33c2dd9627ec69048f7d0013a",
+    "apps/workspace/dist/assets/GuestExperiencePage-C_noiMLh.js": "68d984f28a20e36c8a606152947c267711d83f7bacf21196f96813a8bf743e2b",
+    "apps/workspace/dist/assets/JoinTeamPage-Cj6gj0Yi.js": "d96f45dc702c56eba976cbe784bdf1987461747d11774d60a594075ca4773a87",
+    "apps/workspace/dist/assets/ProductWorkspacePage-Cn_zyO1V.js": "b8c75d65be38a32cdb1f39bcf0928718db595822954e12197a44a8a4540c64a2",
+    "apps/workspace/dist/assets/ProductsPage-Dc9nt7pb.js": "ea15df7fdbe59e1f8d72c3a9a65d956b7c6f24b9ea7e95ba0bd6b78ff72bcfd0",
+    "apps/workspace/dist/assets/RoomServicePage-BmOVxf98.js": "1dafdfd0040456d422f8343d5e15fe85c4edf084460e99c9f4cdfd5e270107f6",
+    "apps/workspace/dist/assets/StayGuestPage-D9TiV_y0.js": "c41dffb7735d76d41776c8b8e0aa07e8f435265afa358fc8842db2c543779029",
+    "apps/workspace/dist/assets/TeamPage-DLRe_Q4b.js": "2d435afc8c34a73f00bdb41ee7821ffb2df491be9c7e713b77eb14db4a4cc868",
+    "apps/workspace/dist/assets/api-BaAHabCG.js": "33665b0a64cb9671de49ad35403b675469b9e8188645a5bc6a58b912bd0c9fef",
+    "apps/workspace/dist/assets/apiBase-CkClYnkm.js": "4668401b446ed57531e0a487a55e26dc4318fe9a4a0a179423bfcf45eff92e95",
+    "apps/workspace/dist/assets/ar-BjFXd_Yu.js": "8b1f7c19d28fb6b6cce9f9e55d5010f85f35439b26231b171ae7fe850d16245f",
+    "apps/workspace/dist/assets/ar-jTf1VxxH.css": "2c2e38236e48e743a9c6397e096b33289fb77bb3a07805494b3c7c43b9716818",
+    "apps/workspace/dist/assets/authStore-Cba9qN4Y.js": "6c5a28285ae7b5e77112340a89e8c20bdf7d0853653f0c29dba275b0742333bb",
+    "apps/workspace/dist/assets/building-2-DOQHpjmF.js": "8440c6805cf26f73b29af2383596bf9a67d8f6d004dc0619ca8697881eadc352",
+    "apps/workspace/dist/assets/businessAccess-DWS423dQ.js": "d9860fe809a5bd6b97f3f8c1f3fbfae7f258074d01f8350ea22cafcf5a0032b1",
+    "apps/workspace/dist/assets/catalog-D7mAFoZN.js": "f5b42587b1803104ec6b6b05bed972abfbd0327eefd5f5e842329500ca2867ad",
+    "apps/workspace/dist/assets/chef-hat-B6X7JZzo.js": "df09213ac2e49a9052896124fdfea160d5720ae0b6552d3f62346f5e1b43c168",
+    "apps/workspace/dist/assets/index-BAZlHDiz.css": "02c68c334c9d5ffa143bf34cf8d69df744eeb59eca86aa0c99b4dcc1f4400944",
+    "apps/workspace/dist/assets/index-C3BQ66NF.js": "c9b319f187ab7a049acec1ef64142a1cfcaf2aeb2fd0bed1e1b3c3f225d267cf",
+    "apps/workspace/dist/assets/model-viewer-FXu0v758.js": "455602e3cfdc72d8928fc6aafff8f77171e28d9d2640725b4b949982b57eda06",
+    "apps/workspace/dist/assets/platform-Dl0AB-FM.css": "8c74f537ea2bae12fee6c03cad177fd519c0f684db6233849ea32fa35ad9a81a",
+    "apps/workspace/dist/assets/roomService-Bci8eE6L.js": "123f6e32e74f3deac1c25e4563771a70240d411604082e4c3eaab16844833ae9",
+    "apps/workspace/dist/assets/scan-line-4SEAnAp7.js": "19fd885a8b1808e1ac13c834143ac7ea253604e9ac20d7e8ae56a581feaf5d75",
+    "apps/workspace/dist/assets/schemas-CSEdIM3N.js": "3d45c822668c745ee27eb470953f3f675d64e446d04272ec77c542000d20872e",
+    "apps/workspace/dist/assets/schemas-DXaktSGi.js": "3d6b8e55f8c8e038102b9f4162bc52351da96f7ca6490eae2230a8dbe683e003",
+    "apps/workspace/dist/assets/supabase-kB2xWO3w.js": "0701cb892c3aea367a7c7adbf5746c882f2d3dccf93297f926a6799165516640",
+    "apps/workspace/dist/assets/utensils-BoFvo_Cv.js": "286120856a0b8d2fee1ab22437c2119cae137206f7f54a0e3838064a0b30a16d",
+    "apps/workspace/dist/assets/x-nY4A1pH0.js": "510c08c9c9938b695f0b49d64a9a8f864ddd9714165b0a7ec77fad574793366e",
+    "apps/workspace/dist/index.html": "ddbe916f528141472d8c279f201ac30da514b8a48315150a92d95958ff224e42"
+  }
+}

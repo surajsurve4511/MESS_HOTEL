@@ -1,0 +1,1573 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Restaurant mutation action authority",
+    "version": "2026-10-13",
+    "description": "Resource-bound restaurant actions. Installed migration 032 supplies settlement, pricing and service-only controls. This revision requires the uninstalled restaurant_staff_acceptance proposal including durable staff request receipts/cancellation, and restaurant_sequence_width. Hosted rollout and application/manual acceptance remain pending."
+  },
+  "servers": [
+    {
+      "url": "/api/restaurant"
+    }
+  ],
+  "security": [
+    {
+      "staffBearer": []
+    }
+  ],
+  "paths": {
+    "/orders": {
+      "post": {
+        "summary": "Accept and dispatch one staff order atomically",
+        "description": "Requires current orders:manage at the selected location and a UUID requestId. Serializes by location/actor/request key and commits durable acceptance receipt with order, items, KOT, seating and audit. Exact same-key retry returns original receipt (200), including after payment, voiding or catalogue changes. Changed payload or canceled key conflicts. Missing key is 400. No direct-write fallback. New acceptance returns 201. Browser persists exact pending request in actor/business/location-scoped session storage before sending.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped table/state conflict, STAFF_ORDER_REQUEST_CONFLICT for changed payload, STAFF_ORDER_REQUEST_REVIEW_REQUIRED for inconsistent retained binding, or STAFF_ORDER_REQUEST_CANCELED. An error does not prove a pending request may safely be discarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New atomic acceptance with durable request receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOrderReceipt"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Original accepted order recovered without another dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffOrderReceipt"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrder"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/confirm": {
+      "put": {
+        "summary": "Stored order location",
+        "description": "Requires current orders:manage at the persisted order location. Locks pending order and commits stored item dispatch, KOT, confirmation, seating and audit together. Concurrent confirmation retries return the verified original dispatch. Incomplete historical dispatch returns ORDER_DISPATCH_INCOMPLETE; this endpoint does not repair or reprice old orders. Missing RPC returns 503.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/orders/{id}/reject": {
+      "put": {
+        "summary": "Stored order location",
+        "description": "Requires orders:TransitionVoid. Stored order location; scoped already-rejected retry reauthorizes. Legacy reason trim/truncate retained.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reject"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/add-items": {
+      "put": {
+        "summary": "Stored order location before items, KOT and totals writes",
+        "description": "Requires orders:manage and an unpaid confirmed/preparing/partially_ready/ready/served order. Transaction locks parent, validates catalogue choices, adds lines and one KOT, recalculates totals, and reopens ready/served fulfilment. Billed/terminal orders return 409. Missing transaction returns 503.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddItems"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/status": {
+      "put": {
+        "summary": "Stored order location",
+        "description": "Requires current permission for the requested transition at the persisted location. The generic endpoint rejects paid with PAYMENT_REQUIRED and confirmed with CONFIRMATION_REQUIRED; use payment or confirmation endpoints so required tender and kitchen effects cannot be bypassed.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Transition"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/payment": {
+      "put": {
+        "summary": "Stored order location checked before any payment detail write",
+        "description": "Requires current billing permission. Explicit method and expectedTotal (bill before tip) are mandatory. Nonempty split amounts must sum exactly in paise to expectedTotal plus tipAmount; a single split must match method. Tender, tip and paid state share one conditional update comparing stored status and total. Migration 032 enforces settled snapshot immutability and bound seating cleanup.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Payment"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kot/{id}/status": {
+      "put": {
+        "summary": "Stored ticket location and same-location parent required before writes",
+        "description": "Requires kitchen permission. Only new -> acknowledged/preparing, acknowledged -> preparing, preparing -> ready. Same-state retry is harmless. Parent must remain confirmed/preparing/partially_ready/ready under the transaction lock; closed parents/backward changes conflict.",
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing success/retry envelope retained; complete financial receipt contracts remain open.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenTransition"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/capabilities": {
+      "get": {
+        "summary": "Read verified create-order capability at the selected location",
+        "description": "Strict messId-only query. Authentication, active business, restaurant subscription read guard and current operating location access apply. Read access alone may return canCreateOrder=false. Server-owned current permission hints do not guarantee a successful future transaction.",
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid resource/input; status-only paid and confirmed actions are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Product unavailable for mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current action/location authority denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Scoped retry/state conflict; KOT_PARENT_UNAVAILABLE or KOT_CHANGED for kitchen updates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lifecycle, stale-total or conditional-write conflict. Rejected settlement does not change tender details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Handled persistence/action failure; success is not claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Current authority verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Current selected-location UI hint; every mutation independently reauthorizes.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/request/cancel": {
+      "post": {
+        "summary": "Cancel an unaccepted request or recover its existing order",
+        "description": "Requires same actor and current location/action authority. Locks same location/actor/request key as creation. If no acceptance exists, persists permanent canceled-key record blocking every later create under that key. If acceptance already won, returns its original receipt and does not cancel food. Repeated cancellation returns same canceled result. UI clears/restores its saved draft only after a verified matching response; errors retain pending request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "messId",
+                  "requestId"
+                ],
+                "properties": {
+                  "messId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching request permanently canceled, or original acceptance recovered; nested receipt has the same requestId and deduplicated true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "requestId",
+                        "canceled"
+                      ],
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "canceled": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "requestId",
+                        "canceled",
+                        "receipt"
+                      ],
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "canceled": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
+                        },
+                        "receipt": {
+                          "$ref": "#/components/schemas/StaffOrderReceipt"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid identity or input"
+          },
+          "401": {
+            "description": "Authentication denied"
+          },
+          "402": {
+            "description": "Product unavailable"
+          },
+          "403": {
+            "description": "Current location/action authority denied"
+          },
+          "409": {
+            "description": "Retained request binding requires review or current lifecycle prevents operation"
+          },
+          "503": {
+            "description": "Unverified or unavailable outcome; retain exact saved request"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Verified current application identity; persisted business/operating/action authority is enforced per request. Supplied IDs or permission objects cannot authorize."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "Capabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locationId",
+          "canCreateOrder"
+        ],
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canCreateOrder": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Transition": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "description": "Only known status and bounded reason reach the handler; actor/permission/location/source claims are discarded. Pending has no incoming valid edge. Full existing transition graph still applies.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "completed",
+              "preparing",
+              "partially_ready",
+              "ready",
+              "served",
+              "bill_requested",
+              "billed",
+              "paid",
+              "cancelled",
+              "rejected",
+              "voided"
+            ],
+            "description": "Policies: {\"pending\": \"orders:manage\", \"confirmed\": \"orders:manage\", \"completed\": \"orders:manage\", \"preparing\": \"orders:TransitionKitchen\", \"partially_ready\": \"orders:TransitionKitchen\", \"ready\": \"orders:TransitionKitchen\", \"served\": \"orders:TransitionFloor\", \"bill_requested\": \"orders:TransitionFloor\", \"billed\": \"orders:TransitionBilling\", \"paid\": \"orders:TransitionBilling\", \"cancelled\": \"orders:TransitionVoid\", \"rejected\": \"orders:TransitionVoid\", \"voided\": \"orders:TransitionVoid\"} Generic status requests for confirmed or paid return 400; dedicated endpoints are required."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "CreateOrder": {
+        "type": "object",
+        "required": [
+          "messId",
+          "orderType",
+          "items",
+          "requestId"
+        ],
+        "description": "Catalogue-priced atomic staff order. Dine-in requires tableId; takeaway/delivery must omit it. Covers is 1\u2013999. Current implementation retains the existing 5% calculation; tax-policy certification remains open.",
+        "properties": {
+          "messId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderType": {
+            "type": "string",
+            "enum": [
+              "dine_in",
+              "takeaway",
+              "delivery"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "dishId",
+                "quantity"
+              ],
+              "description": "Catalogue dish, variant and option choices are verified and priced in PostgreSQL; client prices never determine the stored snapshot.",
+              "properties": {
+                "dishId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,2}$",
+                      "description": "Decimal integer compatibility, range 1\u201399; malformed numeric prefixes are rejected."
+                    }
+                  ]
+                },
+                "variantName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "modifiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "cookingNotes": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "customerPhone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "covers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "default": 1
+          },
+          "specialInstructions": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable per actor/location request identity persisted before sending. Exact saved payload is reused until verified acceptance or request cancellation."
+          }
+        }
+      },
+      "AddItems": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "dishId",
+                "quantity"
+              ],
+              "description": "Catalogue dish, variant and option choices are verified and priced in PostgreSQL; client prices never determine the stored snapshot.",
+              "properties": {
+                "dishId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,2}$",
+                      "description": "Decimal integer compatibility, range 1\u201399; malformed numeric prefixes are rejected."
+                    }
+                  ]
+                },
+                "variantName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "modifiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "cookingNotes": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "Reject": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Legacy trims/truncates to 500 characters; wrong type becomes null. Full required-reason policy remains open."
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card",
+              "upi"
+            ]
+          },
+          "tipAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "multipleOf": 0.01,
+            "default": 0
+          },
+          "splits": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "method",
+                "amount"
+              ],
+              "properties": {
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "cash",
+                    "card",
+                    "upi"
+                  ]
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000,
+                  "multipleOf": 0.01
+                }
+              }
+            },
+            "description": "Optional; when nonempty, sum must equal expectedTotal + tipAmount in exact paise. A single split method must match method."
+          },
+          "expectedTotal": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "multipleOf": 0.01,
+            "description": "Current displayed base bill total, excluding tip; required for the atomic stale-bill comparison."
+          }
+        },
+        "required": [
+          "method",
+          "expectedTotal"
+        ]
+      },
+      "KitchenTransition": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "acknowledged",
+              "preparing",
+              "ready"
+            ]
+          }
+        }
+      },
+      "StaffOrderReceipt": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "deduplicated",
+          "order",
+          "kotNumber"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "object",
+            "required": [
+              "id",
+              "orderNumber"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "orderNumber": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          },
+          "kotNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

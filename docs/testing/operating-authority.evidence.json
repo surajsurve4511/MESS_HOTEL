@@ -1,0 +1,68 @@
+{
+  "task": "IMP-02",
+  "slice": "shared-merchant-location-authority",
+  "recorded_at": "2026-10-08T15:19:04.571199+00:00",
+  "revision": "Inherited dirty working tree; source fingerprints below, no clean release artifact",
+  "source_sha256": {
+    "apps/api/src/platform/security/security.js": "434e2506eb668861623bf621f648e9719c82fbdc441023b648961eaae097f695",
+    "apps/api/src/platform/security/locationAuthority.js": "c56111e18ec379fe298e52a17fa980d09ca174f89d0e0ede3e5aa264cb97bc9b",
+    "apps/api/src/platform/subscriptions/products.js": "8c1962616be695a211b56cbb777cc193315d81490778f3608a53273d7147022c",
+    "apps/api/src/lib/authz.js": "bca0e603024d4e478158812528f80b6081d444a3202bc09913c39e0b90d9ee68",
+    "apps/api/src/operations/ordering/kitchen.routes.js": "81349e82dabd2f306037a68469ef33deafe593e87ef3719966c3b7a637ccd427",
+    "apps/api/src/operations/reporting/global.routes.js": "7593fa70c15f06f34ce137b4492fe85586a6c3859b79c56d2036688203781d12",
+    "apps/api/src/operations/dispatch/transport.routes.js": "e02a7c73fc5ef9d371a22d47e938b460c21e40bfd3d314416ba716ad60480caa",
+    "apps/api/src/operations/staff/staffScope.js": "bd217d061234c51937399c04b8423c72d227eeab5c9f6f8de8ad8917d21437bc",
+    "apps/api/src/tests/authorityGuards.unit.test.js": "cee4e96a744592335536249e032eb435f19c004cf8bc99031bf3e3db99a6e565",
+    "apps/api/src/tests/operatingRoutesScope.unit.test.js": "093dce31701bd6e3473f06d0763e995c41c8af1b9b7359e8fcdc1e330ec3debf",
+    "apps/api/src/tests/productRoutes.unit.test.js": "989cd5b1e5cd5ae3c562a72ec33601ca858547c3640704d4a5f96059d3b85130",
+    "apps/api/package.json": "4be5eeb79567f69b52acbf40966131f3992c8fa76c3a342808d576ebe8a4df0b"
+  },
+  "installed_migrations": "029-031 unchanged; no remote deployment verification in this slice",
+  "environment": "Local synthetic mocked persistence; actual Express middleware/route stacks, one Vitest worker; no DB/provider/browser",
+  "checks": [
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 641,
+      "files": 23,
+      "new_guard_tests": 26,
+      "new_route_tests": 27
+    },
+    {
+      "command": "node --check on six changed runtime JS files",
+      "result": "PASS"
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "active_documents": 31,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run check:structure",
+      "result": "PASS",
+      "source_files": 305
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "artifact": "docs/generated/index.html"
+    },
+    {
+      "command": "Verify current SHA-256 against source_sha256",
+      "result": "PASS",
+      "matched_files": 12
+    }
+  ],
+  "not_run": [
+    "Real PostgREST nested filter/relationship acceptance",
+    "Direct authenticated/anonymous database/RPC denial",
+    "Existing realtime channel revocation",
+    "Native database dispatch concurrency",
+    "Browser/mobile/manual actor journeys",
+    "Provider/payment journeys"
+  ],
+  "production_certified": false,
+  "parent_status": "in-progress"
+}

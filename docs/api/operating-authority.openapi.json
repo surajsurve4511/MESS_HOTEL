@@ -1,0 +1,424 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Operating authority HTTP slice",
+    "version": "0.1.0",
+    "description": "2026-10-08: existing response envelopes and paths retained. Shared role/policy preflight does not replace actual resource authorization. Platform admin flag is not merchant ownership. Full DB/RPC/realtime, financial, pagination and dispatch acceptance remains open."
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/kds/{id}/status": {
+      "put": {
+        "description": "Requires active Dine product, orders:TransitionKitchen at the stored order location and same-business order.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Supabase identity required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Denied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "description": "Generic resource/source/persistence error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored resource ID; supplied location context cannot override its destination/location."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "preparing",
+                      "ready",
+                      "completed"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/global/stats": {
+      "get": {
+        "description": "Only current role-eligible locations; every source including invoice-payment join is DB-scoped. Source failure cannot return fabricated zero totals. Legacy float/current-status/row-limit metrics remain unaccepted.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AggregateReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Supabase identity required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Denied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "description": "Generic resource/source/persistence error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transport/dispatches": {
+      "get": {
+        "description": "Owner may read own historical unscoped dispatches; staff may read only destinations with current admin/owner/manager grants.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LegacyRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Supabase identity required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Denied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "description": "Generic resource/source/persistence error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Requires authorized destination and optional active same-location/business worker assignee. Full item/schedule validation and durable request identity remain open.",
+        "responses": {
+          "201": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Supabase identity required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Denied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "description": "Generic resource/source/persistence error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "to_mess_id"
+                ],
+                "properties": {
+                  "to_mess_id": {
+                    "description": "Required location ID, verified at server boundary."
+                  },
+                  "assigned_to": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "items": {
+                    "description": "Existing JSONB payload; full bounded schema remains open."
+                  },
+                  "scheduled_at": {
+                    "description": "Existing schedule field; full time validation remains open."
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transport/dispatches/{id}/status": {
+      "put": {
+        "description": "Stored business/destination authority plus expected-status/destination predicates. Same-status retry returns original time. Full transition/reversal policy remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Supabase identity required"
+          },
+          "403": {
+            "$ref": "#/components/responses/Denied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "description": "Generic resource/source/persistence error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "404": {
+            "description": "No dispatch in the current business"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored resource ID; supplied location context cannot override its destination/location."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "in_transit",
+                      "completed",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "LegacyRecord": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Existing database-shaped record; full schema/validation remains open."
+      },
+      "AggregateReport": {
+        "type": "object",
+        "required": [
+          "totalSubRevenue",
+          "totalPOSRevenue",
+          "totalActiveSubs",
+          "globalAttendanceToday",
+          "branchData"
+        ],
+        "properties": {
+          "totalSubRevenue": {
+            "type": "number"
+          },
+          "totalPOSRevenue": {
+            "type": "number"
+          },
+          "totalActiveSubs": {
+            "type": "number"
+          },
+          "globalAttendanceToday": {
+            "type": "number"
+          },
+          "branchData": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyRecord"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Denied": {
+        "description": "Current business/location/role/policy denies access. LOCATION_ACCESS_DENIED from shared guard.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Authority unavailable; no fallback grant. LOCATION_AUTHORITY_UNAVAILABLE from shared guard.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "DISPATCH_CHANGED or DISPATCH_LOCATION_REQUIRED; approved database lifecycle guards may also return a conflict.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

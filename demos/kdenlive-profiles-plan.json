@@ -1,0 +1,5 @@
+{
+  "steps": [
+    { "id": "profiles", "resource": "kdenlive://profiles" }
+  ]
+}

@@ -1,0 +1,7 @@
+# Product shell
+
+`productNavigation.ts` defines URL-owned workspaces and legacy bookmark redirects. `ProductBoundary.tsx` verifies subscriptions before mounting operations; it is a usability guard, not server authorization. `ProductWorkspacePage.tsx` handles shared product selection/billing. `AppLayout` isolates query caches across product switches while retaining the shared theme and identity/location safeguards.
+
+Business type is metadata, never the selected product. Existing expired products retain history, but inactive writes remain server-blocked. Do not reintroduce broad feature menus or a synthetic shared dashboard. See [workspace implementation and manual tests](../../../../../docs/operations/PRODUCT_WORKSPACES.md) for known incomplete business workflows and permission gaps.
+
+The 7 October demo-UX pass adds `WorkspaceWelcome.tsx` for real approval/location/access guidance and separates account billing behind expandable controls. `useWorkspaceOverview.ts` gives product access, payment history and checkout availability independent identity/business-scoped, abortable queries. A history error must not blank verified product entry or render as an empty ledger. A product-query error hides cached actions; a checkout-query error disables checkout. None of these UI checks replaces backend authorization. `WorkspaceOverview.unit.test.tsx` verifies failure states and request scope in Node, without a browser or Supabase.

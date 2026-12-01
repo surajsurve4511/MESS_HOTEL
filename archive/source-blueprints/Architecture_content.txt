@@ -1,0 +1,583 @@
+MessMaster Pro
+Multi-Mess Management Platform
+System Architecture, Requirements & Full Technical Blueprint
+Version 1.0  |  2025
+
+
+Table of Contents
+
+
+1. Executive Summary
+MessMaster Pro is a comprehensive, cloud-native web platform engineered for single-owner operators running multiple mess facilities. Inspired by the logistics precision of platforms like Blinkit and Swiggy, MessMaster Pro brings real-time order orchestration, granular task management, dynamic role-based access control, and deep operational analytics to the institutional food service industry.
+
+The platform enables a single owner to oversee any number of mess locations from one unified dashboard — managing everything from meal subscriptions and daily attendance to inventory procurement, worker scheduling, and financial reporting. Every workflow is designed to reduce manual effort, eliminate communication gaps, and provide end-to-end traceability of every order, task, and rupee.
+
+1.1  Problem Statement
+Traditional mess operations are fragmented across paper registers, WhatsApp groups, and verbal instructions. Key pain points include:
+No centralized visibility across multiple mess locations for the owner
+Meal attendance and billing are error-prone and manually tracked
+Workers have no formal task assignment or accountability mechanism
+Inventory is managed reactively, leading to waste or shortage
+Subscribers have no self-service portal to manage their meal plans
+No real-time status tracking of meals being prepared or delivered
+
+1.2  Vision
+To become the operating system of every institutional mess in India — enabling owners to scale from one mess to fifty with the same team and effort, through intelligent automation, real-time coordination, and data-driven decisions.
+
+
+
+2. Stakeholders & Role Architecture
+The platform employs a hierarchical, permission-based role system. All roles are scoped either globally (across all messes) or locally (per mess). Roles are fully customizable — the owner can create new roles and assign granular permissions.
+
+2.1  Core Role Hierarchy
+
+Role | Scope | Key Capabilities
+Super Admin (Owner) | Global | Full access to all messes, billing, analytics, role creation, system config
+Mess Manager | Per Mess | Manage workers, menus, orders, attendance, inventory for assigned mess
+Kitchen Head | Per Mess | View and update meal orders, manage kitchen task queue, mark meals ready
+Worker / Cook | Per Mess | View assigned tasks, update task status, clock in/out
+Delivery Staff | Per Mess | View delivery orders, update delivery status, collect payment on delivery
+Accountant | Per Mess / Global | View financial reports, manage billing, handle subscription payments
+Subscriber (Member) | Self | Manage own subscription, mark attendance, raise requests, track meals
+Guest / Visitor | Public | View menu and pricing, register as new subscriber
+
+
+2.2  Custom Roles
+The owner can create unlimited custom roles by combining permissions from a defined permission matrix. Each permission maps to a specific module action (e.g., inventory:write, orders:read, workers:manage). Permissions can be granted at global scope or restricted to a specific mess location.
+
+2.3  Permission Matrix (Sample)
+
+Module | Permissions Available
+Messes | messes:read, messes:create, messes:update, messes:delete
+Orders | orders:read, orders:create, orders:update, orders:cancel
+Inventory | inventory:read, inventory:create, inventory:update, inventory:adjust
+Workers | workers:read, workers:invite, workers:assign, workers:terminate
+Menu | menu:read, menu:create, menu:update, menu:publish
+Subscribers | subscribers:read, subscribers:manage, subscribers:bill
+Analytics | analytics:read, analytics:export
+Finance | finance:read, finance:write, finance:export
+Settings | settings:read, settings:write
+Tasks | tasks:read, tasks:create, tasks:assign, tasks:close
+
+
+
+
+
+3. System Architecture
+
+3.1  High-Level Architecture Overview
+MessMaster Pro follows a modern three-tier architecture with a React-based Single Page Application (SPA) frontend, a Supabase backend (PostgreSQL + Realtime + Auth + Storage), and a Node.js/Edge Functions layer for business logic, webhooks, and scheduled jobs.
+
+Layer | Technology | Responsibility
+Frontend (Client) | React 18 + Vite + TypeScript | UI rendering, state management, real-time subscriptions, PWA
+State Management | Zustand + React Query (TanStack) | Local state, server state caching, optimistic updates
+Backend-as-a-Service | Supabase (PostgreSQL 15) | Primary data store, auth, row-level security, realtime events
+Edge Functions | Supabase Edge Functions (Deno) | Business logic, payment webhooks, scheduled triggers, notifications
+Real-time Engine | Supabase Realtime (WebSocket) | Live order tracking, task updates, kitchen display system
+File Storage | Supabase Storage | Menu item images, worker documents, receipts
+Authentication | Supabase Auth + OTP | JWT-based auth, phone/email OTP, magic links, OAuth
+Payments | Razorpay / Cashfree | Subscription billing, one-time payments, UPI, refunds
+Notifications | Firebase FCM + Twilio SMS | Push notifications, WhatsApp/SMS alerts
+Hosting | Vercel / Netlify | SPA deployment, CDN, edge caching
+Monitoring | Sentry + PostHog | Error tracking, product analytics, session replay
+
+
+3.2  Database Architecture (Supabase / PostgreSQL)
+The entire data model is multi-tenant at the mess level. Every table that is mess-specific includes a mess_id foreign key. Row-Level Security (RLS) policies enforce data isolation at the database layer, ensuring no cross-mess data leakage.
+
+3.2.1  Core Tables
+
+Table | Key Columns | Description
+organizations | id, owner_id, name, plan, created_at | Top-level tenant (one per owner/company)
+messes | id, org_id, name, address, location_coords, timezone, is_active | Individual mess locations
+profiles | id (=auth.uid), org_id, full_name, phone, avatar_url, created_at | Extended user profiles
+roles | id, org_id, name, is_custom, permissions (jsonb) | Role definitions with permission sets
+user_roles | id, user_id, role_id, mess_id (nullable), granted_by, granted_at | User-to-role assignments (scoped or global)
+menu_categories | id, mess_id, name, display_order, is_active | Meal categories (Breakfast, Lunch, Dinner, Snacks)
+menu_items | id, mess_id, category_id, name, description, price, image_url, is_veg, is_available, nutrition_json | Individual dishes
+meal_plans | id, mess_id, name, description, meals_included (jsonb), price_monthly, price_per_meal | Subscription plan definitions
+subscribers | id, mess_id, profile_id, plan_id, start_date, end_date, status, balance, seat_number | Mess members / subscribers
+attendance | id, mess_id, subscriber_id, meal_type, date, status, marked_by, marked_at | Daily meal attendance records
+orders | id, mess_id, subscriber_id, order_type, status, items (jsonb), total_amount, scheduled_at, notes | Individual meal orders
+order_items | id, order_id, menu_item_id, quantity, unit_price, customization_notes | Line items per order
+inventory_items | id, mess_id, name, unit, current_stock, reorder_threshold, cost_per_unit, supplier_id | Inventory / raw materials
+inventory_transactions | id, mess_id, item_id, type (in/out/waste), quantity, reference_id, performed_by, created_at | Stock movement audit log
+suppliers | id, org_id, name, contact, payment_terms, rating | Vendor / supplier master
+purchase_orders | id, mess_id, supplier_id, status, items (jsonb), total_amount, expected_delivery, created_by | Procurement orders
+workers | id, mess_id, profile_id, role_id, shift_start, shift_end, salary, joining_date, status | Staff members per mess
+tasks | id, mess_id, assigned_to, created_by, title, description, priority, status, due_at, completed_at, linked_order_id | Task management records
+task_comments | id, task_id, author_id, content, created_at | Threaded task discussion
+shifts | id, mess_id, worker_id, date, check_in, check_out, hours_worked, notes | Attendance and shift tracking
+invoices | id, subscriber_id, mess_id, period_start, period_end, amount, tax, discount, status, paid_at | Monthly subscriber invoices
+payments | id, invoice_id, amount, method, gateway_ref, status, created_at | Payment records
+notifications | id, user_id, type, title, body, metadata (jsonb), read_at, created_at | In-app notification log
+announcements | id, mess_id, title, body, target_roles, published_at, expires_at | Mass announcements to specific groups
+feedback | id, mess_id, subscriber_id, order_id, rating, comment, created_at | Subscriber feedback and ratings
+audit_logs | id, org_id, actor_id, action, entity_type, entity_id, changes (jsonb), ip, created_at | Full system audit trail
+
+
+3.2.2  Row-Level Security Strategy
+Every table uses RLS policies enforcing the following rules:
+Organization isolation: Users can only access records where org_id matches their own organization.
+Mess-level isolation: For mess-specific tables, access is further filtered by the mess_ids the user is assigned to.
+Role-based column restrictions: Sensitive columns (salary, cost, gateway_ref) are masked for non-finance roles.
+Subscriber self-service: Subscribers can only read/write their own rows (attendance, orders, feedback).
+Audit logs are append-only: No role, including Super Admin, can delete or update audit_logs.
+
+
+
+
+4. Core Workflow Engine
+MessMaster Pro's workflow engine is inspired by delivery platforms like Blinkit — every meal order progresses through a defined state machine with real-time status broadcasting at each transition.
+
+4.1  Order Lifecycle State Machine
+
+State | Trigger | Who Acts | Next States | Notification Sent To
+DRAFT | Subscriber starts an order | Subscriber | PLACED, CANCELLED | —
+PLACED | Subscriber confirms order | Subscriber/System | CONFIRMED, CANCELLED | Kitchen Head, Manager
+CONFIRMED | Manager/Kitchen accepts | Kitchen Head | IN_PREPARATION, CANCELLED | Subscriber
+IN_PREPARATION | Cook begins meal prep | Cook (task update) | READY_FOR_PICKUP, IN_DELIVERY | Subscriber (push)
+READY_FOR_PICKUP | Meal ready, self-pickup | Kitchen Staff | COMPLETED | Subscriber
+IN_DELIVERY | Delivery staff picks up | Delivery Staff | DELIVERED, FAILED_DELIVERY | Subscriber (live track)
+DELIVERED | Delivery confirmed | Delivery Staff / Subscriber | COMPLETED | Subscriber, Manager
+COMPLETED | Order finalized | System (auto) | — | Invoice updated
+CANCELLED | Any party cancels | Subscriber/Manager | — | All parties
+FAILED_DELIVERY | Delivery unsuccessful | Delivery Staff | IN_DELIVERY, CANCELLED | Manager, Subscriber
+
+
+4.2  Task Management Workflow (Blinkit-Inspired)
+Every operational activity — from chopping vegetables to cleaning tables — is managed as a structured task. Tasks are auto-generated from order events or created manually.
+
+4.2.1  Task Lifecycle
+
+Status | Description | Trigger
+OPEN | Task created and unassigned | Manual creation or auto-generated from order event
+ASSIGNED | Task assigned to a worker | Manager assignment or auto-assignment rule
+IN_PROGRESS | Worker has started the task | Worker updates status via mobile PWA
+BLOCKED | Worker reports an impediment | Worker flags with reason and notifies manager
+REVIEW | Task complete, awaiting verification | Worker marks done, manager to verify
+DONE | Task verified and closed | Manager confirms completion
+CANCELLED | Task no longer needed | Manager or system cancels
+
+
+4.2.2  Auto Task Generation Rules
+When an order is placed and confirmed, the system auto-generates a task queue for the kitchen:
+Prep Task: Assigned to designated cook based on shift schedule and current workload
+Packaging Task: Assigned to packaging worker when meal is 80% prep time elapsed
+Delivery Task: Assigned to next available delivery staff when order is READY_FOR_PICKUP
+Cleanup Task: Auto-generated for post-meal slot cleanup, assigned to cleaning staff
+
+4.3  Attendance & Meal Marking Workflow
+System generates attendance records for all active subscribers every day at midnight.
+Default status is PENDING until marked.
+Subscribers can self-mark via app (configurable: allow/disallow by owner).
+Kitchen Head or Manager can bulk-mark attendance for a mess.
+Late marking window is configurable (e.g., allow marking up to 30 minutes after meal time).
+Absent marking triggers meal credit to subscriber's balance if plan includes credits.
+Attendance data directly feeds monthly invoice calculation.
+
+4.4  Inventory Management Workflow
+Every menu item consumption deducts from linked inventory items (recipe mapping).
+System tracks stock in real-time; alerts are raised when stock falls below reorder_threshold.
+Manager can approve auto-generated Purchase Orders to suppliers.
+Delivery of PO updates inventory_transactions with a stock-in event.
+Waste tracking: workers can log waste with a reason code; data feeds analytics.
+Daily/weekly inventory reconciliation reports are generated automatically.
+
+
+
+
+5. Frontend Architecture & Components
+The frontend is a React 18 TypeScript SPA built with Vite. It is designed as a Progressive Web App (PWA) so workers and subscribers can use it on mobile without installing a native app. Real-time updates are handled via Supabase Realtime subscriptions.
+
+5.1  Tech Stack (Frontend)
+
+Concern | Library / Tool | Reason
+Framework | React 18 + TypeScript | Component model, strong typing, ecosystem
+Build Tool | Vite 5 | Fast HMR, optimized production bundles
+Routing | React Router v6 | Nested routes, lazy loading, protected routes
+Server State | TanStack Query v5 | Caching, background refetch, optimistic updates
+Client State | Zustand | Lightweight global state (auth, UI preferences)
+Forms | React Hook Form + Zod | Performant forms with schema validation
+UI Component Library | shadcn/ui + Radix UI | Accessible, headless, fully customizable
+Styling | Tailwind CSS v3 | Utility-first, consistent design tokens
+Icons | Lucide React | Consistent icon set, tree-shakeable
+Charts & Analytics | Recharts + Tremor | Responsive data visualization
+Tables | TanStack Table v8 | Virtualized, sortable, filterable data grids
+Drag & Drop | DnD Kit | Task board, schedule drag-and-drop
+Maps | Leaflet / Mapbox GL | Delivery tracking, mess location display
+Date/Time | date-fns + Day.js | Date manipulation, timezone handling
+Notifications | Sonner (toast) + FCM | In-app toasts and push notifications
+PWA | Vite PWA Plugin | Service worker, offline support, install prompt
+Real-time | Supabase-js Realtime | WebSocket subscriptions for live updates
+PDF Export | React-PDF / jsPDF | Invoice and report downloads
+
+
+5.2  Application Modules & Pages
+
+5.2.1  Authentication Module
+Login page: Email/password + OTP via phone
+Magic link authentication
+Onboarding wizard: Create organization → Add first mess → Set up roles → Invite first user
+Password reset, phone verification
+Session management with refresh token rotation
+
+5.2.2  Owner / Super Admin Dashboard
+Global Overview Dashboard: Live KPIs across all messes — total active subscribers, revenue today, orders in flight, staff on shift
+Mess Switcher: Quick-switch context between messes or view consolidated data
+Revenue Analytics: Monthly/weekly/daily revenue breakdown per mess, trend charts, subscription vs. walk-in revenue
+Subscriber Heatmap: Attendance patterns, peak hours, most ordered items
+Multi-Mess Comparison: Side-by-side performance comparison of all messes
+Expense Tracker: Salary, inventory, utility costs vs. revenue
+Staff Performance Summary: Task completion rate, on-time rate, hours worked per worker
+
+5.2.3  Mess Management Module
+Mess Profile: Name, address, seating capacity, operating hours, GPS coordinates, photos
+Menu Builder: Drag-and-drop menu editor with categories, item photos, pricing, availability toggles
+Meal Plan Designer: Configure subscription plans (monthly, weekly, per-meal), included meals, pricing tiers
+Operating Hours & Meal Slots: Define breakfast/lunch/dinner slots with cutoff times
+Settings: Tax configuration, discount rules, payment modes accepted, notification preferences
+
+5.2.4  Order Management Module (Blinkit-Style)
+Live Order Board: Kanban view of all active orders organized by status (Placed → Confirmed → In Prep → Ready → Delivered)
+Order Detail: Expandable order card with subscriber info, items, special instructions, timer
+Quick Accept: One-click order confirmation with estimated time input
+Kitchen Display System (KDS): Full-screen mode for kitchen — shows orders in prep queue, timers, item counts
+Order Filters: Filter by status, meal type, time slot, delivery vs. pickup
+Bulk Actions: Mark multiple orders as confirmed, cancel with reason, reschedule
+Order History: Searchable, filterable history with export to CSV/PDF
+
+5.2.5  Task Management Module
+Task Board: Kanban board (Open → Assigned → In Progress → Review → Done)
+Task Card: Title, description, assignee avatar, priority badge, due time, linked order
+Create Task: Rich form with priority (Critical/High/Normal/Low), due date/time, assignee, linked entity
+Auto-Generated Tasks: View system-created tasks with their trigger source
+Task Filters: By assignee, priority, status, date range, linked order
+Task Comments: Threaded discussion on each task
+My Tasks (Worker View): Mobile-optimized personal task list with status update actions
+Task Analytics: Completion rate, average resolution time, bottleneck analysis
+
+5.2.6  Worker Management Module
+Worker Directory: List/grid of all workers with role, shift, contact, status
+Worker Profile: Personal info, role assignment, shift schedule, task history, performance metrics
+Invite Worker: Send email/SMS invitation with role pre-assignment
+Shift Scheduler: Weekly schedule grid per worker, drag-and-drop shift assignment
+Attendance Tracker: Daily check-in/check-out log, late/absent tracking
+Salary Management: Salary records, advance tracking, payout history
+Performance Dashboard: Tasks completed, on-time rate, rating from manager
+
+5.2.7  Subscriber Management Module
+Subscriber Directory: All members with plan, balance, status, attendance rate
+Subscriber Profile: Personal details, active plan, payment history, attendance calendar, feedback given
+Enrollment: Add new subscriber with plan selection and payment
+Plan Management: Change plan, pause, cancel subscription with proration
+Bulk Operations: Renew multiple subscriptions, send bulk invoices, mass notifications
+Balance Management: Add credits, view credit history, meal deductions
+Attendance Calendar: Monthly view of subscriber's meal attendance
+
+5.2.8  Inventory Management Module
+Stock Dashboard: Current inventory levels with visual indicators (Green/Yellow/Red based on thresholds)
+Item Catalog: All inventory items with unit, current stock, cost, supplier
+Stock In: Record goods received with purchase order linkage
+Stock Adjustment: Manual adjustment with reason (damage, theft, waste)
+Recipe Mapping: Link menu items to their raw material consumption per serving
+Auto Deduction: Stock automatically reduced when orders are completed
+Reorder Alerts: Dashboard alerts and email/SMS when stock hits reorder threshold
+Purchase Orders: Create, send, and track purchase orders to suppliers
+Supplier Management: Supplier directory with contact, payment terms, order history
+Inventory Reports: Daily consumption, weekly waste report, monthly cost analysis
+
+5.2.9  Finance & Billing Module
+Invoice Generation: Auto-generate monthly invoices for all active subscribers
+Invoice Detail: Breakdown of meals consumed, extra orders, late fees, discounts, taxes
+Payment Collection: Record cash payments, link UPI/card transaction IDs
+Payment Gateway Integration: Razorpay payment links sent via WhatsApp/SMS
+Outstanding Dues: Dashboard of unpaid invoices with aging analysis (0-30, 30-60, 60+ days)
+Revenue Reports: Daily, weekly, monthly P&L per mess and consolidated
+Expense Tracking: Log operational expenses (electricity, maintenance, fuel)
+Tax Reports: GST-ready reports with HSN codes
+Export: Excel/PDF export of all financial reports
+
+5.2.10  Reporting & Analytics Module
+Executive Dashboard: Revenue trend, subscriber growth, order volume, satisfaction score
+Operational Reports: Orders per day, peak hours, most ordered items, cancelled orders
+Financial Reports: Revenue, expenses, profit margin, per-subscriber revenue
+Inventory Reports: Consumption trends, waste analysis, supplier performance
+Staff Reports: Attendance, task completion, shift adherence
+Subscriber Reports: Retention rate, attendance rate, subscription plan distribution
+Custom Report Builder: Select metrics, dimensions, date ranges, export format
+
+5.2.11  Notifications & Communication Module
+Announcements: Broadcast messages to all subscribers, specific mess, or specific roles
+Notification Center: In-app notification inbox with read/unread status
+WhatsApp Integration: Send invoices, payment reminders, meal ready alerts via WhatsApp
+SMS Alerts: Configurable SMS triggers for critical events
+Push Notifications: Browser/mobile push for order updates, task assignments
+Email Templates: Customizable email templates for invoices, welcome, renewal reminders
+
+5.2.12  Subscriber-Facing Portal
+Meal Dashboard: Today's menu, upcoming meals, attendance toggle
+Order Flow: Browse menu → Add to cart → Select meal slot → Confirm order → Live tracking
+Subscription Status: Current plan, validity, remaining meals, balance
+Attendance History: Calendar view with meal-wise attendance
+Invoice & Payment: View invoices, pay online, download receipt
+Feedback: Rate each meal with comments
+Notifications: Real-time meal ready alerts, announcements
+Profile: Update personal info, change contact, manage notification preferences
+
+
+
+
+6. Backend Architecture & API Design
+
+6.1  Supabase Configuration
+
+Supabase Feature | Usage in MessMaster Pro
+PostgreSQL 15 | Primary database with 35+ normalized tables, JSONB for flexible schemas
+Supabase Auth | JWT auth, phone OTP, magic link, role in JWT custom claims
+Row Level Security | Multi-tenant data isolation, role-based column access
+Supabase Realtime | Live order board updates, task status changes, KDS screen
+Supabase Edge Functions | Payment webhooks, scheduled jobs, notification dispatch, PDF generation
+Supabase Storage | Menu images, worker profile photos, invoice PDFs, documents
+Supabase Vault | Encrypted storage of API keys (Razorpay, Twilio, FCM)
+pg_cron | Scheduled jobs: daily attendance generation, monthly invoice generation, stock alerts
+pg_net | HTTP requests from database triggers to external services
+PostgREST | Auto-generated REST API from tables with RLS enforcement
+
+
+6.2  Edge Functions
+
+Function | Trigger | Purpose
+process-payment | POST webhook (Razorpay) | Verify payment signature, update invoice status, add subscriber balance
+generate-invoices | pg_cron (1st of month) | Auto-generate monthly invoices for all active subscribers
+generate-attendance | pg_cron (midnight daily) | Create attendance records for all active subscribers
+send-notifications | Database trigger / HTTP | Dispatch FCM push, SMS, and WhatsApp notifications
+auto-assign-tasks | Database trigger (order confirmed) | Create and assign kitchen task queue for new orders
+stock-deduction | Database trigger (order completed) | Deduct recipe-mapped ingredients from inventory
+reorder-check | pg_cron (every 6 hours) | Check inventory against thresholds, create reorder alerts
+generate-pdf | HTTP POST from frontend | Generate invoice/report PDFs, upload to Supabase Storage
+send-payment-link | HTTP POST | Create Razorpay payment link, send via WhatsApp/SMS
+sync-fcm-token | HTTP POST (app startup) | Register/update device FCM token for push notifications
+
+
+6.3  Realtime Subscriptions
+The frontend maintains WebSocket subscriptions via Supabase Realtime for the following:
+
+Channel / Table | Event | Subscriber
+orders (mess_id filter) | INSERT, UPDATE | Owner dashboard, Manager, Kitchen Display, Subscriber tracking
+tasks (mess_id filter) | INSERT, UPDATE | Manager task board, Worker mobile view
+inventory_items (mess_id filter) | UPDATE | Manager dashboard (stock level indicators)
+notifications (user_id filter) | INSERT | All users (notification bell badge)
+attendance (mess_id + date) | INSERT, UPDATE | Manager, Subscriber meal status
+shifts (mess_id + date) | UPDATE | Manager shift view, Worker check-in status
+
+
+6.4  API Conventions
+MessMaster Pro uses Supabase's PostgREST auto-generated REST API as the primary data access layer, augmented by Edge Functions for complex business logic. Key conventions:
+All requests include Authorization: Bearer <jwt> header with role encoded in custom claims.
+API versioning via URL prefix: /api/v1/... for Edge Functions.
+PostgREST returns JSON; use select= for column selection, eq= for filtering, order= for sorting.
+Optimistic updates on frontend: UI reflects change immediately while Supabase call is in-flight.
+Error handling: All Edge Functions return {success: bool, data, error: {code, message}} envelopes.
+Rate limiting: Edge Functions enforce per-user rate limits stored in Redis (Upstash).
+
+
+
+
+7. Real-Time Logistics & Delivery System
+Inspired by Blinkit's last-mile logistics model, MessMaster Pro implements a lightweight delivery orchestration layer for messes that offer home delivery of meals.
+
+7.1  Delivery Zone Configuration
+Owner defines delivery zones per mess (radius from mess location or custom polygon on map).
+Each zone has a delivery fee, minimum order value, and estimated delivery time.
+Subscribers outside the delivery zone see pick-up-only option.
+
+7.2  Delivery Staff Assignment
+When an order reaches READY_FOR_PICKUP state, the system identifies available delivery staff (on shift, not currently delivering).
+Auto-assignment: Staff with lowest current active deliveries receives the order.
+Manual override: Manager can reassign to any available staff.
+Delivery staff receives push notification with order details and subscriber address.
+
+7.3  Live Tracking
+Delivery staff PWA uses browser Geolocation API to broadcast location every 5 seconds.
+Location updates are written to a delivery_tracking table (trimmed after 24 hours).
+Subscriber's order tracking page shows live delivery staff position on a Leaflet map.
+Estimated time of arrival (ETA) is recalculated every 30 seconds based on current location.
+
+7.4  Proof of Delivery
+Delivery staff marks order as DELIVERED via mobile app.
+Optional: Photo capture of delivery or subscriber OTP confirmation.
+Cash collection: Staff records cash collected; reconciled against COD orders at end of shift.
+
+
+
+
+8. Multi-Mess Management Features
+
+8.1  Centralized Owner Control
+Single login accesses all messes — no separate accounts per location.
+Global dashboard aggregates KPIs across all messes with the ability to drill down.
+Owner can create mess-specific roles or cross-mess roles (e.g., a regional manager who oversees 5 locations).
+Menu items and plans can be created as global templates and pushed to selected messes.
+Announcements can be sent to all subscribers across all messes simultaneously.
+
+8.2  Per-Mess Autonomy
+Each mess can have its own menu, pricing, operating hours, and delivery zones.
+Local managers operate their mess independently within permissions granted by owner.
+Inventory is managed per mess — no cross-location stock sharing (but transfer POs can be created).
+Each mess has its own subscriber base, billing, and financial reports.
+
+8.3  Cross-Mess Analytics
+The analytics module provides side-by-side comparison of all messes on key metrics including revenue per seat, subscriber retention rate, average order value, waste percentage, and staff productivity index. This enables the owner to identify best practices from top-performing locations and replicate them.
+
+
+
+
+9. Security Architecture
+
+9.1  Authentication & Session Security
+Supabase Auth with JWT tokens; access tokens expire in 1 hour, refresh tokens in 7 days.
+Custom claims in JWT carry org_id, role permissions, and mess_ids — validated server-side on every request.
+Phone OTP as second factor for financial operations (invoice send, bulk payment).
+Session invalidation on logout across all devices via token revocation list.
+
+9.2  Data Security
+All data encrypted at rest (AES-256) and in transit (TLS 1.3).
+RLS policies act as the last line of defense — even if the API is called with a valid token, RLS prevents cross-tenant data access.
+PII (phone numbers, addresses) is stored encrypted using Supabase Vault where applicable.
+Payment card data is never stored — all card transactions are tokenized by Razorpay.
+
+9.3  Audit & Compliance
+Every CREATE, UPDATE, DELETE operation on critical tables is logged to audit_logs.
+Audit logs are immutable and stored for 12 months minimum.
+GDPR-aligned: Subscribers can request data export or deletion; deletion anonymizes PII while retaining financial records for compliance.
+Financial records are retained for 7 years per Indian accounting regulations.
+
+
+
+
+10. Complete Component Inventory
+
+10.1  Frontend Components (React)
+
+Component | Location | Description
+AuthGuard | components/auth/ | Route wrapper enforcing authentication
+PermissionGuard | components/auth/ | Component-level permission enforcement
+MessSwitcher | components/layout/ | Global mess context selector in navbar
+Sidebar | components/layout/ | Role-aware navigation sidebar
+NotificationBell | components/layout/ | Real-time notification indicator
+GlobalSearch | components/layout/ | Cross-entity search (orders, subscribers, workers)
+KPICard | components/dashboard/ | Animated metric card with trend indicator
+LiveOrderBoard | components/orders/ | Real-time Kanban board for order pipeline
+OrderCard | components/orders/ | Individual order with actions, timer, subscriber info
+KitchenDisplay | components/orders/ | Full-screen KDS view for kitchen
+OrderTracker | components/orders/ | Subscriber-facing live order status with map
+TaskBoard | components/tasks/ | Kanban task management board
+TaskCard | components/tasks/ | Task with priority, assignee, due time, actions
+TaskForm | components/tasks/ | Create/edit task modal with rich form
+MenuBuilder | components/menu/ | Drag-and-drop menu editor
+MenuItemCard | components/menu/ | Item card with image, price, availability toggle
+SubscriberTable | components/subscribers/ | Virtualized subscriber data grid
+AttendanceCalendar | components/attendance/ | Month-view attendance heatmap calendar
+StockIndicator | components/inventory/ | Visual stock level bar with threshold markers
+InvoicePreview | components/finance/ | Printable invoice preview component
+RevenueChart | components/analytics/ | Multi-line revenue trend chart (Recharts)
+ShiftScheduler | components/workers/ | Drag-and-drop weekly shift planner
+WorkerCard | components/workers/ | Worker profile card with role, shift, status
+LiveMap | components/delivery/ | Leaflet map with delivery staff real-time location
+AnnouncementComposer | components/communications/ | Rich text announcement builder
+ReportBuilder | components/analytics/ | Custom report query builder
+AuditLog | components/settings/ | Paginated audit trail viewer
+RoleEditor | components/settings/ | Permission matrix editor for custom roles
+
+
+10.2  Custom Hooks
+
+Hook | Purpose
+useAuth() | Current user, org, permissions from Zustand + Supabase
+useCurrentMess() | Active mess context, mess config, permissions scoped to mess
+usePermission(perm) | Boolean check if current user has a specific permission
+useRealtimeOrders(messId) | Live order list with Supabase Realtime subscription
+useRealtimeTasks(messId) | Live task board with Supabase Realtime subscription
+useRealtimeNotifications() | Live notification count and list
+useInventoryAlerts(messId) | Low-stock inventory alerts
+useOrderStateMachine(orderId) | Manage order state transitions with validation
+useTaskStateMachine(taskId) | Manage task state transitions
+useOptimisticUpdate() | Generic optimistic update helper with rollback
+useInfiniteOrders(filters) | Paginated order history with infinite scroll
+useGeolocation() | Browser geolocation for delivery staff tracking
+usePWAInstall() | PWA install prompt management
+
+
+
+
+
+11. Deployment Architecture & Scalability
+
+11.1  Deployment Stack
+Component | Platform | Notes
+Frontend SPA | Vercel | Automatic CI/CD from Git, edge CDN, preview deployments per PR
+Database | Supabase Cloud (Pro) | Managed PostgreSQL, daily backups, point-in-time recovery
+Edge Functions | Supabase Edge (Deno Deploy) | Auto-scaled, globally distributed
+File Storage | Supabase Storage | CDN-backed, configurable public/private bucket policies
+Background Jobs | pg_cron (in DB) | No external scheduler needed; jobs run in database context
+SMS / WhatsApp | Twilio | Programmable SMS, WhatsApp Business API
+Email | Resend | Transactional email with React Email templates
+Push Notifications | Firebase Cloud Messaging | Cross-platform push via service worker
+Rate Limiting | Upstash Redis | Serverless Redis for rate limit counters
+Monitoring | Sentry + Vercel Analytics | Error tracking, Core Web Vitals, usage analytics
+
+
+11.2  Scalability Considerations
+Database: Supabase Pro supports connection pooling (PgBouncer) and read replicas — add read replica as traffic grows.
+Realtime: Supabase Realtime scales horizontally; high-throughput channels can be partitioned by mess_id.
+Storage: CDN-backed Supabase Storage scales automatically; menu images are resized on upload.
+Frontend: Vercel's edge network distributes the SPA globally; API calls go to the nearest Supabase region.
+Caching: TanStack Query caches API responses; frequently accessed menu data is cached with a 5-minute stale time.
+
+11.3  Development Workflow
+Monorepo structure: apps/web (React SPA), apps/functions (Edge Functions), packages/shared (types, utils)
+Feature flags via PostHog for gradual rollouts
+Database migrations managed via Supabase CLI with version control
+End-to-end testing with Playwright; unit tests with Vitest
+CI/CD: GitHub Actions → Vercel preview on PR, production on merge to main
+
+
+
+
+12. Implementation Roadmap
+
+Phase | Duration | Deliverables
+Phase 0: Foundation | Week 1-2 | Supabase setup, schema migrations, RLS policies, auth flow, basic layout, role system
+Phase 1: Core Operations | Week 3-6 | Mess CRUD, menu builder, subscriber management, attendance, basic order flow
+Phase 2: Logistics Engine | Week 7-10 | Live order board, task management, KDS, auto-task generation, worker management
+Phase 3: Finance & Inventory | Week 11-13 | Invoice generation, payment integration, inventory management, purchase orders
+Phase 4: Analytics & Delivery | Week 14-16 | Analytics dashboard, delivery tracking, live map, real-time notifications
+Phase 5: Mobile PWA & Polish | Week 17-18 | PWA optimization, worker mobile view, offline support, performance tuning
+Phase 6: Testing & Launch | Week 19-20 | End-to-end testing, security audit, load testing, production deployment, pilot launch
+
+
+
+
+
+13. Non-Functional Requirements
+
+Category | Requirement | Target
+Performance | Page load time (first contentful paint) | < 1.5 seconds on 4G
+Performance | API response time (95th percentile) | < 300ms
+Performance | Realtime update latency | < 500ms end-to-end
+Availability | System uptime (SLA) | 99.9% (Supabase Pro SLA)
+Scalability | Concurrent users per mess | 500+ without degradation
+Scalability | Maximum messes per organization | No hard limit; tested to 100
+Security | Penetration testing | Quarterly third-party pen test
+Security | Data breach response time | < 72 hours notification (GDPR)
+Usability | Mobile responsiveness | Full functionality on 360px+ screens
+Usability | Accessibility | WCAG 2.1 AA compliance
+Offline | PWA offline capability | Core worker tasks usable offline, sync on reconnect
+Localization | Language support | English + Hindi at launch; i18n-ready for more
+
+
+
+
+End of Document
+MessMaster Pro — System Architecture & Requirements v1.0

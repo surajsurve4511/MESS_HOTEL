@@ -1,0 +1,256 @@
+{
+  "scope": "Local synthetic public-site browser acceptance; not paid-production certification",
+  "source_revision": "1fa881a997487b9ece7bf9337e9c8d44b7b521e4",
+  "working_tree": "Uncommitted working files; fingerprints below pin inspected inputs, not a final release artifact",
+  "command": "PLAYWRIGHT_BROWSERS_PATH=/tmp/fixed-pilot-playwright npm run test:browser",
+  "playwright_version": "1.64.1",
+  "browser": "Chromium 156.0.8078.4, Playwright revision 1248",
+  "base_url": "http://127.0.0.1:3100",
+  "mode": "Headless Next.js development server, one worker, no retries in this run",
+  "stats": {
+    "startTime": "2026-10-18T04:56:45.370Z",
+    "duration": 49963.25,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "production_project_contacted": false,
+  "provider_transactions": false,
+  "remote_migrations": false,
+  "results": [
+    {
+      "scenario": "sample walkthrough changes products and chapters with keyboard support",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 4826,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "privacy contains real policy text and supplied operator details",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 3302,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "terms contains real policy text and supplied operator details",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 3196,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "refund contains real policy text and supplied operator details",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 3483,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "cookies contains real policy text and supplied operator details",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 2533,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "enquiries expose a real contact channel without pretending a message was delivered",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "duration_ms": 2543,
+      "diagnostics": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "sample walkthrough changes products and chapters with keyboard support",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 2619,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "privacy contains real policy text and supplied operator details",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 1565,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "terms contains real policy text and supplied operator details",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 1492,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "refund contains real policy text and supplied operator details",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 1552,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "cookies contains real policy text and supplied operator details",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 1701,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    },
+    {
+      "scenario": "enquiries expose a real contact channel without pretending a message was delivered",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "duration_ms": 1463,
+      "diagnostics": {
+        "viewport": {
+          "width": 360,
+          "height": 800
+        },
+        "errors": [],
+        "mocks": [
+          "Google Fonts stylesheet: local system font fallback"
+        ],
+        "blockedExternalRequests": []
+      }
+    }
+  ],
+  "sha256": {
+    "playwright.config.ts": "4b23309f118ae57adcc1846989ffb8cf87c206bd19e8ad92b6dc45f15ed85464",
+    "tests/browser/public-journeys.spec.ts": "a828d4992522cdc84595da2b52232bf8539b6d89c7b8bcbf71805397747745f4",
+    "tests/browser/fixtures.ts": "dcdeb2359e4341e779963adf11be88eb281c4547d7a62b68bdce50baa5470ac1",
+    "apps/website/app/components/DemoWalkthrough.tsx": "5a486aa3916fa43b5d45d6153d9e322d2ee7cc309edcbcd336211ea3afdc5e48",
+    "apps/website/lib/demoContent.ts": "d2bfd748312305c805fcdb28bc9f71e3eece50778287166e463ea719e77f1419",
+    "apps/website/lib/policies.ts": "de40307a5c91feea6829b9aeb7efada1d8b8295bba385a2f57a232ac4ecc35de",
+    "apps/website/lib/siteConfig.ts": "9eb5ad4af7b833af4325aaa6775c0041b9342aa5335e5a8fd0a3179fe676efb9",
+    "packages/product-catalogue/products.json": "4e488a4aee60e0ed706c9018f5f23a835fe9d9b048e61dfb14ee5c76671a0332",
+    "scripts/website-demo.test.mjs": "e5be44221af209d5c0438d8a9cce31c7c12e01ee6a8f9b70818a60950ff3ed05",
+    "apps/website/.env.example": "c9fa06783d003ce0257f10f44db911ef3148b276a0899c5a476e65500df37578"
+  },
+  "public_contact_email": "survecompany@gmail.com",
+  "exported_contact_routes_verified": [
+    "contact",
+    "privacy",
+    "terms",
+    "refund",
+    "cookies"
+  ],
+  "build_checks": {
+    "workspace": "PASS; local placeholder backend configuration",
+    "admin": "PASS; local placeholder backend configuration",
+    "website": "PASS; static export with requested public email"
+  },
+  "public_site_unit_tests": {
+    "passed": 17,
+    "failed": 0
+  }
+}

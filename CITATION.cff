@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use HospitalityOS (MessMaster / DineMaster / StayServe) in your hospitality operations or software research, please cite it using the metadata below."
+title: "HospitalityOS (MESS_HOTEL): Open-Source Monorepo for Mess, Restaurant, and Hotel Operations"
+version: 0.1.0
+date-released: 2026-12-01
+authors:
+  - family-names: "Surve"
+    given-names: "Suraj Prakash"
+    alias: "surajsurve4511"
+repository-code: "https://github.com/surajsurve4511/MESS_HOTEL"
+url: "https://github.com/surajsurve4511/MESS_HOTEL"
+license: "AGPL-3.0-or-later"
+keywords:
+  - hospitality-os
+  - mess-management
+  - restaurant-pos
+  - hotel-pms
+  - immutable-ledger
+  - event-outbox
+  - react-typescript
+  - nextjs
+  - supabase

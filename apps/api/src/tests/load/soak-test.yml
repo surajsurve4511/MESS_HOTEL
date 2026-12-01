@@ -1,0 +1,17 @@
+config:
+  target: 'http://localhost:3001'
+  phases:
+    - duration: 180
+      arrivalRate: 20
+      name: "Sustained load phase (Soak)"
+  payload:
+    - path: "messes.csv"
+      fields:
+        - "messId"
+scenarios:
+  - name: "Steady fetching public menu and health"
+    flow:
+      - get:
+          url: "/api/public/qr/menu/{{ messId }}"
+      - get:
+          url: "/api/health"

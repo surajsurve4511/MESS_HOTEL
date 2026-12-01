@@ -1,0 +1,4 @@
+SUPERSEDED HISTORICAL BLUEPRINT — not current scope or implementation evidence.
+
+Original retained at: ../../../archive/source-blueprints/Pro_v3_content.txt
+Current requirements: ../../../docs/requirements/HOSPITALITYOS_SRS.md

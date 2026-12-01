@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-14",
+  "scope": "Public catalogue eager entry and explicit restaurant ingredient/stock workflow; stock RPC prepared pending installation approval.",
+  "source_sha256": {
+    "apps/workspace/src/main.tsx": "859c43af290674d511ca52578e8939e9e5e97a6a95981d08424cdc8d2f2dc5ef",
+    "apps/workspace/src/App.tsx": "93cff0aec05113efe71e0f14c15694ee3464f3f1381860d734302097f6155b19",
+    "apps/workspace/src/platform/products/productNavigation.ts": "2532213600695ffbdeb94b294e661abbfa92f12d46519511b54bdb31ba2ffa3e",
+    "apps/workspace/src/products/restaurant/inventoryClient.ts": "20534bb54bc6e99a8c8b48d3b8ca8b054458a70b4a666ca41d34c9c7342f0fc6",
+    "apps/workspace/src/products/restaurant/inventoryClient.unit.test.ts": "6034110e7e90bd05b804e6ae0546e6963e31ca0ff8a97a34b35956b20e7636fe",
+    "apps/workspace/src/products/restaurant/pages/RestaurantInventoryPage.tsx": "44f1ada7e4cd327c3430a9f69131a99eac517d29aefdc2671d88ecba00efc3c1",
+    "apps/api/src/operations/inventory/restaurantInventory.routes.js": "b7c5a16d71702210002fd9d2eaf6582748b10e92434995e0f58a7c4f5076d3c8",
+    "apps/api/src/tests/restaurantInventory.unit.test.js": "33147a58c4fc1f2e49bddedcec1102ee1564b3ca99cdf0cf83386c6d109d1648",
+    "database/proposals/restaurant_inventory.sql": "dbe011c116ac389f2fb3f11984309fca2b022b2a07955358c99aafb9cfaa1305",
+    "database/migrations/034_restaurant_inventory.sql": "f802b9c9af7c19aa0155badf6e2b80b2b987a644ab69e5eb191e832d1eaa16ec",
+    "scripts/test-restaurant-inventory-db.mjs": "24be2ea980d4312e66236ebf3a809f6e9c82623dcc1f7edd2f224aaa8b464422"
+  },
+  "checks": {
+    "api_unit_tests": 1036,
+    "api_files": 35,
+    "workspace_unit_tests": 349,
+    "workspace_files": 26,
+    "root_node_tests": 42,
+    "native_postgresql_checks": 22,
+    "focused_api_tests": 15,
+    "focused_client_navigation_tests": 18,
+    "workspace_build": true,
+    "hosted_rehearsal": "ROLLBACK completed; installed033 verified first; no stock function invoked"
+  },
+  "migration": {
+    "number": "034",
+    "installed": false,
+    "sha256": "f802b9c9af7c19aa0155badf6e2b80b2b987a644ab69e5eb191e832d1eaa16ec"
+  },
+  "limitations": [
+    "Hosted stock movements and manual browser/device journeys are not yet verified.",
+    "Same-tab retry storage does not reconcile discarded tabs or independently created requests.",
+    "Legacy non-atomic stock write endpoints retired; no automatic recipe deduction, unit conversion or purchasing flow is claimed."
+  ],
+  "production_certified": false
+}

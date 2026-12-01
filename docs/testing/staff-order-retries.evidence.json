@@ -1,0 +1,204 @@
+{
+  "date": "2026-10-13",
+  "scope": "Staff order duplicate-on-lost-response protection and safe pending-request cancellation. Local code/SQL fixture verification plus read-only hosted migration032 baseline verification. No new hosted migration or application deployment.",
+  "source_sha256": {
+    "packages/contracts/src/restaurantActions.js": "b6ff5b1f5b10c44e571c5c7706a7c377cddac0dd4e4958a1423fe9a9e61d6ba9",
+    "packages/contracts/src/restaurantActions.d.ts": "bcd15f267216378c68cce5aee15b09d4b6c5bc4bce9711a5c3131cb3cdc88fcb",
+    "apps/api/src/products/restaurant/staff.routes.js": "bca8cb13c785f637f72bf0b7e8c7ce7b4f3195f4028dee599105014443c230f2",
+    "apps/api/src/tests/staffAcceptance.unit.test.js": "7c05d903f77a50b56028446bfe4b57f883d9ed522ab2a145635ddae43f853c10",
+    "apps/api/src/tests/restaurantActions.unit.test.js": "c5ae11dcd9ae1049d34d9c23fe7465a4a7685af55090c4418b3d49c8007193d8",
+    "database/proposals/restaurant_staff_acceptance.sql": "ac56face81ce28a73dfde47c3190f48f11edd62d3ef705eccf129ee3a2391205",
+    "scripts/test-staff-acceptance-db.mjs": "1813c3b84419389c08bd2fe1e765626d5408182f9c8bd6e461948911ea7a09a3",
+    "apps/workspace/src/products/restaurant/staffOrderClient.ts": "5268b40114494827c27435a63b1c0abefc6ff69a77ea221270de341d85b13fbb",
+    "apps/workspace/src/products/restaurant/staffOrderClient.unit.test.ts": "4e00f037aa82016134e0cf2a201b15e5ebaab0157165847e1e9a7e246dd299c2",
+    "apps/workspace/src/products/restaurant/pages/RestaurantOrdersPage.tsx": "2a8e8085da307a6577853c559d7f81581d7a921e9f71992eaed9a6d4e404bac9",
+    "apps/workspace/src/products/restaurant/restaurantActions.unit.test.tsx": "a4a8124d2304dc126ad07600f571024006e66c10e598b8595ce96c3722d8eace",
+    "apps/workspace/package.json": "70e0505f8951db0c675ab5cbb2281041b6ac21b89ac311899dac5b09d37562d3",
+    "docs/api/restaurant-actions.openapi.json": "75d1e8c571090203d2819abc8a2b37b7385780407fda388e1f3ccdc72690a852",
+    "docs/operations/STAFF_ORDER_RETRIES.md": "395ca0c7214731237ed286c77fb53c0d2500f5fd34d3372139184556dc67b67c",
+    "docs/operations/BILLING_AND_ORDER_ATOMICITY.md": "dc5870a1b3c1ebe07cb596451a1e75602a2418cd356e43e347b2847a82cd4395",
+    "apps/api/src/products/restaurant/README.md": "85770630c229372d18ff5efe9bd6b36378ceb22db9fdc2b51dc5f9cc41719aa5",
+    "docs/products/restaurant/README.md": "63fae9ce8a043dda17358658a352b112c574a2b5c5cfb9ac5ac05774ecfeeb4d"
+  },
+  "installed_sql_files_unchanged": 37,
+  "installed_sql_sha256": {
+    "database/migrations/001_add_task_credits.sql": "8da89de83baf5a4e5f9c16733c1eaf6ddecfe6832ee260641606da5c567576e7",
+    "database/migrations/002_enable_rls.sql": "3c1c4915d9bd805749fecfa9016a3313332dc9cbad29b5234f4439cb395af2a4",
+    "database/migrations/003_safe_order_creation.sql": "b7cf806b4978d057f19ae1143891443d1f0a0e5e2278a80d3ff76cccdb66ddea",
+    "database/migrations/003a_schema_changes.sql": "75a6c20f8510a112ba49d4353e0059847f2c5eb56eab6a5d2d552322c163312e",
+    "database/migrations/003b_functions.sql": "da60083efc115ae67ad26ad883ec58fbf842b4c47e73d90f0154409c57febf8d",
+    "database/migrations/004a_confirmation_schema.sql": "b301594bb0e58136faaf2d552d83e37a98ab50ae97c07caeaa1cf427ef9a288b",
+    "database/migrations/004b_rpc_defer_kot.sql": "01a0818839969e26dffcc9f829131f4eca3f476c0abe262ec9227f27e57bc414",
+    "database/migrations/005_enable_realtime.sql": "7d314d8be33389035156ead20a4761118d6b556b494d932a4e4612f0f68c7da9",
+    "database/migrations/006_table_sessions.sql": "9e47360a7d22b34af2e4077a0f6bbbc63c151fedba74e758ee730469a77258cc",
+    "database/migrations/007_order_state_machine.sql": "3b6940c0b15fda2da3c736f6b1e645b7eefcc6964e6892f25e1cb088edafb6a7",
+    "database/migrations/008_restaurant_rls.sql": "6f59ec33953fbbb24fc692516ecb6f4d16d79fa8e8425b3265ab62a6f16f9a33",
+    "database/migrations/009_realtime_fix.sql": "42af1a7ad7a956f51aff8d178fbb1b823e9b7f456eeae05e0269bd79be3a3377",
+    "database/migrations/010_commercial_access.sql": "fe65203988deffdb9717a89e005d6cdd86120e1e66ec6047b902028c09f0af36",
+    "database/migrations/011_stripe_billing.sql": "b7ce152f77ddaed8a37bd6c7a83ea7f716bab5788874c671563d42faf5dc2bc1",
+    "database/migrations/012_billing_and_optimizations.sql": "2f1f236be9e89dfea03cb9e2bf89ffc574adce12dba1b1a0872e93d0c4e412da",
+    "database/migrations/013_deep_db_optimizations.sql": "5f657a339e0e7ae16319706b6c806abafb5c2b14d297272c66d666d2b0b38a0e",
+    "database/migrations/014_fix_check_constraints.sql": "cbc4826e7174e2599a73c5b2ff36fca654bb4c04c1755033abd963a18bc7efde",
+    "database/migrations/015_dish_ar_assets.sql": "cec7623a51056a97685eda05a822cc8772cbebe41da24816a9d65f5ef6000fdd",
+    "database/migrations/016_subscription_products.sql": "7d9f7e5129a0d919067152a1269ec5cb43b4dd51374e194680bbc42216372c8c",
+    "database/migrations/017_room_service.sql": "3d914a8d8e626374257d0a5ef7ea04b6f5a7b3ecfd0e08e4da5e31c110423742",
+    "database/migrations/018_service_menu_revision.sql": "6985ec88d5a813dcfefc54ffd1f9e435299df972245a8af57a75775c7186bf5d",
+    "database/migrations/019_team_roles.sql": "8cfcce91808c5f5d96c8e68ebc8442cd018bfe3247a72881d441dac3f9217e81",
+    "database/migrations/020_staff_invitations.sql": "516ff85cbece51880f8d0e8999df3dc8f387503dbb8ecc497b27c658c1a4dded",
+    "database/migrations/021_owner_workspace_bootstrap.sql": "d7ba1be39c0c3ac39a51869574ca9e0514738e23aae91cb42c1700b4d9eeae78",
+    "database/migrations/022_location_closure_checklist.sql": "d537086104402cde21462b003609522d36b73921e339466f24c15f32d2e44435",
+    "database/migrations/023_location_closing.sql": "a45f925dfeda8d80db23556e0419c0ab0147308557f1f91fe519b000ec245046",
+    "database/migrations/024_member_collections.sql": "3dec0afc70da30044082c95c68b81a9658ab596e97d4b0e84a482ebc4d3021b3",
+    "database/migrations/025_fixed_member_contracts.sql": "213bf7f6b2a291ce5e484e35f551f181e73763ac1caa4de4762443eadc28c694",
+    "database/migrations/026_fixed_contract_renewals.sql": "443303408153ceba54f5507783346873b858429b6b518479d24c324811db4132",
+    "database/migrations/027_fixed_contract_cancellations.sql": "874100c13f4df22d2179ee43cf656ac7f0ed09f8e6c426227ea85e0ecfc90851",
+    "database/migrations/028_cancelled_contract_credit_notes.sql": "cc817839d951fa15d75d69c8f6a7050d56ef62089aeafe4e560ae937fcd2bed3",
+    "database/migrations/029_resumable_business_setup.sql": "b777a84229b72976433ed1e3d30b62e4aab54070ca20965c3778bfcae5e20968",
+    "database/migrations/030_audited_business_access.sql": "8dc721b2a63e767b1f6954e075a31314ca6afae76a499fed18a61e7bf87085be",
+    "database/migrations/031_reviewed_business_rejection.sql": "195dbbdedada4465e33dc88365516482dafec1a284a0f5c35828e0ece2e06457",
+    "database/migrations/032_restaurant_business_integrity.sql": "b56bde4bddcee04fd310b9c82ddbcb98a89d94a8cb3c90e93d1b9c00c317be8c",
+    "database/migrations/add_org_type.sql": "43b42b0d6356ec3a48ee19acf99865ab1b1f092ffcb83d717d7729a7fef48dc7",
+    "database/migrations/restaurant_tables.sql": "093bce061fb7ebc4a9d41ca5ddac472bc0c4fededd6f3327e2432602121031c7"
+  },
+  "checks": [
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=384 npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 1018,
+      "files": 34,
+      "scope": "Real request guards/handlers with synthetic persistence; required identity, bound receipt, duplicate recovery, cancel/acceptance distinction and unverified-response failures. Final API source unchanged since full passing12October run."
+    },
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=384 npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "tests": 340,
+      "files": 25,
+      "new_client_tests": 52,
+      "new_render_tests": 6,
+      "scope": "Lost response, exact retry/reload, corrupt/failed persistence, double-click serialization, cross-account/location/token/mount denial, cancellation receipts, cleanup errors and pending UI during read failures."
+    },
+    {
+      "command": "node scripts/test-staff-acceptance-db.mjs",
+      "result": "PASS",
+      "assertions": 138,
+      "scope": "Disposable local PostgreSQL; actual advisory/order lock contention, same-key acceptance, changed payload, different scopes, rollback through request insert, paid/voided/catalogue replay, post-lock authority revocation, canceled-key retention, both cancel/create winners, table/RPC privileges and no publication. Final SQL/harness unchanged since SQL agent passing run."
+    },
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=512 npm run build --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "modules": 2492,
+      "note": "Includes TypeScript compilation; existing optional AR chunk advisory remains. No device performance claim."
+    },
+    {
+      "command": "node --max-old-space-size=384 ../../node_modules/eslint/bin/eslint.js src/products/restaurant/staffOrderClient.ts src/products/restaurant/staffOrderClient.unit.test.ts src/products/restaurant/restaurantActions.unit.test.tsx",
+      "cwd": "apps/workspace",
+      "result": "PASS",
+      "note": "Exit0 despite sandbox stream-fd diagnostics; no whole-repository lint claim."
+    },
+    {
+      "command": "node scripts/check-structure.mjs",
+      "result": "PASS",
+      "sources": 355
+    },
+    {
+      "command": "Changed API/contracts/harness node --check and git diff --check",
+      "result": "PASS"
+    },
+    {
+      "command": "node apps/api/scripts/supabase-products.mjs --verify-restaurant-integrity --project=axhuylprunsmngrmknwp",
+      "result": "PASS",
+      "mode": "read-only",
+      "migration": "032",
+      "functions": 10,
+      "function_fingerprints": 9,
+      "core_tables": 5,
+      "triggers": 2,
+      "publication_rows": 0,
+      "zero_row_rest_reads": 5,
+      "note": "Initial sandbox DNS failure followed by approved network rerun. No business function called, sequence advanced or customer row returned."
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "documents": 39,
+      "srs_ids": 170,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "output": "docs/generated"
+    }
+  ],
+  "review": {
+    "findings_fixed": [
+      "Verified receipt is retained as success even if browser draft cleanup throws, so the accepted cart is cleared instead of reopened for a fresh ID.",
+      "Accepted replay/cancel rechecks current authority after the blocking original-order lock."
+    ],
+    "remaining_concrete_duplicate_bypass_found": false,
+    "scope": "Independent read-only review of current retry, pending cancellation, UI authority and SQL receipt paths; not a comprehensive production/security audit."
+  },
+  "coverage_percentage": "NOT MEASURED",
+  "uninstalled_sql": [
+    "database/proposals/restaurant_staff_acceptance.sql",
+    "database/proposals/legacy_invoice_generation.sql",
+    "database/proposals/restaurant_sequence_width.sql"
+  ],
+  "retention": "Durable acceptance receipts and canceled-key records are retained; no backfill or historical edits. All37 installed SQL fingerprints match previous baseline. Native tests use isolated synthetic temporary clusters. Hosted action was read-only existing032 verification; no database/business/provider mutation.",
+  "limitations": [
+    "Session storage preserves pending request only in the same tab; discarded browser data or another device requires reconciliation before creating another ID.",
+    "Different IDs can represent legitimate new orders; server does not infer duplicate human intent.",
+    "Existing unnumbered staff SQL must be installed and verified before coordinated API/client deployment; clients missing requestId fail400.",
+    "This slice does not certify stock, printer/outbox delivery, payment/refund or other SRS parent acceptance."
+  ],
+  "not_run": [
+    "Hosted actual-catalogue preflight/rehearsal/install of the new proposals",
+    "Hosted compatible API/client deployment; hosting target unresolved",
+    "Manual browser/device/printer, lost-network and restore/recovery acceptance",
+    "Scoped release approval"
+  ],
+  "production_certified": false,
+  "artifact_sha256": {
+    "apps/workspace/dist/assets/ARModelViewer-KclJjERi.js": "f3c7c760ec863f4bde6d9d30a55d6453a0ba41b16ed597f7f8234ae7505f36bb",
+    "apps/workspace/dist/assets/AccountAccessPage-C-vz4IDk.js": "db93086ce1d4a57a00140133ee1bfc8b5fe2e773820db1274f065aa6ca5d399b",
+    "apps/workspace/dist/assets/AccountRegistrationPage-DOKp8CJY.js": "16a88af8adbd263d206edc27576ca59a61553082d89bfc99ea20080f9f0d5b4e",
+    "apps/workspace/dist/assets/App-CKZYn2LE.css": "d861fce25331f3945ece103dd4976af8f4f5c2dc9ba40d3cd686f2757269bcbb",
+    "apps/workspace/dist/assets/App-DXftx1Cv.js": "790b718d4bda580316ccdd7e5880244dff013382716a71cfd9f68d4e6d535e5e",
+    "apps/workspace/dist/assets/BusinessSetupPage-g__mcMCC.js": "ed67e004c98f8029b0c7867bd29e9cb01c0f00ee3c52e8fc384722a646dd2e9f",
+    "apps/workspace/dist/assets/GuestExperiencePage-B2zfAGf_.js": "47c38103bdb339d6f6fc15bfe89bf61093645a4b5d8905b6da0ffd9f241388cd",
+    "apps/workspace/dist/assets/GuestExperiencePage-CSck6_Jn.css": "30bae3126b4247ccf3cd22847843fec97e222eb33c2dd9627ec69048f7d0013a",
+    "apps/workspace/dist/assets/JoinTeamPage-DO66Hd6d.js": "4ec3ea432c1153c19651d060d1a7ebf2b21b8e239003875baa5d1f1facd7b512",
+    "apps/workspace/dist/assets/ProductWorkspacePage-D95Zxluq.js": "34ec64346db7d3e8fa0cef4e72c13c117b97d2cb804fdb4cd124a79e56021a97",
+    "apps/workspace/dist/assets/ProductsPage-IeaNKF8I.js": "2382e70d841c2547585f825095bbae2462f6fb8892298d5f853acbf22da9c68c",
+    "apps/workspace/dist/assets/RoomServicePage-zEENMujd.js": "258abcdacd7d2f44fa525da4d1bf0802ae52150d2adff1e5d3be15161bde0a02",
+    "apps/workspace/dist/assets/StayGuestPage-CH_HWpE-.js": "30b01e58ba51800c082f16f0546e5104bc72cf3a9b3e07963236f9aed47f5211",
+    "apps/workspace/dist/assets/TeamPage-C_8hgLY-.js": "9e5dafc159aa8c63ed2fe35291806cf075627d449396e6cf0305f1659e085698",
+    "apps/workspace/dist/assets/api-BaAHabCG.js": "33665b0a64cb9671de49ad35403b675469b9e8188645a5bc6a58b912bd0c9fef",
+    "apps/workspace/dist/assets/apiBase-CkClYnkm.js": "4668401b446ed57531e0a487a55e26dc4318fe9a4a0a179423bfcf45eff92e95",
+    "apps/workspace/dist/assets/ar-GJxmTPd7.js": "16b9ed4a13f803832cf2b20c10ec82c2f0e8930e6b6ddad40ef026bc65db53a4",
+    "apps/workspace/dist/assets/ar-jTf1VxxH.css": "2c2e38236e48e743a9c6397e096b33289fb77bb3a07805494b3c7c43b9716818",
+    "apps/workspace/dist/assets/authStore-DvuL5xX2.js": "e9341fcd6c4c5929d8d56827aa42ba1c20fd6fab8d04d0489468079c919fd4f0",
+    "apps/workspace/dist/assets/building-2-DUuFscFD.js": "e0e51518ccad298530b64036df6e1d8a1905aa72515d99c0341b9d1b29e82d7f",
+    "apps/workspace/dist/assets/businessAccess-WjSlm-WQ.js": "d7ba1b6a3d8aaa05c88425ee54ce19df046b931849b3263f22e4bde4f42582a4",
+    "apps/workspace/dist/assets/catalog-DyKYljr5.js": "d1614c41dd0fae5ef7a03076000318fd11088ce6cab9de26f02dbd8ff09bf527",
+    "apps/workspace/dist/assets/chef-hat-8T6TFtNt.js": "055d1108bd51c10ee68d02200061a362f3f803ba46a8699a4e74946db4431e56",
+    "apps/workspace/dist/assets/index-BAZlHDiz.css": "02c68c334c9d5ffa143bf34cf8d69df744eeb59eca86aa0c99b4dcc1f4400944",
+    "apps/workspace/dist/assets/index-BFYdjtPT.js": "a48a236b832e04bd28d0cda876722ab901ba559accf98205711fd5bcdd80ff83",
+    "apps/workspace/dist/assets/model-viewer-FXu0v758.js": "455602e3cfdc72d8928fc6aafff8f77171e28d9d2640725b4b949982b57eda06",
+    "apps/workspace/dist/assets/platform-Dl0AB-FM.css": "8c74f537ea2bae12fee6c03cad177fd519c0f684db6233849ea32fa35ad9a81a",
+    "apps/workspace/dist/assets/roomService-CzKmeo-B.js": "5ea7ba2c4cc774a63182ce3b64eb7cd03ec64ff307703985add86f69683d2958",
+    "apps/workspace/dist/assets/scan-line-C0Ampuna.js": "1cf19a01d05da8948ff0f709ec94265b4dfba612f59d7762a0a0bfb41ad86a48",
+    "apps/workspace/dist/assets/schemas-DXaktSGi.js": "3d6b8e55f8c8e038102b9f4162bc52351da96f7ca6490eae2230a8dbe683e003",
+    "apps/workspace/dist/assets/schemas-Dc0219cM.js": "7539173fc44eb8709b6b164fa927d85f105b7966c97f1893ad04b29a5246609e",
+    "apps/workspace/dist/assets/supabase-kB2xWO3w.js": "0701cb892c3aea367a7c7adbf5746c882f2d3dccf93297f926a6799165516640",
+    "apps/workspace/dist/assets/utensils-CyGE0tVf.js": "fe9d2089aac483f83c2bccdd612847011a09b78d18a57959385edea90a873f87",
+    "apps/workspace/dist/assets/x-CGPCdyL_.js": "8fe7a46cc8f1495f54329ac406d39cacfb6a5dff3421baae583431b38fcd2ce0",
+    "apps/workspace/dist/index.html": "3eed66da3e67a4f8f1378834157f33280f9d8c791249077ff6288251195e9680",
+    "apps/workspace/dist/models/README.md": "50086f676b70a3474f97a874e653104e903b62cbb497fdbdd9037f596296f1b6",
+    "apps/workspace/dist/models/demo-chai.glb": "968bab28ee30c0905e126a83fc1c7e42c8964efd7a7f1a1fa2638ed225aab43e",
+    "apps/workspace/dist/models/demo-gulab-jamun.glb": "7149cb3cfe4e6b8577952a47bf481eb7e3126cf90502f5ba740d9a72ebb300f1",
+    "apps/workspace/dist/models/demo-thali.glb": "a18b023cf9a16e018c37496f03529565f2d57e5ed0ae367de41f741433901fff",
+    "apps/workspace/dist/vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+  }
+}

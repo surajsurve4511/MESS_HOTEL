@@ -1,0 +1,12 @@
+/* Shared-theme location checklist layout. Codex, 2026-10-02. */
+.hos-location-checklist { margin-bottom: 24px; padding: 24px; }
+.hos-location-checklist header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hos-location-checklist p { margin: 16px 0; color: var(--color-text-secondary); }
+.hos-location-checklist dl { margin: 16px 0; }
+.hos-location-checklist dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+.hos-location-checklist dd { margin: 0; font-weight: 700; }
+.hos-location-closing { display: grid; gap: 12px; border-top: 1px solid var(--color-border); margin-top: 24px; padding-top: 24px; }
+.hos-location-closing textarea { min-height: 90px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+.hos-location-confirm { display: flex; align-items: flex-start; gap: 8px; }
+.hos-location-checklist .hos-location-warning { color: var(--color-text); background: var(--color-bg); border-left: 4px solid var(--color-primary); padding: 16px; }
+@media (max-width: 480px) { .hos-location-checklist { padding: 16px; } }

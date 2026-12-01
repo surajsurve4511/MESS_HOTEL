@@ -1,0 +1,565 @@
+/* Restaurant Audit Log Page Styles (.ro-) */
+.ro-page {
+  padding: 24px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.ro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.ro-header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+
+.ro-header-outlet {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.ro-audit-controls {
+  display: flex;
+  gap: 16px;
+}
+
+.ro-audit-date-wrap, .ro-audit-filter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-bg-card);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+.ro-audit-date-input, .ro-audit-filter-select {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.ro-audit-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  gap: 12px;
+}
+
+.ro-audit-table-wrap {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.ro-audit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ro-audit-table th {
+  text-align: left;
+  padding: 12px 16px;
+  background: var(--color-bg-elevated);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ro-audit-table td {
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-text);
+}
+
+.ro-audit-row:last-child td {
+  border-bottom: none;
+}
+
+.ro-audit-row:hover td {
+  background: var(--color-bg);
+}
+
+.ro-audit-cell-time {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.ro-audit-reason-cell {
+  font-size: 0.75rem;
+  background: var(--color-warning-50);
+  color: var(--color-warning);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+/* Individual Order Timeline Styles */
+.ro-audit-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 10px;
+}
+
+.ro-audit-entry {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+
+.ro-audit-dot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 16px;
+}
+
+.ro-audit-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+}
+
+.ro-audit-line {
+  width: 2px;
+  flex: 1;
+  background: var(--color-border);
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.ro-audit-content {
+  padding-bottom: 24px;
+  flex: 1;
+}
+
+.ro-audit-time {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.ro-audit-transition {
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ro-audit-status {
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.ro-audit-status.from { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+.ro-audit-status.to { background: var(--color-primary-50); color: var(--color-primary); border: 1px solid var(--color-primary-100); }
+
+.ro-audit-actor {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ro-audit-reason {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+
+/* Restaurant Finance Page Styles (.rf-) */
+.rf-page {
+  padding: 24px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.rf-header {
+  margin-bottom: 24px;
+}
+
+.rf-header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+
+.rf-sub {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.rf-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  background: var(--color-bg-card);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  width: fit-content;
+}
+
+.rf-date-nav button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.rf-date-nav button:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+.rf-date-text {
+  font-weight: 600;
+  font-size: 0.875rem;
+  min-width: 140px;
+  text-align: center;
+}
+
+.rf-date-pick {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.rf-pl-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rf-pl-card {
+  flex: 1;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.rf-pl-card.revenue { border-top: 4px solid #1565C0; }
+.rf-pl-card.expense { border-top: 4px solid #E65100; }
+.rf-pl-card.profit { border-top: 4px solid #2E7D32; background: #F1F8E9; }
+.rf-pl-card.loss { border-top: 4px solid #C62828; background: #FFEBEE; }
+
+.rf-pl-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rf-pl-card.revenue .rf-pl-icon { background: #E3F2FD; color: #1565C0; }
+.rf-pl-card.expense .rf-pl-icon { background: #FFF3E0; color: #E65100; }
+.rf-pl-card.profit .rf-pl-icon { background: #C8E6C9; color: #2E7D32; }
+.rf-pl-card.loss .rf-pl-icon { background: #FFCDD2; color: #C62828; }
+
+.rf-pl-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rf-pl-val {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 900;
+  margin: 4px 0;
+  color: var(--color-text);
+}
+
+.rf-pl-detail {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.rf-pl-arrow {
+  color: var(--color-text-muted);
+}
+
+.rf-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rf-stat {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-secondary);
+}
+
+.rf-stat strong {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--color-text);
+}
+
+.rf-stat span {
+  font-size: 0.75rem;
+}
+
+.rf-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.rf-detail-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.rf-detail-card h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.rf-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rf-bd-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rf-bd-label {
+  width: 100px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rf-bd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rf-bd-bar-wrap {
+  flex: 1;
+  background: var(--color-bg-elevated);
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rf-bd-bar {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.rf-bd-count {
+  width: 80px;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.rf-empty-text {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* Analytics Timeline Dropdown */
+.analytics-timeline-select {
+  appearance: none;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  padding: 8px 36px 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23666%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: all 0.2s ease;
+}
+
+.analytics-timeline-select:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-50);
+}
+
+/* Sparkline styling */
+.sparkline-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 12px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+.sparkline-trend.up { background: var(--color-profit-50, #E8F5E9); color: var(--color-profit, #2E7D32); }
+.sparkline-trend.down { background: var(--color-loss-50, #FFEBEE); color: var(--color-loss, #C62828); }
+.sparkline-trend.neutral { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+
+/* GitHub-Style Heatmap Grid */
+.heatmap-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  width: max-content;
+}
+
+.heatmap-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.4);
+  z-index: 10;
+  border-color: var(--color-text);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Custom Chart Animations */
+@keyframes growUp {
+  from { height: 0; opacity: 0; }
+  to { opacity: 1; }
+}
+
+.trend-bar-fill {
+  animation: growUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom;
+}
+
+/* Conic Gradient Donut */
+.donut-chart {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-hole {
+  width: 80px;
+  height: 80px;
+  background: var(--color-bg-card);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}

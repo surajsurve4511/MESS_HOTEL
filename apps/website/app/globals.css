@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@import "@hospitalityos/ui/theme.css";
+@import "./demo.css";
+
+/* ===== MessMaster Pro — Marketing Website Theme ===== */
+
+@theme {
+  --color-primary: var(--hos-primary);
+  --color-primary-light: var(--hos-primary-light);
+  --color-primary-dark: var(--hos-primary-dark);
+  --color-primary-50: var(--hos-primary-soft);
+  --color-primary-100: var(--hos-primary-border);
+  --color-primary-200: #FFCC80;
+  --color-primary-500: #FF9800;
+  --color-primary-600: #F57C00;
+  --color-primary-700: #E65100;
+  --color-primary-900: #BF360C;
+
+  --color-accent: var(--hos-navy);
+  --color-accent-light: var(--hos-navy-light);
+  --color-accent-dark: var(--hos-navy-dark);
+
+  --color-surface: #111827;
+  --color-surface-light: #1F2937;
+  --color-surface-200: #374151;
+
+  --font-sans: var(--hos-font);
+}
+
+/* Global Styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #0a0f1a;
+  color: #e5e7eb;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Animated Gradient Text */
+.gradient-text {
+  background: linear-gradient(135deg, #FF6D00, #FF9800, #FFB74D, #FF6D00);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Glow effect for buttons */
+.glow-orange {
+  box-shadow: 0 0 20px rgba(230, 81, 0, 0.3), 0 0 60px rgba(230, 81, 0, 0.1);
+}
+
+.glow-orange:hover {
+  box-shadow: 0 0 30px rgba(230, 81, 0, 0.5), 0 0 80px rgba(230, 81, 0, 0.2);
+}
+
+/* Glass morphism */
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0f1a; }
+::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #4B5563; }
+
+/* Feature card hover */
+.feature-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(230, 81, 0, 0.3);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(230, 81, 0, 0.08);
+}
+
+/* Pricing card popular */
+.pricing-popular {
+  border: 2px solid #E65100;
+  box-shadow: 0 0 40px rgba(230, 81, 0, 0.15);
+}
+
+/* Stat counter animation */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-appear {
+  animation: count-up 0.6s ease-out forwards;
+}
+
+/* ===== NEW: Floating animation ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(2deg); }
+  50% { transform: translateY(-5px) rotate(-1deg); }
+  75% { transform: translateY(-12px) rotate(1deg); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 7s ease-in-out 1s infinite;
+}
+
+.animate-float-slow {
+  animation: float 8s ease-in-out 2s infinite;
+}
+
+/* ===== NEW: Shimmer / scan-line effect ===== */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+/* ===== NEW: Pulse glow ===== */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(230, 81, 0, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(230, 81, 0, 0.4), 0 0 80px rgba(230, 81, 0, 0.1); }
+}
+
+.pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* ===== NEW: Marquee / infinite scroll ===== */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ===== NEW: Form styles ===== */
+.form-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e7eb;
+  font-size: 0.9375rem;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: #6b7280;
+}
+
+.form-input:focus {
+  border-color: #E65100;
+  box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.form-input:invalid:not(:placeholder-shown) {
+  border-color: #EF4444;
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+/* ===== NEW: FAQ accordion ===== */
+.faq-item {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+  border-color: rgba(230, 81, 0, 0.2);
+}
+
+/* ===== NEW: Feature page section alternating ===== */
+.feature-section:nth-child(even) .feature-section-inner {
+  flex-direction: row-reverse;
+}
+
+/* ===== NEW: Gradient divider ===== */
+.gradient-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(230, 81, 0, 0.3), transparent);
+}

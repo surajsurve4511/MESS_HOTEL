@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+.vercel
+razorpay*keys*.csv
+docs/generated/
+.next/
+!.env.example
+!.env.browser.hosted.example
+!apps/workspace/.env.production
+
+# Local data and generated verification artifacts; never publish to GitLab.
+.npm/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+**/tests/report/
+**/uploads/
+apps/workspace/messes.csv
+apps/workspace/recovered_app_tsx.jsonl
+apps/workspace/provision-pranit.js
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.agents/
+graphify-out/
+
+# Browser sessions contain bearer credentials.
+.playwright/
+
+# Private local database backups and rehearsal evidence.
+.local-db/

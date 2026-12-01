@@ -1,0 +1,22 @@
+{
+  "migration": "032_restaurant_business_integrity.sql",
+  "sha256": "8a57bb8dcbb353fdb8c9da53e99898f5dce10d74f455e7ffb06ceeb07c0a0082",
+  "proposal_sha256": {
+    "guest_order_access": "47432d059b03b29acb92d17bab4efa3db4b7db2fc11111d499c447466f48c432",
+    "legacy_restaurant_rpc_access": "b9a38fe63ce862178accfc43d68ea4e8548475dec2fede89f556c43dce2a40c4",
+    "restaurant_core_server_access": "6be17553d57bcb2f460ef6d0f395db5e7f4585a2d7a88b43b5260232eff6f624",
+    "restaurant_business_integrity": "2bf60692a340d89d638482a70e763bdf61de117b71e8f6becf019fb69707ae36"
+  },
+  "function_source_sha256": {
+    "nextval_text": "a403c74db136400b51f30115ba2d27bcd5cab4023741918c4f1f26f590bcbb5d",
+    "restaurant_settlement_guard": "b99fa4d9d031c306b9a8bdfa42efe245779a94355b2113bc4abd7d9b15c4eebf",
+    "restaurant_settlement_cleanup": "3f9599694ca50028fd1a69187e5cd2324b262bb4d10cc803f3305736f2c2e406",
+    "restaurant_price_items": "27811f5992c2217be36ff8ad7f67d87307c98be3526381cd18bbc997b5a21fb0",
+    "restaurant_assert_action": "f7b03fbb36cf41ecd38f91c263f39ca3c4e7c80875e045509dabb411457fb88d",
+    "restaurant_assert_action_after_wait": "5a245a4052bad849eee795db53ac770354ad8fd178779129d3a2be621a654e37",
+    "restaurant_add_items": "dca6cb4ced77e3476bb38ab36886f8d71325e9cec96d5b75a1710674e0eef524",
+    "restaurant_update_kot": "9e29fbfd05e01128ed898697a9c380e11543d7fea2d3f5bb1460289d5b0d566f",
+    "create_qr_order": "68c2aa7a714a5cd469d4b9029951250d4d016725a90741c6321ab77c18ce239f",
+    "create_session_qr_order": "43902494c7f662c41334595e9b1de1405f3cc44151406cfaa28b04fa7f8430aa"
+  }
+}

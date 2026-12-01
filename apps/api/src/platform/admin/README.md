@@ -1,0 +1,5 @@
+# Platform administration
+
+Platform-owner APIs live here. The app mount first establishes current Supabase identity and persisted admin authority; `admin.routes.js` requires signature-verified recent MFA for every route. `accessTransitions.js` supplies actor-bound transactional approval/suspension/restoration and scoped recent history. `directory.js` supplies runtime-validated full-dataset search/counts and bounded stable pagination.
+
+See [privileged access policy and operator guide](../../../../../docs/operations/PRIVILEGED_ADMIN_ACCESS.md), [OpenAPI](../../../../../docs/api/admin.openapi.json) and [implementation progress](../../../../../docs/implementation/PROGRESS.md). Service-only RPCs in installed migrations 030–031 commit access state and immutable audit together, never payment/product terms. Application rejection covers new/legacy pending records; reviewed restoration also covers rejected applications. Legacy paid activation and unaudited business-ID mutation are disabled. Full audit export, owner MFA, appeal/support grants and operational/revenue health remain open; existing UI is not full ADM acceptance.

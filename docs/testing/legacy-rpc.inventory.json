@@ -1,0 +1,99 @@
+{
+  "task": "IMP-02",
+  "scope": "Partial repository source inventory; not exhaustive and not live catalog verification",
+  "recorded_on": "2026-10-08",
+  "entries": [
+    {
+      "signature": "public.create_qr_order(uuid,uuid,jsonb,text,text,text)",
+      "source_migration": "003b/004b",
+      "caller_or_dependency": "guest.routes.js",
+      "boundary_and_remaining_work": "public-execution source gap; forward proposal; HTTP replay now scoped",
+      "accepted": false
+    },
+    {
+      "signature": "public.nextval_text(text)",
+      "source_migration": "003b",
+      "caller_or_dependency": "staff.routes.js",
+      "boundary_and_remaining_work": "public-execution/arbitrary-sequence source gap; allowlisted forward proposal",
+      "accepted": false
+    },
+    {
+      "signature": "public.reset_daily_sequences()",
+      "source_migration": "003b",
+      "caller_or_dependency": "no runtime caller found",
+      "boundary_and_remaining_work": "public-execution source gap; forward proposal; reset semantics open",
+      "accepted": false
+    },
+    {
+      "signature": "public.auth_org_id()",
+      "source_migration": "008",
+      "caller_or_dependency": "authenticated RLS policies",
+      "boundary_and_remaining_work": "current identity/business checks require review",
+      "accepted": false
+    },
+    {
+      "signature": "public.auth_mess_ids()",
+      "source_migration": "008",
+      "caller_or_dependency": "authenticated RLS policies",
+      "boundary_and_remaining_work": "current operating roles/tenant scope require review",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_add_room(uuid,uuid,text,integer)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; complete current actor check open",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_check_in(uuid,uuid,text,text,timestamptz)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; current actor/session issuance proof open",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_place_order(text,uuid,jsonb)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; capability/product/transaction proof incomplete",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_transition(uuid,uuid,uuid,text)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; RPC independently verifying actor/location open",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_settle(uuid,uuid,uuid,uuid,bigint,text,text)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; RPC independently verifying actor/location open",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_balances(uuid)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; guest folio read minimization open",
+      "accepted": false
+    },
+    {
+      "signature": "public.stayserve_check_out(uuid,uuid)",
+      "source_migration": "017",
+      "caller_or_dependency": "room-service/routes.js",
+      "boundary_and_remaining_work": "service-only source ACL; current actor and closeout proof open",
+      "accepted": false
+    },
+    {
+      "signature": "public.assign_team_role(uuid,uuid,uuid,uuid,uuid)",
+      "source_migration": "019",
+      "caller_or_dependency": "platform/team/team.routes.js",
+      "boundary_and_remaining_work": "service-only source ACL and persisted-owner/member/location checks exist; complete ownership transfer/revocation/MFA matrix open",
+      "accepted": false
+    }
+  ],
+  "production_certified": false
+}

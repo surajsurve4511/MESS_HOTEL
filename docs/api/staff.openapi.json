@@ -1,0 +1,1034 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Existing task and worker API location boundary",
+    "version": "0.1.0",
+    "description": "IMP-02 HTTP slice, 2026-10-08. Existing legacy routes/envelopes retained. No complete validation, pagination, idempotency, retention or database/realtime acceptance claim. See STAFF_LOCATION_AUTHORITY.md."
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/tasks/board": {
+      "get": {
+        "summary": "List tasks in current authorized locations",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "open",
+                    "assigned",
+                    "in_progress",
+                    "done"
+                  ],
+                  "properties": {
+                    "open": {
+                      "$ref": "#/components/schemas/LegacyRows"
+                    },
+                    "assigned": {
+                      "$ref": "#/components/schemas/LegacyRows"
+                    },
+                    "in_progress": {
+                      "$ref": "#/components/schemas/LegacyRows"
+                    },
+                    "done": {
+                      "$ref": "#/components/schemas/LegacyRows"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Without a location, supported aggregate lists use only current authorized locations."
+          }
+        ]
+      }
+    },
+    "/api/tasks": {
+      "post": {
+        "summary": "Create a location task",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "201": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messId": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "type": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "title": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "description": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "priority": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "dueAt": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "assignedTo": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true,
+                    "description": "Active worker profile at this location/business; null clears assignment. Omitted create assignee is unassigned."
+                  }
+                },
+                "required": [
+                  "messId",
+                  "title"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}": {
+      "put": {
+        "summary": "Edit a task after stored-location authorization",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "description": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "priority": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "dueAt": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  }
+                },
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Legacy task deletion after stored-location authorization; retention/integrity unaccepted",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ]
+      }
+    },
+    "/api/tasks/{id}/status": {
+      "put": {
+        "summary": "Change task status after stored-location authorization",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "assigned",
+                      "in_progress",
+                      "done",
+                      "overdue"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}/assign": {
+      "put": {
+        "summary": "Assign an active same-location worker or clear assignment",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedTo": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true,
+                    "description": "Active worker profile at this location/business; null clears assignment. Omitted create assignee is unassigned."
+                  }
+                },
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/generate-from-menu": {
+      "post": {
+        "summary": "Generate tasks from a menu week verified at this location",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "generated",
+                    "message"
+                  ],
+                  "properties": {
+                    "generated": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messId": {
+                    "description": "Existing legacy input; complete bounded request validation remains open."
+                  },
+                  "menuWeekId": {
+                    "description": "Menu week ID; verified together with messId before reading slots."
+                  }
+                },
+                "required": [
+                  "messId",
+                  "menuWeekId"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workers": {
+      "get": {
+        "summary": "List workers in current authorized locations",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Without a location, supported aggregate lists use only current authorized locations."
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a worker directory record at an authorized location",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "201": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "workerType": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "shiftStart": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "shiftEnd": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "salaryMonthly": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "messId",
+                  "name"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workers/{id}": {
+      "put": {
+        "summary": "Edit a worker after stored-location authorization",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "shiftStart": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "shiftEnd": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "salaryMonthly": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Legacy worker deletion after stored-location authorization; retention/integrity unaccepted",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ]
+      }
+    },
+    "/api/workers/{id}/punch-in": {
+      "post": {
+        "summary": "Record punch-in after stored-location authorization",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ]
+      }
+    },
+    "/api/workers/{id}/punch-out": {
+      "post": {
+        "summary": "Record punch-out after stored-location authorization",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stored task/worker ID; resource location is checked server-side."
+          }
+        ]
+      }
+    },
+    "/api/workers/my-tasks": {
+      "get": {
+        "summary": "List own tasks only within current authorized locations",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "error"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LegacyRows"
+                    },
+                    "error": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/workers/attendance-today": {
+      "get": {
+        "summary": "Read scoped worker attendance-today",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Without a location, supported aggregate lists use only current authorized locations."
+          }
+        ]
+      }
+    },
+    "/api/workers/credits": {
+      "get": {
+        "summary": "Read scoped worker credits",
+        "description": "Current owner/operating location grant required; stored resource location is authoritative. Full action/DB/realtime acceptance remains open.",
+        "responses": {
+          "200": {
+            "description": "Authorized operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Without a location, supported aggregate lists use only current authorized locations."
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Missing/invalid identity",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Business, location or assignee access denied",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Generic operation/authority error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Identity or business context unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "nullable": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "LegacyRecord": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Existing database-shaped record; full versioned schema remains IMP-12 work."
+      },
+      "LegacyRows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LegacyRecord"
+        }
+      },
+      "WorkerResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LegacyRecord"
+          },
+          "error": {
+            "nullable": true
+          }
+        },
+        "required": [
+          "data",
+          "error"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Existing legacy monthly invoice generation",
+    "version": "2026-10-12",
+    "description": "Existing monthly/per-meal/absence-credit policy. Requires uninstalled legacy_invoice_generation forward proposal before deploying the updated handler. Fixed-period contracts are unchanged."
+  },
+  "servers": [
+    {
+      "url": "/api/billing"
+    }
+  ],
+  "security": [
+    {
+      "staffBearer": []
+    }
+  ],
+  "paths": {
+    "/generate": {
+      "post": {
+        "summary": "Generate immutable member invoices for one canonical month",
+        "description": "Current persisted admin/manager or owner authority is checked. All active legacy member IDs are read using ordered keyset pages until empty. Each member invokes generate_legacy_member_invoice(p_org,p_actor,p_mess,p_subscriber,p_month), which locks the selected location/member, rechecks scope and entitlement, validates retained history and exact money, and creates one invoice or returns the existing one. A later failure retains earlier committed invoices. Retry the same month; there is no direct-write fallback. A batch is not one global transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "messId",
+                  "month"
+                ],
+                "properties": {
+                  "messId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "month": {
+                    "type": "string",
+                    "pattern": "^(?!0000)\\d{4}-(?:0[1-9]|1[0-2])(?:-01)?$",
+                    "description": "YYYY-MM or YYYY-MM-01, normalized to first day. Mid-month aliases are rejected."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Every scanned member verified; generated counts new invoices, skipped counts retained invoices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Counts"
+                    },
+                    "error": {
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid location UUID or calendar month"
+          },
+          "403": {
+            "description": "HTTP current location authority denied"
+          },
+          "409": {
+            "description": "BILLING_REVIEW_REQUIRED: ambiguous invoice, plan, attendance or amount needs review; data contains confirmed counts before failure."
+          },
+          "503": {
+            "description": "BILLING_UNAVAILABLE: scan, transaction, missing RPC or response verification failed; data contains confirmed counts, which may omit an uncertain commit. Retry the same month."
+          }
+        }
+      }
+    },
+    "/invoices": {
+      "get": {
+        "summary": "List current location invoices",
+        "parameters": [
+          {
+            "name": "messId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!0000)\\d{4}-(?:0[1-9]|1[0-2])(?:-01)?$",
+              "description": "YYYY-MM or YYYY-MM-01, normalized to first day. Mid-month aliases are rejected."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated invoice rows with verified collection/credit-note balances; same canonical month filter."
+          },
+          "400": {
+            "description": "Invalid month or location"
+          },
+          "403": {
+            "description": "Location authority denied"
+          },
+          "500": {
+            "description": "Read unavailable; the UI hides stale balances and offers retry."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Counts": {
+        "type": "object",
+        "required": [
+          "generated",
+          "skipped"
+        ],
+        "properties": {
+          "generated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

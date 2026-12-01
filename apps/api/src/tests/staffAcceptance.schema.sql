@@ -1,0 +1,24 @@
+-- Synthetic current restaurant columns for atomic acceptance only. Codex, 2026-10-12.
+CREATE TABLE public.organizations(id UUID PRIMARY KEY,owner_id UUID);
+ CREATE TABLE public.messes(id UUID PRIMARY KEY,org_id UUID);
+ CREATE TABLE public.profiles(id UUID PRIMARY KEY,org_id UUID);
+ CREATE TABLE public.roles(id UUID PRIMARY KEY,org_id UUID,is_system BOOLEAN,name TEXT,permissions JSONB);
+ CREATE TABLE public.user_mess_roles(user_id UUID,mess_id UUID,role_id UUID);
+ CREATE TABLE public.dish_variants(id UUID DEFAULT gen_random_uuid(),dish_id UUID,name TEXT,price NUMERIC);
+ CREATE TABLE public.modifier_groups(id UUID PRIMARY KEY,org_id UUID,min_select INTEGER,max_select INTEGER,is_required BOOLEAN,selection_type TEXT);
+ CREATE TABLE public.modifier_options(id UUID PRIMARY KEY,group_id UUID,name TEXT,price_add NUMERIC);
+ CREATE TABLE public.dish_modifier_groups(dish_id UUID,group_id UUID);
+ CREATE TABLE public.table_sessions(id UUID PRIMARY KEY,table_id UUID,mess_id UUID,is_active BOOLEAN,closed_at TIMESTAMPTZ,expires_at TIMESTAMPTZ,order_count INTEGER DEFAULT 0,max_orders INTEGER DEFAULT 20);
+ CREATE TABLE public.kitchen_order_tickets(id UUID DEFAULT gen_random_uuid(),mess_id UUID,order_id UUID,kot_number INTEGER,station TEXT,status TEXT,items JSONB,acknowledged_at TIMESTAMPTZ,ready_at TIMESTAMPTZ);
+ ALTER TABLE public.dishes ADD COLUMN org_id UUID;
+ ALTER TABLE public.restaurant_orders ADD COLUMN payment_method TEXT,ADD COLUMN payment_splits JSONB,ADD COLUMN tip_amount NUMERIC,ADD COLUMN paid_at TIMESTAMPTZ;
+ ALTER TABLE public.restaurant_order_items ADD COLUMN kot_number INTEGER,ADD COLUMN sent_to_kitchen_at TIMESTAMPTZ,ADD COLUMN ready_at TIMESTAMPTZ;
+ INSERT INTO public.organizations VALUES('40000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001');INSERT INTO public.messes VALUES('10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001');INSERT INTO public.profiles VALUES('50000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001');
+ UPDATE public.dishes SET org_id='40000000-0000-4000-8000-000000000001';
+ INSERT INTO public.dish_variants(dish_id,name,price) VALUES('30000000-0000-4000-8000-000000000001','Large',150);
+ INSERT INTO public.modifier_groups VALUES('70000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001',0,1,false,'single');
+ INSERT INTO public.modifier_options VALUES('80000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000001','Extra',20);
+ INSERT INTO public.dish_modifier_groups VALUES('30000000-0000-4000-8000-000000000001','70000000-0000-4000-8000-000000000001');
+ INSERT INTO public.table_sessions(id,table_id,mess_id,is_active,expires_at) VALUES('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',true,now()+interval '4 hours');
+ALTER TABLE public.restaurant_orders ADD COLUMN waiter_id UUID,ADD COLUMN covers INTEGER,ADD COLUMN special_instructions TEXT;
+CREATE TABLE public.order_status_log(id UUID DEFAULT gen_random_uuid(),order_id UUID,from_status TEXT NOT NULL,to_status TEXT NOT NULL,changed_by UUID,change_source TEXT,metadata JSONB);

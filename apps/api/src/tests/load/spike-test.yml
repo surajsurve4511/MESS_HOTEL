@@ -1,0 +1,18 @@
+config:
+  target: 'http://localhost:3001'
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      rampTo: 100
+      name: "Spike phase"
+  payload:
+    - path: "messes.csv"
+      fields:
+        - "messId"
+scenarios:
+  - name: "Spike fetching public menu and health"
+    flow:
+      - get:
+          url: "/api/public/qr/menu/{{ messId }}"
+      - get:
+          url: "/api/health"

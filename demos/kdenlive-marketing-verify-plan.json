@@ -1,0 +1,5 @@
+{
+  "steps": [
+    { "id": "verification", "tool": "job_verify", "args": { "jobId": "393a1c87-94bc-4762-b918-be83d371f1ac" } }
+  ]
+}

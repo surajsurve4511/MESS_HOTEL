@@ -1,0 +1,328 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "HospitalityOS foundation", "version": "0.7.0", "description": "Scoped lifecycle, manual collections, fixed-period contracts, cancelled-contract fee credits and new-checkout release status. Refunds/archival remain unavailable; not an all-routes specification." },
+  "paths": {
+    "/api/saas-billing/checkout-status": {
+      "get": {
+        "operationId": "getCheckoutReleaseStatus",
+        "summary": "Read non-secret new-checkout availability for the approved pilot boundary",
+        "description": "Supabase authentication required. This is release/configuration guidance, not an entitlement or proof of payment. Restaurant and room_service new/resumed checkout are disabled. MessMaster allows configured test keys; live requires deliberate server-only enablement after release acceptance. No provider request or database mutation. POST /api/saas-billing/subscriptions still checks active organization, owner, strict input and this policy before any provider operation; denied policy returns 409 CHECKOUT_RELEASE_BLOCKED. Existing webhook processing, verification, history and cancellation are not blocked by this policy.",
+        "security": [{ "supabaseBearer": [] }],
+        "responses": {
+          "200": { "description": "Availability only; contains no secrets or provider key IDs", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["checkout"], "properties": { "checkout": {
+              "type": "object", "required": ["mess", "restaurant", "room_service"], "properties": {
+                "mess": { "$ref": "#/components/schemas/CheckoutAvailability" },
+                "restaurant": { "$ref": "#/components/schemas/CheckoutAvailability" },
+                "room_service": { "$ref": "#/components/schemas/CheckoutAvailability" }
+              }
+            } }
+          } } } },
+          "401": { "description": "Invalid or missing Supabase session" },
+          "429": { "description": "Rate limit exceeded" },
+          "503": { "description": "Identity/business context verification unavailable" }
+        }
+      }
+    },
+    "/api/v1/mess/contracts/credit-notes": {
+      "post": {
+        "operationId": "issueMemberCreditNote", "summary": "Append an owner fee credit after a fixed contract's cancellation takes effect",
+        "description": "Persisted owner with current verified factor and signed actor-bound MFA younger than 900 seconds; requires active organization/product and active or closing site. Original fixed bill and receipts remain unchanged. Effective cancellation date must have arrived in Asia/Kolkata. The exact reviewed billed/paid/credit snapshot must still match under the transaction locks. Cumulative credits cannot exceed the original fee. New collections cannot exceed adjusted debt; excess received money is a member liability, never a completed refund. Does not grant service or apply to active/legacy bills. No reversal, automatic proration or money movement. Retry the same key and payload after uncertainty; original snapshot is returned on replay. Product HTTP gating also applies to replays.",
+        "security": [{ "supabaseBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreditNoteInput" } } } },
+        "responses": {
+          "200": { "description": "Verified credit-note decision or exact replay; not returned-money evidence", "content": { "application/json": { "schema": { "type": "object", "required": ["data", "error"], "properties": { "data": { "$ref": "#/components/schemas/CreditNoteReceipt" }, "error": { "type": "string", "nullable": true, "enum": [null] } } } } } },
+          "400": { "description": "Invalid amount, snapshot, reason, UUID or unexpected fields" },
+          "401": { "description": "Invalid Supabase session" },
+          "402": { "description": "Active product required; preserve earlier saved requests" },
+          "403": { "description": "Current persisted owner and recent MFA required; RECENT_MFA_REQUIRED preserves earlier saved decisions" },
+          "409": { "description": "CREDIT_INPUT_INVALID, CREDIT_BALANCE_CHANGED, CREDIT_EXCEEDS_BILL, EFFECTIVE_CANCELLATION_REQUIRED, CREDIT_LOCATION_UNAVAILABLE, CREDIT_BILL_UNAVAILABLE and BALANCE_REVIEW_REQUIRED include outcome=not_issued. IDEMPOTENCY_CONFLICT does not authorize resetting a saved key." },
+          "429": { "description": "Rate limited; retain the key" },
+          "503": { "description": "CREDIT_NOTE_UNVERIFIED: unknown outcome, not proof of rollback. Retry unchanged or reconcile." }
+        }
+      }
+    },
+    "/api/v1/mess/contracts/cancellations": {
+      "post": {
+        "operationId": "cancelFixedMemberContract", "summary": "Append an owner-approved service cancellation without changing money",
+        "description": "Persisted business owner with current verified factor and signed actor-bound MFA younger than 900 seconds, with active organization, active/trial MessMaster and active or closing site. effectiveOn is the first day without service, today or later in Asia/Kolkata and within the original purchased period. Rejects any recorded attendance on or after that date within the contract. One immutable cancellation per contract; original terms, debt, receipts and other renewals remain unchanged. No automatic refund, proration, restoration or early replacement period. Same-key exact retries return the original receipt. Attendance and cancellation are serialized at the location. HTTP product gating still applies to replays.",
+        "security": [{ "supabaseBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CancellationInput" } } } },
+        "responses": {
+          "200": { "description": "Verified cancellation decision or identical replay, not a refund receipt", "content": { "application/json": { "schema": { "type": "object", "required": ["data", "error"], "properties": { "data": { "$ref": "#/components/schemas/CancellationReceipt" }, "error": { "type": "string", "nullable": true, "enum": [null] } } } } } },
+          "400": { "description": "Invalid fields, dates, UUIDs or reason; financial/actor fields are rejected" },
+          "401": { "description": "Invalid Supabase session" },
+          "402": { "description": "Active product required; preserve any earlier saved request" },
+          "403": { "description": "Current persisted owner and recent MFA required; RECENT_MFA_REQUIRED preserves earlier saved cancellations" },
+          "409": { "description": "CANCELLATION_INPUT_INVALID, CANCELLATION_DATE_INVALID, CANCELLATION_ATTENDANCE_CONFLICT, CONTRACT_ALREADY_CANCELLED and CANCELLATION_LOCATION_UNAVAILABLE include outcome=not_cancelled for this attempt. IDEMPOTENCY_CONFLICT does not permit resetting a saved key." },
+          "429": { "description": "Rate limited; retry with the saved key" },
+          "503": { "description": "CANCELLATION_UNVERIFIED: outcome unknown. Retry unchanged or reconcile; never infer rollback." }
+        }
+      }
+    },
+    "/api/v1/mess/contracts/renewals": {
+      "post": {
+        "operationId": "renewFixedMemberContract", "summary": "Purchase a later fixed period for the same member, without changing prior terms",
+        "description": "Fixed-period members only, not legacy conversion. Requires an approved business, active location/product and owner or same-location manager/admin. startsOn must be strictly after every existing purchased endsOn, including unpaid periods. Different-key overlapping attempts cannot both commit. Retains profile/member identity; creates one additional frozen contract and invoice. Older debts and credit approvals are not carried into the new bill. Each period requires its own full collection or explicit new credit reason. Retry an uncertain outcome with the identical key and payload; replays return original terms, not today's payment state.",
+        "security": [{ "supabaseBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FixedRenewalInput" } } } },
+        "responses": {
+          "200": { "$ref": "#/paths/~1api~1v1~1mess~1contracts/post/responses/200" },
+          "400": { "description": "Invalid fields/dates/UUIDs; name/phone replacement fields are rejected" },
+          "401": { "description": "Invalid Supabase session" },
+          "402": { "description": "Active MessMaster access required, including replays" },
+          "403": { "description": "Business/location authority denied; not proof an earlier attempt failed" },
+          "409": { "description": "CONTRACT_PERIOD_OVERLAP, RENEWAL_MEMBER_REQUIRED, PLAN_CHANGED, FIXED_PLAN_REQUIRED, LOCATION_NOT_ACTIVE and CONTRACT_INPUT_INVALID carry outcome=not_created. IDEMPOTENCY_CONFLICT does not authorize clearing the saved key." },
+          "429": { "description": "Rate limited; preserve the request key" },
+          "503": { "description": "CONTRACT_UNVERIFIED: reconcile or retry the same request; never infer rollback" }
+        }
+      }
+    },
+    "/api/v1/mess/contracts": {
+      "post": {
+        "operationId": "createFixedMemberContract", "summary": "Create a new fixed-period member, frozen contract and one bill atomically",
+        "description": "New members only; not renewal or legacy conversion. Requires active business/product/location and owner or same-location admin/manager. The full template fee applies to the explicitly agreed inclusive dates without proration. Expected terms must match the locked template. An optional credit reason records named manager approval, never payment. Otherwise access waits for full collection. Reuse the identical key/payload after an uncertain outcome. Replayed receipts describe original terms, not current payment state.",
+        "security": [{ "supabaseBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FixedContractInput" } } } },
+        "responses": {
+          "200": { "description": "Verified purchase receipt or identical replay", "content": { "application/json": { "schema": { "type": "object", "required": ["data", "error"], "properties": { "data": { "$ref": "#/components/schemas/FixedContractReceipt" }, "error": { "type": "string", "nullable": true, "enum": [null] } } } } } },
+          "400": { "description": "Invalid dates, price, meal windows, identity fields, credit reason or unexpected fields" },
+          "401": { "description": "Missing/invalid Supabase session" },
+          "402": { "description": "Active MessMaster access required, including replays" },
+          "403": { "description": "Business/location manager authority denied" },
+          "409": { "description": "PLAN_CHANGED, FIXED_PLAN_REQUIRED, LOCATION_NOT_ACTIVE or CONTRACT_INPUT_INVALID include outcome=not_created. IDEMPOTENCY_CONFLICT does not: preserve the original key and reconcile." },
+          "429": { "description": "Rate limited; preserve the saved key" },
+          "503": { "description": "CONTRACT_UNVERIFIED: unknown outcome, not evidence of rollback. Retry the saved request unchanged." }
+        }
+      }
+    },
+    "/api/billing/pay": {
+      "post": {
+        "operationId": "recordMemberCollection",
+        "summary": "Record an invoice-allocated manual receipt exactly once per retry key",
+        "description": "Requires an active business, persisted owner or admin/manager at the invoice location, active/trial MessMaster access and an active/closing location. Amount is integer paise and cannot exceed debt after existing fee credits; electronic methods require a nonblank reference. This is staff evidence, not bank verification. Retry an uncertain result with the identical key and payload; never collect again merely because a response was lost. Replays return the original receipt snapshot even after later credits. No advances, refunds or receipt reversals. Owner fee credits use the separate credit-notes endpoint. The HTTP entitlement gate also applies to replays.",
+        "security": [{ "supabaseBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CollectionInput" } } } },
+        "responses": {
+          "200": { "description": "Verified receipt or identical replay", "content": { "application/json": { "schema": { "type": "object", "required": ["data", "error"], "properties": { "data": { "$ref": "#/components/schemas/CollectionReceipt" }, "error": { "type": "string", "nullable": true, "enum": [null] } } } } } },
+          "400": { "description": "Invalid input, noninteger amount, missing electronic reference or unexpected field" },
+          "401": { "description": "Missing/invalid Supabase session" },
+          "402": { "description": "Active MessMaster access required; not proof that a prior request failed" },
+          "403": { "description": "Business or location-role authority denied; not proof that a prior request failed" },
+          "404": { "description": "Invoice unavailable; not proof that a prior request failed" },
+          "409": { "description": "Key conflict or rejected balance/invoice/reference. Only AMOUNT_EXCEEDS_BALANCE, BALANCE_REVIEW_REQUIRED, INVOICE_NOT_COLLECTIBLE and REFERENCE_REQUIRED include outcome=not_recorded. Key conflict does not authorize a new retry key.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CollectionError" } } } },
+          "429": { "description": "API rate limit reached; preserve the retry key" },
+          "503": { "description": "Unverified outcome. Preserve and retry the same request; never infer rollback from a transport failure.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CollectionError" } } } }
+        }
+      }
+    },
+    "/api/v1/locations/{id}/closing": {
+      "post": {
+        "operationId": "beginLocationClosing",
+        "summary": "Start audited, replay-safe location closeout",
+        "description": "Persisted owner of an active/pending business only. Locks the location against new commitments. Refuses incomplete legacy order snapshots. Identical key/reason returns the original receipt. A timeout may follow a commit: retry the same request. Does not archive, refund, transfer or cancel SaaS access.",
+        "security": [{ "supabaseBearer": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "additionalProperties": false, "required": ["key", "reason"], "properties": { "key": { "type": "string", "format": "uuid" }, "reason": { "type": "string", "minLength": 5, "maxLength": 500 } } } } } },
+        "responses": {
+          "200": { "description": "Closing receipt or identical replay, never archive permission", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LocationClosing" } } } },
+          "400": { "description": "Invalid UUID, reason, key or unexpected body field" },
+          "401": { "description": "Missing/invalid Supabase session" },
+          "403": { "description": "Owner/business authority denied" },
+          "404": { "description": "Location absent or outside the business" },
+          "409": { "description": "Inactive/already closing location, key conflict or incomplete order snapshot" },
+          "429": { "description": "API rate limit reached" },
+          "503": { "description": "Unverified closure outcome; refresh or retry the same request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/v1/locations/{id}/archive": {
+      "post": {
+        "operationId": "rejectPrematureLocationArchival", "summary": "Archival is not available yet",
+        "security": [{ "supabaseBearer": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "400": { "description": "Invalid UUID" }, "401": { "description": "Invalid session" }, "403": { "description": "Owner/business authority denied" }, "409": { "description": "ARCHIVAL_NOT_READY: counts never authorize a shortcut" }, "429": { "description": "API rate limit reached" }, "503": { "description": "Permissions unavailable" } }
+      }
+    },
+    "/api/v1/locations/{id}/closure-checklist": {
+      "get": {
+        "operationId": "getLocationClosureChecklist",
+        "summary": "Inspect existing obligations without changing location state",
+        "description": "Requires a verified Supabase session, active/pending business and persisted owner authority. Counts overlap. Staff access is denied. Failed checks return errors, never clear-to-archive approval.",
+        "security": [{ "supabaseBearer": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Complete snapshot; canArchive is always false", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClosureChecklist" } } } },
+          "400": { "description": "Malformed location UUID" },
+          "401": { "description": "Missing, invalid or expired Supabase session" },
+          "403": { "description": "Owner authority or business status denied" },
+          "404": { "description": "Location absent or outside the caller's business" },
+          "429": { "description": "API request limit reached" },
+          "500": { "description": "Internal request failure; no location state changed" },
+          "503": { "description": "Permissions/checklist could not be fully verified; no state changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "supabaseBearer": { "type": "http", "scheme": "bearer", "bearerFormat": "Supabase JWT" } },
+    "schemas": {
+      "CheckoutAvailability": {
+        "type": "object", "required": ["allowed", "mode", "reason"],
+        "properties": {
+          "allowed": { "type": "boolean" },
+          "mode": { "type": "string", "enum": ["disabled", "test", "live"] },
+          "reason": { "type": "string" }
+        }
+      },
+      "CreditSnapshot": {
+        "type": "object", "additionalProperties": false, "required": ["billedPaise", "paidPaise", "creditPaise"],
+        "properties": { "billedPaise": { "$ref": "#/components/schemas/Count" }, "paidPaise": { "$ref": "#/components/schemas/Count" }, "creditPaise": { "$ref": "#/components/schemas/Count" } }
+      },
+      "CreditNoteInput": {
+        "type": "object", "additionalProperties": false, "required": ["key", "invoiceId", "amountPaise", "reason", "expected"],
+        "properties": {
+          "key": { "type": "string", "format": "uuid" }, "invoiceId": { "type": "string", "format": "uuid" },
+          "amountPaise": { "type": "integer", "minimum": 1, "maximum": 1000000000 }, "reason": { "type": "string", "minLength": 5, "maxLength": 500 },
+          "expected": { "$ref": "#/components/schemas/CreditSnapshot" }
+        }
+      },
+      "CreditNoteReceipt": {
+        "type": "object", "required": ["creditNoteId", "invoiceId", "key", "actorId", "amountPaise", "reason", "billedPaise", "paidPaise", "creditPaise", "netBilledPaise", "remainingPaise", "memberCreditPaise", "moneyReturned", "replayed"],
+        "description": "Snapshot at decision. netBilledPaise = billedPaise - creditPaise; remainingPaise = max(netBilledPaise - paidPaise, 0); memberCreditPaise = max(paidPaise - netBilledPaise, 0). Received money and cumulative credits cannot exceed the original bill. moneyReturned is always false.",
+        "properties": {
+          "creditNoteId": { "type": "string", "format": "uuid" }, "invoiceId": { "type": "string", "format": "uuid" }, "key": { "type": "string", "format": "uuid" }, "actorId": { "type": "string", "format": "uuid" },
+          "amountPaise": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }, "reason": { "type": "string", "minLength": 5, "maxLength": 500 },
+          "billedPaise": { "$ref": "#/components/schemas/Count" }, "paidPaise": { "$ref": "#/components/schemas/Count" }, "creditPaise": { "$ref": "#/components/schemas/Count" },
+          "netBilledPaise": { "$ref": "#/components/schemas/Count" }, "remainingPaise": { "$ref": "#/components/schemas/Count" }, "memberCreditPaise": { "$ref": "#/components/schemas/Count" },
+          "moneyReturned": { "type": "boolean", "enum": [false] }, "replayed": { "type": "boolean" }
+        }
+      },
+      "CancellationInput": {
+        "type": "object", "additionalProperties": false, "required": ["key", "contractId", "effectiveOn", "reason"],
+        "properties": {
+          "key": { "type": "string", "format": "uuid" }, "contractId": { "type": "string", "format": "uuid" },
+          "effectiveOn": { "type": "string", "format": "date", "description": "First day excluded from service; not before India today or purchased start, not after original end" },
+          "reason": { "type": "string", "minLength": 5, "maxLength": 500, "description": "Trimmed owner-recorded reason" }
+        }
+      },
+      "CancellationReceipt": {
+        "type": "object", "required": ["cancellationId", "contractId", "subscriberId", "invoiceId", "key", "effectiveOn", "reason", "actorId", "financialsUnchanged", "replayed"],
+        "properties": {
+          "cancellationId": { "type": "string", "format": "uuid" }, "contractId": { "type": "string", "format": "uuid" },
+          "subscriberId": { "type": "string", "format": "uuid" }, "invoiceId": { "type": "string", "format": "uuid" },
+          "key": { "type": "string", "format": "uuid" }, "effectiveOn": { "type": "string", "format": "date" },
+          "reason": { "type": "string", "minLength": 5, "maxLength": 500 }, "actorId": { "type": "string", "format": "uuid" },
+          "financialsUnchanged": { "type": "boolean", "enum": [true] }, "replayed": { "type": "boolean" }
+        }
+      },
+      "FixedRenewalInput": {
+        "type": "object", "additionalProperties": false,
+        "required": ["key", "messId", "subscriberId", "planId", "startsOn", "endsOn", "expectedTerms", "creditReason"],
+        "properties": {
+          "key": { "type": "string", "format": "uuid" }, "messId": { "type": "string", "format": "uuid" },
+          "subscriberId": { "type": "string", "format": "uuid", "description": "Stable fixed-period member identity at messId" }, "planId": { "type": "string", "format": "uuid" },
+          "startsOn": { "type": "string", "format": "date", "description": "After the latest purchased endsOn; no overlapping or back-inserted periods" },
+          "endsOn": { "type": "string", "format": "date", "description": "Inclusive, not before startsOn" },
+          "expectedTerms": { "$ref": "#/components/schemas/FixedTerms" },
+          "creditReason": { "type": "string", "nullable": true, "minLength": 5, "maxLength": 500, "description": "Fresh approval for this period only; null requires full collection" }
+        }
+      },
+      "FixedTerms": {
+        "type": "object", "additionalProperties": false, "required": ["name", "pricePaise", "meals"],
+        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 255 }, "pricePaise": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+          "meals": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "enum": ["breakfast", "lunch", "snacks", "dinner"] } } }
+      },
+      "FixedContractInput": {
+        "type": "object", "additionalProperties": false,
+        "required": ["key", "messId", "planId", "name", "phone", "startsOn", "endsOn", "expectedTerms", "creditReason"],
+        "properties": {
+          "key": { "type": "string", "format": "uuid" }, "messId": { "type": "string", "format": "uuid" }, "planId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 }, "phone": { "type": "string", "maxLength": 20 },
+          "startsOn": { "type": "string", "format": "date" }, "endsOn": { "type": "string", "format": "date", "description": "Inclusive; cannot precede startsOn" },
+          "expectedTerms": { "$ref": "#/components/schemas/FixedTerms" }, "creditReason": { "type": "string", "nullable": true, "minLength": 5, "maxLength": 500, "description": "Null means wait for full collection. Non-null is explicit approval by the authenticated location manager, with a recorded reason." }
+        }
+      },
+      "FixedContractReceipt": {
+        "type": "object", "required": ["contractId", "subscriberId", "invoiceId", "key", "pricePaise", "planName", "meals", "startsOn", "endsOn", "policyVersion", "creditApproved", "replayed"],
+        "properties": {
+          "contractId": { "type": "string", "format": "uuid" }, "subscriberId": { "type": "string", "format": "uuid" }, "invoiceId": { "type": "string", "format": "uuid" }, "key": { "type": "string", "format": "uuid" },
+          "pricePaise": { "type": "integer", "minimum": 1, "maximum": 1000000000 }, "planName": { "type": "string" },
+          "meals": { "type": "array", "items": { "type": "string", "enum": ["breakfast", "lunch", "snacks", "dinner"] } },
+          "startsOn": { "type": "string", "format": "date" }, "endsOn": { "type": "string", "format": "date" }, "policyVersion": { "type": "string", "enum": ["fixed-period-v1"] },
+          "creditApproved": { "type": "boolean" }, "replayed": { "type": "boolean" }
+        }
+      },
+      "CollectionInput": {
+        "type": "object", "additionalProperties": false,
+        "required": ["invoiceId", "key", "amountPaise", "method", "reference"],
+        "properties": {
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "key": { "type": "string", "format": "uuid", "description": "Client-generated key saved before sending, unique within the business" },
+          "amountPaise": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+          "method": { "type": "string", "enum": ["cash", "upi", "card", "bank_transfer"] },
+          "reference": { "type": "string", "nullable": true, "maxLength": 100, "description": "Trimmed; nonblank required unless method is cash" }
+        }
+      },
+      "CollectionReceipt": {
+        "type": "object",
+        "required": ["paymentId", "invoiceId", "key", "amountPaise", "totalPaidPaise", "invoiceAmountPaise", "remainingPaise", "status", "evidence", "replayed"],
+        "description": "Snapshot at original receipt: totalPaidPaise + remainingPaise + creditPaise = invoiceAmountPaise; missing creditPaise means zero for historical receipts. status paid means no remaining debt at this receipt, not provider verification. Later collections or credits do not rewrite it.",
+        "properties": {
+          "paymentId": { "type": "string", "format": "uuid" },
+          "invoiceId": { "type": "string", "format": "uuid" },
+          "key": { "type": "string", "format": "uuid" },
+          "amountPaise": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+          "totalPaidPaise": { "$ref": "#/components/schemas/Count" },
+          "invoiceAmountPaise": { "$ref": "#/components/schemas/Count" },
+          "creditPaise": { "$ref": "#/components/schemas/Count" },
+          "remainingPaise": { "$ref": "#/components/schemas/Count" },
+          "status": { "type": "string", "enum": ["partial", "paid"] },
+          "evidence": { "type": "string", "enum": ["staff_recorded"] },
+          "replayed": { "type": "boolean" }
+        }
+      },
+      "CollectionError": {
+        "type": "object", "required": ["error", "code"],
+        "properties": { "error": { "type": "string" }, "code": { "type": "string" }, "outcome": { "type": "string", "enum": ["not_recorded"], "description": "Present only for explicit known transaction rejections, never an uncertain response or retry-key conflict" } }
+      },
+      "LocationClosing": {
+        "type": "object", "additionalProperties": false,
+        "required": ["locationId", "state", "eventId", "closedAt", "replayed", "canArchive"],
+        "properties": { "locationId": { "type": "string", "format": "uuid" }, "state": { "type": "string", "enum": ["closing"] }, "eventId": { "type": "string", "format": "uuid" }, "closedAt": { "type": "string", "format": "date-time", "description": "When closing started, not when settlement/archive completed" }, "replayed": { "type": "boolean" }, "canArchive": { "type": "boolean", "enum": [false] } }
+      },
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" }, "code": { "type": "string" } } },
+      "Count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+      "ClosureChecklist": {
+        "type": "object", "additionalProperties": false,
+        "required": ["locationId", "generatedAt", "canArchive", "coverage", "counts"],
+        "properties": {
+          "locationId": { "type": "string", "format": "uuid" },
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "canArchive": { "type": "boolean", "enum": [false] },
+          "coverage": { "type": "string", "enum": ["legacy_readiness_only"] },
+          "counts": {
+            "type": "object", "additionalProperties": false,
+            "required": ["active_members", "member_credit_balances", "invoice_balances", "open_pos_orders", "unsettled_tabs", "open_restaurant_orders", "unpaid_restaurant_orders", "active_table_sessions", "active_stays", "room_folio_balances", "open_service_orders", "open_reservations", "pending_dispatches", "inventory_balances"],
+            "properties": {
+              "active_members": { "$ref": "#/components/schemas/Count" },
+              "member_credit_balances": { "$ref": "#/components/schemas/Count" },
+              "invoice_balances": { "$ref": "#/components/schemas/Count" },
+              "open_pos_orders": { "$ref": "#/components/schemas/Count" },
+              "unsettled_tabs": { "$ref": "#/components/schemas/Count" },
+              "open_restaurant_orders": { "$ref": "#/components/schemas/Count" },
+              "unpaid_restaurant_orders": { "$ref": "#/components/schemas/Count" },
+              "active_table_sessions": { "$ref": "#/components/schemas/Count" },
+              "active_stays": { "$ref": "#/components/schemas/Count" },
+              "room_folio_balances": { "$ref": "#/components/schemas/Count" },
+              "open_service_orders": { "$ref": "#/components/schemas/Count" },
+              "open_reservations": { "$ref": "#/components/schemas/Count" },
+              "pending_dispatches": { "$ref": "#/components/schemas/Count" },
+              "inventory_balances": { "$ref": "#/components/schemas/Count" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

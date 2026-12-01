@@ -1,0 +1,1374 @@
+1.Auth :
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE auth.users (
+  instance_id uuid,
+  id uuid NOT NULL,
+  aud character varying,
+  role character varying,
+  email character varying,
+  encrypted_password character varying,
+  email_confirmed_at timestamp with time zone,
+  invited_at timestamp with time zone,
+  confirmation_token character varying,
+  confirmation_sent_at timestamp with time zone,
+  recovery_token character varying,
+  recovery_sent_at timestamp with time zone,
+  email_change_token_new character varying,
+  email_change character varying,
+  email_change_sent_at timestamp with time zone,
+  last_sign_in_at timestamp with time zone,
+  raw_app_meta_data jsonb,
+  raw_user_meta_data jsonb,
+  is_super_admin boolean,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  phone text DEFAULT NULL::character varying UNIQUE,
+  phone_confirmed_at timestamp with time zone,
+  phone_change text DEFAULT ''::character varying,
+  phone_change_token character varying DEFAULT ''::character varying,
+  phone_change_sent_at timestamp with time zone,
+  confirmed_at timestamp with time zone DEFAULT LEAST(email_confirmed_at, phone_confirmed_at),
+  email_change_token_current character varying DEFAULT ''::character varying,
+  email_change_confirm_status smallint DEFAULT 0 CHECK (email_change_confirm_status >= 0 AND email_change_confirm_status <= 2),
+  banned_until timestamp with time zone,
+  reauthentication_token character varying DEFAULT ''::character varying,
+  reauthentication_sent_at timestamp with time zone,
+  is_sso_user boolean NOT NULL DEFAULT false,
+  deleted_at timestamp with time zone,
+  is_anonymous boolean NOT NULL DEFAULT false,
+  CONSTRAINT users_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.refresh_tokens (
+  instance_id uuid,
+  id bigint NOT NULL DEFAULT nextval('auth.refresh_tokens_id_seq'::regclass),
+  token character varying UNIQUE,
+  user_id character varying,
+  revoked boolean,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  parent character varying,
+  session_id uuid,
+  CONSTRAINT refresh_tokens_pkey PRIMARY KEY (id),
+  CONSTRAINT refresh_tokens_session_id_fkey FOREIGN KEY (session_id) REFERENCES auth.sessions(id)
+);
+CREATE TABLE auth.instances (
+  id uuid NOT NULL,
+  uuid uuid,
+  raw_base_config text,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  CONSTRAINT instances_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.audit_log_entries (
+  instance_id uuid,
+  id uuid NOT NULL,
+  payload json,
+  created_at timestamp with time zone,
+  ip_address character varying NOT NULL DEFAULT ''::character varying,
+  CONSTRAINT audit_log_entries_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.schema_migrations (
+  version character varying NOT NULL,
+  CONSTRAINT schema_migrations_pkey PRIMARY KEY (version)
+);
+CREATE TABLE auth.identities (
+  provider_id text NOT NULL,
+  user_id uuid NOT NULL,
+  identity_data jsonb NOT NULL,
+  provider text NOT NULL,
+  last_sign_in_at timestamp with time zone,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  email text DEFAULT lower((identity_data ->> 'email'::text)),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  CONSTRAINT identities_pkey PRIMARY KEY (id),
+  CONSTRAINT identities_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE auth.sessions (
+  id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  factor_id uuid,
+  aal USER-DEFINED,
+  not_after timestamp with time zone,
+  refreshed_at timestamp without time zone,
+  user_agent text,
+  ip inet,
+  tag text,
+  oauth_client_id uuid,
+  refresh_token_hmac_key text,
+  refresh_token_counter bigint,
+  scopes text CHECK (char_length(scopes) <= 4096),
+  CONSTRAINT sessions_pkey PRIMARY KEY (id),
+  CONSTRAINT sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id),
+  CONSTRAINT sessions_oauth_client_id_fkey FOREIGN KEY (oauth_client_id) REFERENCES auth.oauth_clients(id)
+);
+CREATE TABLE auth.mfa_factors (
+  id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  friendly_name text,
+  factor_type USER-DEFINED NOT NULL,
+  status USER-DEFINED NOT NULL,
+  created_at timestamp with time zone NOT NULL,
+  updated_at timestamp with time zone NOT NULL,
+  secret text,
+  phone text,
+  last_challenged_at timestamp with time zone UNIQUE,
+  web_authn_credential jsonb,
+  web_authn_aaguid uuid,
+  last_webauthn_challenge_data jsonb,
+  CONSTRAINT mfa_factors_pkey PRIMARY KEY (id),
+  CONSTRAINT mfa_factors_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE auth.mfa_challenges (
+  id uuid NOT NULL,
+  factor_id uuid NOT NULL,
+  created_at timestamp with time zone NOT NULL,
+  verified_at timestamp with time zone,
+  ip_address inet NOT NULL,
+  otp_code text,
+  web_authn_session_data jsonb,
+  CONSTRAINT mfa_challenges_pkey PRIMARY KEY (id),
+  CONSTRAINT mfa_challenges_auth_factor_id_fkey FOREIGN KEY (factor_id) REFERENCES auth.mfa_factors(id)
+);
+CREATE TABLE auth.mfa_amr_claims (
+  session_id uuid NOT NULL,
+  created_at timestamp with time zone NOT NULL,
+  updated_at timestamp with time zone NOT NULL,
+  authentication_method text NOT NULL,
+  id uuid NOT NULL,
+  CONSTRAINT mfa_amr_claims_pkey PRIMARY KEY (id),
+  CONSTRAINT mfa_amr_claims_session_id_fkey FOREIGN KEY (session_id) REFERENCES auth.sessions(id)
+);
+CREATE TABLE auth.sso_providers (
+  id uuid NOT NULL,
+  resource_id text CHECK (resource_id = NULL::text OR char_length(resource_id) > 0),
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  disabled boolean,
+  CONSTRAINT sso_providers_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.sso_domains (
+  id uuid NOT NULL,
+  sso_provider_id uuid NOT NULL,
+  domain text NOT NULL CHECK (char_length(domain) > 0),
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  CONSTRAINT sso_domains_pkey PRIMARY KEY (id),
+  CONSTRAINT sso_domains_sso_provider_id_fkey FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id)
+);
+CREATE TABLE auth.saml_providers (
+  id uuid NOT NULL,
+  sso_provider_id uuid NOT NULL,
+  entity_id text NOT NULL UNIQUE CHECK (char_length(entity_id) > 0),
+  metadata_xml text NOT NULL CHECK (char_length(metadata_xml) > 0),
+  metadata_url text CHECK (metadata_url = NULL::text OR char_length(metadata_url) > 0),
+  attribute_mapping jsonb,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  name_id_format text,
+  CONSTRAINT saml_providers_pkey PRIMARY KEY (id),
+  CONSTRAINT saml_providers_sso_provider_id_fkey FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id)
+);
+CREATE TABLE auth.saml_relay_states (
+  id uuid NOT NULL,
+  sso_provider_id uuid NOT NULL,
+  request_id text NOT NULL CHECK (char_length(request_id) > 0),
+  for_email text,
+  redirect_to text,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  flow_state_id uuid,
+  CONSTRAINT saml_relay_states_pkey PRIMARY KEY (id),
+  CONSTRAINT saml_relay_states_sso_provider_id_fkey FOREIGN KEY (sso_provider_id) REFERENCES auth.sso_providers(id),
+  CONSTRAINT saml_relay_states_flow_state_id_fkey FOREIGN KEY (flow_state_id) REFERENCES auth.flow_state(id)
+);
+CREATE TABLE auth.flow_state (
+  id uuid NOT NULL,
+  user_id uuid,
+  auth_code text,
+  code_challenge_method USER-DEFINED,
+  code_challenge text,
+  provider_type text NOT NULL,
+  provider_access_token text,
+  provider_refresh_token text,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  authentication_method text NOT NULL,
+  auth_code_issued_at timestamp with time zone,
+  invite_token text,
+  referrer text,
+  oauth_client_state_id uuid,
+  linking_target_id uuid,
+  email_optional boolean NOT NULL DEFAULT false,
+  CONSTRAINT flow_state_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.one_time_tokens (
+  id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  token_type USER-DEFINED NOT NULL,
+  token_hash text NOT NULL CHECK (char_length(token_hash) > 0),
+  relates_to text NOT NULL,
+  created_at timestamp without time zone NOT NULL DEFAULT now(),
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  CONSTRAINT one_time_tokens_pkey PRIMARY KEY (id),
+  CONSTRAINT one_time_tokens_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE auth.oauth_clients (
+  id uuid NOT NULL,
+  client_secret_hash text,
+  registration_type USER-DEFINED NOT NULL,
+  redirect_uris text NOT NULL,
+  grant_types text NOT NULL,
+  client_name text CHECK (char_length(client_name) <= 1024),
+  client_uri text CHECK (char_length(client_uri) <= 2048),
+  logo_uri text CHECK (char_length(logo_uri) <= 2048),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  deleted_at timestamp with time zone,
+  client_type USER-DEFINED NOT NULL DEFAULT 'confidential'::auth.oauth_client_type,
+  token_endpoint_auth_method text NOT NULL CHECK (token_endpoint_auth_method = ANY (ARRAY['client_secret_basic'::text, 'client_secret_post'::text, 'none'::text])),
+  CONSTRAINT oauth_clients_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.oauth_authorizations (
+  id uuid NOT NULL,
+  authorization_id text NOT NULL UNIQUE,
+  client_id uuid NOT NULL,
+  user_id uuid,
+  redirect_uri text NOT NULL CHECK (char_length(redirect_uri) <= 2048),
+  scope text NOT NULL CHECK (char_length(scope) <= 4096),
+  state text CHECK (char_length(state) <= 4096),
+  resource text CHECK (char_length(resource) <= 2048),
+  code_challenge text CHECK (char_length(code_challenge) <= 128),
+  code_challenge_method USER-DEFINED,
+  response_type USER-DEFINED NOT NULL DEFAULT 'code'::auth.oauth_response_type,
+  status USER-DEFINED NOT NULL DEFAULT 'pending'::auth.oauth_authorization_status,
+  authorization_code text UNIQUE CHECK (char_length(authorization_code) <= 255),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  expires_at timestamp with time zone NOT NULL DEFAULT (now() + '00:03:00'::interval),
+  approved_at timestamp with time zone,
+  nonce text CHECK (char_length(nonce) <= 255),
+  CONSTRAINT oauth_authorizations_pkey PRIMARY KEY (id),
+  CONSTRAINT oauth_authorizations_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id),
+  CONSTRAINT oauth_authorizations_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE auth.oauth_consents (
+  id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  client_id uuid NOT NULL,
+  scopes text NOT NULL CHECK (char_length(scopes) <= 2048),
+  granted_at timestamp with time zone NOT NULL DEFAULT now(),
+  revoked_at timestamp with time zone,
+  CONSTRAINT oauth_consents_pkey PRIMARY KEY (id),
+  CONSTRAINT oauth_consents_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id),
+  CONSTRAINT oauth_consents_client_id_fkey FOREIGN KEY (client_id) REFERENCES auth.oauth_clients(id)
+);
+CREATE TABLE auth.oauth_client_states (
+  id uuid NOT NULL,
+  provider_type text NOT NULL,
+  code_verifier text,
+  created_at timestamp with time zone NOT NULL,
+  CONSTRAINT oauth_client_states_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.custom_oauth_providers (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  provider_type text NOT NULL CHECK (provider_type = ANY (ARRAY['oauth2'::text, 'oidc'::text])),
+  identifier text NOT NULL UNIQUE CHECK (identifier ~ '^[a-z0-9][a-z0-9:-]{0,48}[a-z0-9]$'::text),
+  name text NOT NULL CHECK (char_length(name) >= 1 AND char_length(name) <= 100),
+  client_id text NOT NULL CHECK (char_length(client_id) >= 1 AND char_length(client_id) <= 512),
+  client_secret text NOT NULL,
+  acceptable_client_ids ARRAY NOT NULL DEFAULT '{}'::text[],
+  scopes ARRAY NOT NULL DEFAULT '{}'::text[],
+  pkce_enabled boolean NOT NULL DEFAULT true,
+  attribute_mapping jsonb NOT NULL DEFAULT '{}'::jsonb,
+  authorization_params jsonb NOT NULL DEFAULT '{}'::jsonb,
+  enabled boolean NOT NULL DEFAULT true,
+  email_optional boolean NOT NULL DEFAULT false,
+  issuer text CHECK (issuer IS NULL OR char_length(issuer) >= 1 AND char_length(issuer) <= 2048),
+  discovery_url text CHECK (discovery_url IS NULL OR char_length(discovery_url) <= 2048),
+  skip_nonce_check boolean NOT NULL DEFAULT false,
+  cached_discovery jsonb,
+  discovery_cached_at timestamp with time zone,
+  authorization_url text CHECK (authorization_url IS NULL OR authorization_url ~~ 'https://%'::text),
+  token_url text CHECK (token_url IS NULL OR token_url ~~ 'https://%'::text),
+  userinfo_url text CHECK (userinfo_url IS NULL OR userinfo_url ~~ 'https://%'::text),
+  jwks_uri text CHECK (jwks_uri IS NULL OR jwks_uri ~~ 'https://%'::text),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT custom_oauth_providers_pkey PRIMARY KEY (id)
+);
+CREATE TABLE auth.webauthn_credentials (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  credential_id bytea NOT NULL,
+  public_key bytea NOT NULL,
+  attestation_type text NOT NULL DEFAULT ''::text,
+  aaguid uuid,
+  sign_count bigint NOT NULL DEFAULT 0,
+  transports jsonb NOT NULL DEFAULT '[]'::jsonb,
+  backup_eligible boolean NOT NULL DEFAULT false,
+  backed_up boolean NOT NULL DEFAULT false,
+  friendly_name text NOT NULL DEFAULT ''::text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  last_used_at timestamp with time zone,
+  CONSTRAINT webauthn_credentials_pkey PRIMARY KEY (id),
+  CONSTRAINT webauthn_credentials_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE auth.webauthn_challenges (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid,
+  challenge_type text NOT NULL CHECK (challenge_type = ANY (ARRAY['signup'::text, 'registration'::text, 'authentication'::text])),
+  session_data jsonb NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  expires_at timestamp with time zone NOT NULL,
+  CONSTRAINT webauthn_challenges_pkey PRIMARY KEY (id),
+  CONSTRAINT webauthn_challenges_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
+2.Public
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.organizations (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  owner_id uuid,
+  name character varying NOT NULL,
+  created_at timestamp with time zone DEFAULT now(),
+  type character varying DEFAULT 'mess'::character varying,
+  approval_status character varying DEFAULT 'pending'::character varying,
+  business_tag character varying,
+  razorpay_customer_id character varying,
+  CONSTRAINT organizations_pkey PRIMARY KEY (id),
+  CONSTRAINT fk_org_owner FOREIGN KEY (owner_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.profiles (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  phone character varying,
+  email character varying UNIQUE,
+  password_hash character varying,
+  avatar_url text,
+  language_pref character varying DEFAULT 'en'::character varying,
+  created_at timestamp with time zone DEFAULT now(),
+  is_super_admin boolean DEFAULT false,
+  CONSTRAINT profiles_pkey PRIMARY KEY (id),
+  CONSTRAINT profiles_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.roles (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  permissions jsonb DEFAULT '{}'::jsonb,
+  is_system boolean DEFAULT false,
+  CONSTRAINT roles_pkey PRIMARY KEY (id),
+  CONSTRAINT roles_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.user_mess_roles (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  user_id uuid,
+  mess_id uuid,
+  role_id uuid,
+  granted_by uuid,
+  granted_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT user_mess_roles_pkey PRIMARY KEY (id),
+  CONSTRAINT user_mess_roles_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id),
+  CONSTRAINT user_mess_roles_role_id_fkey FOREIGN KEY (role_id) REFERENCES public.roles(id),
+  CONSTRAINT user_mess_roles_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES public.profiles(id),
+  CONSTRAINT fk_umr_mess FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.messes (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  address text,
+  coords jsonb,
+  capacity integer DEFAULT 100,
+  timezone character varying DEFAULT 'Asia/Kolkata'::character varying,
+  is_active boolean DEFAULT true,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT messes_pkey PRIMARY KEY (id),
+  CONSTRAINT messes_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.dishes (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  category character varying,
+  is_veg boolean DEFAULT true,
+  prep_time_mins integer DEFAULT 30,
+  est_cost_per_portion numeric DEFAULT 0,
+  notes text,
+  image_url text,
+  CONSTRAINT dishes_pkey PRIMARY KEY (id),
+  CONSTRAINT dishes_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.ingredients (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  unit character varying,
+  category character varying,
+  is_central boolean DEFAULT false,
+  CONSTRAINT ingredients_pkey PRIMARY KEY (id),
+  CONSTRAINT ingredients_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.dish_ingredients (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  dish_id uuid,
+  ingredient_id uuid,
+  qty_per_portion numeric DEFAULT 0,
+  unit character varying,
+  CONSTRAINT dish_ingredients_pkey PRIMARY KEY (id),
+  CONSTRAINT dish_ingredients_dish_id_fkey FOREIGN KEY (dish_id) REFERENCES public.dishes(id),
+  CONSTRAINT dish_ingredients_ingredient_id_fkey FOREIGN KEY (ingredient_id) REFERENCES public.ingredients(id)
+);
+CREATE TABLE public.menu_weeks (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  week_start_date date NOT NULL,
+  status character varying DEFAULT 'draft'::character varying,
+  published_at timestamp with time zone,
+  created_by uuid,
+  CONSTRAINT menu_weeks_pkey PRIMARY KEY (id),
+  CONSTRAINT menu_weeks_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT menu_weeks_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.menu_slots (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  menu_week_id uuid,
+  day_of_week integer CHECK (day_of_week >= 1 AND day_of_week <= 7),
+  meal_type character varying,
+  dishes jsonb DEFAULT '[]'::jsonb,
+  portions integer DEFAULT 50,
+  notes text,
+  CONSTRAINT menu_slots_pkey PRIMARY KEY (id),
+  CONSTRAINT menu_slots_menu_week_id_fkey FOREIGN KEY (menu_week_id) REFERENCES public.menu_weeks(id)
+);
+CREATE TABLE public.central_store (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  ingredient_id uuid,
+  current_stock numeric DEFAULT 0,
+  reorder_threshold numeric DEFAULT 0,
+  unit_cost numeric DEFAULT 0,
+  last_updated timestamp with time zone DEFAULT now(),
+  CONSTRAINT central_store_pkey PRIMARY KEY (id),
+  CONSTRAINT central_store_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id),
+  CONSTRAINT central_store_ingredient_id_fkey FOREIGN KEY (ingredient_id) REFERENCES public.ingredients(id)
+);
+CREATE TABLE public.mess_inventory (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  ingredient_id uuid,
+  current_stock numeric DEFAULT 0,
+  reorder_threshold numeric DEFAULT 5,
+  last_updated timestamp with time zone DEFAULT now(),
+  CONSTRAINT mess_inventory_pkey PRIMARY KEY (id),
+  CONSTRAINT mess_inventory_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT mess_inventory_ingredient_id_fkey FOREIGN KEY (ingredient_id) REFERENCES public.ingredients(id)
+);
+CREATE TABLE public.inventory_txns (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  source character varying,
+  location_id uuid,
+  ingredient_id uuid,
+  type character varying,
+  qty numeric,
+  reference_id uuid,
+  done_by uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT inventory_txns_pkey PRIMARY KEY (id),
+  CONSTRAINT inventory_txns_ingredient_id_fkey FOREIGN KEY (ingredient_id) REFERENCES public.ingredients(id),
+  CONSTRAINT inventory_txns_done_by_fkey FOREIGN KEY (done_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.suppliers (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  phone character varying,
+  type character varying,
+  items_supplied text,
+  payment_terms text,
+  CONSTRAINT suppliers_pkey PRIMARY KEY (id),
+  CONSTRAINT suppliers_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.central_purchase_orders (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  supplier_id uuid,
+  status character varying DEFAULT 'pending'::character varying,
+  items jsonb DEFAULT '[]'::jsonb,
+  total_cost numeric DEFAULT 0,
+  approved_by uuid,
+  expected_at timestamp with time zone,
+  CONSTRAINT central_purchase_orders_pkey PRIMARY KEY (id),
+  CONSTRAINT central_purchase_orders_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id),
+  CONSTRAINT central_purchase_orders_supplier_id_fkey FOREIGN KEY (supplier_id) REFERENCES public.suppliers(id),
+  CONSTRAINT central_purchase_orders_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.local_purchase_requests (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  requested_by uuid,
+  items jsonb DEFAULT '[]'::jsonb,
+  estimated_cost numeric DEFAULT 0,
+  status character varying DEFAULT 'pending'::character varying,
+  approved_by uuid,
+  budget_approved numeric,
+  CONSTRAINT local_purchase_requests_pkey PRIMARY KEY (id),
+  CONSTRAINT local_purchase_requests_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT local_purchase_requests_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.profiles(id),
+  CONSTRAINT local_purchase_requests_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.dispatch_orders (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  to_mess_id uuid,
+  items jsonb DEFAULT '[]'::jsonb,
+  assigned_to uuid,
+  status character varying DEFAULT 'pending'::character varying,
+  scheduled_at timestamp with time zone,
+  completed_at timestamp with time zone,
+  CONSTRAINT dispatch_orders_pkey PRIMARY KEY (id),
+  CONSTRAINT dispatch_orders_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id),
+  CONSTRAINT dispatch_orders_to_mess_id_fkey FOREIGN KEY (to_mess_id) REFERENCES public.messes(id),
+  CONSTRAINT dispatch_orders_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.dispatch_stops (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  dispatch_order_id uuid,
+  mess_id uuid,
+  items jsonb DEFAULT '[]'::jsonb,
+  stop_order integer DEFAULT 1,
+  status character varying DEFAULT 'pending'::character varying,
+  confirmed_by uuid,
+  confirmed_at timestamp with time zone,
+  CONSTRAINT dispatch_stops_pkey PRIMARY KEY (id),
+  CONSTRAINT dispatch_stops_dispatch_order_id_fkey FOREIGN KEY (dispatch_order_id) REFERENCES public.dispatch_orders(id),
+  CONSTRAINT dispatch_stops_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT dispatch_stops_confirmed_by_fkey FOREIGN KEY (confirmed_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.dispatch_variances (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  dispatch_stop_id uuid,
+  ingredient_id uuid,
+  dispatched_qty numeric,
+  received_qty numeric,
+  reason text,
+  CONSTRAINT dispatch_variances_pkey PRIMARY KEY (id),
+  CONSTRAINT dispatch_variances_dispatch_stop_id_fkey FOREIGN KEY (dispatch_stop_id) REFERENCES public.dispatch_stops(id),
+  CONSTRAINT dispatch_variances_ingredient_id_fkey FOREIGN KEY (ingredient_id) REFERENCES public.ingredients(id)
+);
+CREATE TABLE public.workers (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  profile_id uuid,
+  role_id uuid,
+  shift_start time without time zone,
+  shift_end time without time zone,
+  salary_monthly numeric DEFAULT 0,
+  joining_date date DEFAULT CURRENT_DATE,
+  status character varying DEFAULT 'active'::character varying,
+  CONSTRAINT workers_pkey PRIMARY KEY (id),
+  CONSTRAINT workers_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT workers_profile_id_fkey FOREIGN KEY (profile_id) REFERENCES public.profiles(id),
+  CONSTRAINT workers_role_id_fkey FOREIGN KEY (role_id) REFERENCES public.roles(id)
+);
+CREATE TABLE public.worker_attendance (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  worker_id uuid,
+  mess_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  status character varying DEFAULT 'present'::character varying,
+  check_in timestamp with time zone,
+  check_out timestamp with time zone,
+  marked_by uuid,
+  CONSTRAINT worker_attendance_pkey PRIMARY KEY (id),
+  CONSTRAINT worker_attendance_worker_id_fkey FOREIGN KEY (worker_id) REFERENCES public.workers(id),
+  CONSTRAINT worker_attendance_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT worker_attendance_marked_by_fkey FOREIGN KEY (marked_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.worker_salary_records (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  worker_id uuid,
+  month date,
+  days_present integer DEFAULT 0,
+  working_days integer DEFAULT 26,
+  payable_salary numeric DEFAULT 0,
+  paid_at timestamp with time zone,
+  paid_by uuid,
+  CONSTRAINT worker_salary_records_pkey PRIMARY KEY (id),
+  CONSTRAINT worker_salary_records_worker_id_fkey FOREIGN KEY (worker_id) REFERENCES public.workers(id),
+  CONSTRAINT worker_salary_records_paid_by_fkey FOREIGN KEY (paid_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.tasks (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  type character varying,
+  title character varying NOT NULL,
+  description text,
+  assigned_to uuid,
+  priority character varying DEFAULT 'normal'::character varying,
+  status character varying DEFAULT 'open'::character varying,
+  due_at timestamp with time zone,
+  completed_at timestamp with time zone,
+  linked_menu_slot_id uuid,
+  linked_dispatch_id uuid,
+  linked_lpr_id uuid,
+  created_by uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT tasks_pkey PRIMARY KEY (id),
+  CONSTRAINT tasks_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT tasks_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES public.profiles(id),
+  CONSTRAINT tasks_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.task_comments (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  task_id uuid,
+  author_id uuid,
+  content text,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT task_comments_pkey PRIMARY KEY (id),
+  CONSTRAINT task_comments_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks(id),
+  CONSTRAINT task_comments_author_id_fkey FOREIGN KEY (author_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.subscription_plans (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  name character varying NOT NULL,
+  meals_included jsonb DEFAULT '["breakfast", "lunch", "dinner"]'::jsonb,
+  price_monthly numeric DEFAULT 0,
+  price_per_meal numeric DEFAULT 0,
+  absence_credit boolean DEFAULT false,
+  CONSTRAINT subscription_plans_pkey PRIMARY KEY (id),
+  CONSTRAINT subscription_plans_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.subscribers (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  profile_id uuid,
+  plan_id uuid,
+  start_date date DEFAULT CURRENT_DATE,
+  end_date date,
+  balance_credits numeric DEFAULT 0,
+  status character varying DEFAULT 'active'::character varying,
+  qr_code text,
+  CONSTRAINT subscribers_pkey PRIMARY KEY (id),
+  CONSTRAINT subscribers_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT subscribers_profile_id_fkey FOREIGN KEY (profile_id) REFERENCES public.profiles(id),
+  CONSTRAINT subscribers_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES public.subscription_plans(id)
+);
+CREATE TABLE public.subscriber_attendance (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  subscriber_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  meal_type character varying,
+  status character varying DEFAULT 'present'::character varying,
+  cutoff_passed boolean DEFAULT false,
+  marked_by uuid,
+  marked_at timestamp with time zone,
+  scan_verified boolean DEFAULT false,
+  CONSTRAINT subscriber_attendance_pkey PRIMARY KEY (id),
+  CONSTRAINT subscriber_attendance_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT subscriber_attendance_subscriber_id_fkey FOREIGN KEY (subscriber_id) REFERENCES public.subscribers(id),
+  CONSTRAINT subscriber_attendance_marked_by_fkey FOREIGN KEY (marked_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.invoices (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  subscriber_id uuid,
+  mess_id uuid,
+  month date,
+  total_slots integer DEFAULT 0,
+  present_count integer DEFAULT 0,
+  absent_count integer DEFAULT 0,
+  credits numeric DEFAULT 0,
+  amount_due numeric DEFAULT 0,
+  status character varying DEFAULT 'generated'::character varying,
+  generated_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT invoices_pkey PRIMARY KEY (id),
+  CONSTRAINT invoices_subscriber_id_fkey FOREIGN KEY (subscriber_id) REFERENCES public.subscribers(id),
+  CONSTRAINT invoices_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.payments (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  invoice_id uuid,
+  amount numeric DEFAULT 0,
+  method character varying,
+  reference character varying,
+  recorded_by uuid,
+  paid_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT payments_pkey PRIMARY KEY (id),
+  CONSTRAINT payments_invoice_id_fkey FOREIGN KEY (invoice_id) REFERENCES public.invoices(id),
+  CONSTRAINT payments_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.subscriber_feedback (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  subscriber_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  meal_type character varying,
+  rating integer CHECK (rating >= 1 AND rating <= 5),
+  comment text,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT subscriber_feedback_pkey PRIMARY KEY (id),
+  CONSTRAINT subscriber_feedback_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT subscriber_feedback_subscriber_id_fkey FOREIGN KEY (subscriber_id) REFERENCES public.subscribers(id)
+);
+CREATE TABLE public.inspection_visits (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  visited_by uuid,
+  visit_date date DEFAULT CURRENT_DATE,
+  duration_mins integer,
+  notes text,
+  follow_up_tasks jsonb DEFAULT '[]'::jsonb,
+  CONSTRAINT inspection_visits_pkey PRIMARY KEY (id),
+  CONSTRAINT inspection_visits_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT inspection_visits_visited_by_fkey FOREIGN KEY (visited_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.notifications (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  user_id uuid,
+  type character varying,
+  title character varying,
+  body text,
+  metadata jsonb DEFAULT '{}'::jsonb,
+  read_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT notifications_pkey PRIMARY KEY (id),
+  CONSTRAINT notifications_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.audit_logs (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  actor_id uuid,
+  action character varying,
+  entity_type character varying,
+  entity_id uuid,
+  old_val jsonb,
+  new_val jsonb,
+  ip character varying,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT audit_logs_pkey PRIMARY KEY (id),
+  CONSTRAINT audit_logs_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id),
+  CONSTRAINT audit_logs_actor_id_fkey FOREIGN KEY (actor_id) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.pos_orders (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  recorded_by uuid,
+  customer_name character varying,
+  customer_phone character varying,
+  total_amount numeric NOT NULL,
+  payment_method character varying,
+  status character varying DEFAULT 'completed'::character varying,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT pos_orders_pkey PRIMARY KEY (id),
+  CONSTRAINT pos_orders_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT pos_orders_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.pos_order_items (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  order_id uuid,
+  dish_id uuid,
+  qty integer NOT NULL,
+  unit_price numeric NOT NULL,
+  subtotal numeric NOT NULL,
+  CONSTRAINT pos_order_items_pkey PRIMARY KEY (id),
+  CONSTRAINT pos_order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.pos_orders(id),
+  CONSTRAINT pos_order_items_dish_id_fkey FOREIGN KEY (dish_id) REFERENCES public.dishes(id)
+);
+CREATE TABLE public.task_credits (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  worker_id uuid,
+  task_id uuid,
+  credits integer DEFAULT 0,
+  task_type character varying,
+  month date,
+  earned_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT task_credits_pkey PRIMARY KEY (id),
+  CONSTRAINT task_credits_worker_id_fkey FOREIGN KEY (worker_id) REFERENCES public.workers(id),
+  CONSTRAINT task_credits_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks(id)
+);
+CREATE TABLE public.restaurant_floors (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  name character varying NOT NULL,
+  sort_order integer DEFAULT 0,
+  is_active boolean DEFAULT true,
+  CONSTRAINT restaurant_floors_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurant_floors_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.restaurant_tables (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  floor_id uuid,
+  mess_id uuid,
+  table_number character varying NOT NULL,
+  capacity integer DEFAULT 4,
+  shape character varying DEFAULT 'square'::character varying,
+  status character varying DEFAULT 'available'::character varying,
+  position_x numeric DEFAULT 0,
+  position_y numeric DEFAULT 0,
+  current_order_id uuid,
+  qr_code text,
+  CONSTRAINT restaurant_tables_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurant_tables_floor_id_fkey FOREIGN KEY (floor_id) REFERENCES public.restaurant_floors(id),
+  CONSTRAINT restaurant_tables_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.dish_variants (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  dish_id uuid,
+  name character varying NOT NULL,
+  price numeric NOT NULL,
+  is_default boolean DEFAULT false,
+  sort_order integer DEFAULT 0,
+  CONSTRAINT dish_variants_pkey PRIMARY KEY (id),
+  CONSTRAINT dish_variants_dish_id_fkey FOREIGN KEY (dish_id) REFERENCES public.dishes(id)
+);
+CREATE TABLE public.modifier_groups (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  selection_type character varying DEFAULT 'single'::character varying,
+  min_select integer DEFAULT 0,
+  max_select integer DEFAULT 1,
+  is_required boolean DEFAULT false,
+  CONSTRAINT modifier_groups_pkey PRIMARY KEY (id),
+  CONSTRAINT modifier_groups_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.modifier_options (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  group_id uuid,
+  name character varying NOT NULL,
+  price_add numeric DEFAULT 0,
+  is_default boolean DEFAULT false,
+  sort_order integer DEFAULT 0,
+  CONSTRAINT modifier_options_pkey PRIMARY KEY (id),
+  CONSTRAINT modifier_options_group_id_fkey FOREIGN KEY (group_id) REFERENCES public.modifier_groups(id)
+);
+CREATE TABLE public.dish_modifier_groups (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  dish_id uuid,
+  group_id uuid,
+  CONSTRAINT dish_modifier_groups_pkey PRIMARY KEY (id),
+  CONSTRAINT dish_modifier_groups_dish_id_fkey FOREIGN KEY (dish_id) REFERENCES public.dishes(id),
+  CONSTRAINT dish_modifier_groups_group_id_fkey FOREIGN KEY (group_id) REFERENCES public.modifier_groups(id)
+);
+CREATE TABLE public.restaurant_orders (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  order_number character varying NOT NULL,
+  order_type character varying NOT NULL DEFAULT 'dine_in'::character varying,
+  table_id uuid,
+  waiter_id uuid,
+  customer_name character varying,
+  customer_phone character varying,
+  customer_id uuid,
+  covers integer DEFAULT 1,
+  status character varying DEFAULT 'active'::character varying,
+  subtotal numeric DEFAULT 0,
+  discount_type character varying,
+  discount_value numeric DEFAULT 0,
+  discount_reason character varying,
+  tax_amount numeric DEFAULT 0,
+  service_charge numeric DEFAULT 0,
+  packing_charge numeric DEFAULT 0,
+  delivery_charge numeric DEFAULT 0,
+  tip_amount numeric DEFAULT 0,
+  total_amount numeric DEFAULT 0,
+  round_off numeric DEFAULT 0,
+  payment_status character varying DEFAULT 'unpaid'::character varying,
+  payment_method character varying,
+  payment_splits jsonb DEFAULT '[]'::jsonb,
+  delivery_address text,
+  delivery_partner character varying,
+  delivery_partner_order_id character varying,
+  delivery_status character varying,
+  estimated_delivery timestamp with time zone,
+  special_instructions text,
+  voided_by uuid,
+  void_reason text,
+  created_by uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  billed_at timestamp with time zone,
+  paid_at timestamp with time zone,
+  idempotency_key text,
+  confirmed_at timestamp with time zone,
+  confirmed_by uuid,
+  rejected_at timestamp with time zone,
+  rejected_by uuid,
+  reject_reason text,
+  session_id uuid,
+  estimated_ready_at timestamp with time zone,
+  eta_mins integer,
+  CONSTRAINT restaurant_orders_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurant_orders_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT restaurant_orders_table_id_fkey FOREIGN KEY (table_id) REFERENCES public.restaurant_tables(id),
+  CONSTRAINT restaurant_orders_waiter_id_fkey FOREIGN KEY (waiter_id) REFERENCES public.profiles(id),
+  CONSTRAINT restaurant_orders_voided_by_fkey FOREIGN KEY (voided_by) REFERENCES public.profiles(id),
+  CONSTRAINT restaurant_orders_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id),
+  CONSTRAINT restaurant_orders_confirmed_by_fkey FOREIGN KEY (confirmed_by) REFERENCES public.profiles(id),
+  CONSTRAINT restaurant_orders_rejected_by_fkey FOREIGN KEY (rejected_by) REFERENCES public.profiles(id),
+  CONSTRAINT restaurant_orders_session_id_fkey FOREIGN KEY (session_id) REFERENCES public.table_sessions(id)
+);
+CREATE TABLE public.restaurant_order_items (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  order_id uuid,
+  dish_id uuid,
+  variant_name character varying,
+  quantity integer NOT NULL DEFAULT 1,
+  unit_price numeric NOT NULL,
+  subtotal numeric NOT NULL,
+  modifiers jsonb DEFAULT '[]'::jsonb,
+  cooking_notes character varying,
+  status character varying DEFAULT 'pending'::character varying,
+  sent_to_kitchen_at timestamp with time zone,
+  ready_at timestamp with time zone,
+  served_at timestamp with time zone,
+  cancelled_by uuid,
+  cancel_reason character varying,
+  is_complimentary boolean DEFAULT false,
+  is_returned boolean DEFAULT false,
+  return_reason character varying,
+  kot_number integer,
+  CONSTRAINT restaurant_order_items_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurant_order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.restaurant_orders(id),
+  CONSTRAINT restaurant_order_items_dish_id_fkey FOREIGN KEY (dish_id) REFERENCES public.dishes(id),
+  CONSTRAINT restaurant_order_items_cancelled_by_fkey FOREIGN KEY (cancelled_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.kitchen_order_tickets (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  order_id uuid,
+  kot_number integer NOT NULL,
+  station character varying DEFAULT 'main'::character varying,
+  status character varying DEFAULT 'new'::character varying,
+  items jsonb NOT NULL DEFAULT '[]'::jsonb,
+  printed_at timestamp with time zone,
+  acknowledged_at timestamp with time zone,
+  ready_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT kitchen_order_tickets_pkey PRIMARY KEY (id),
+  CONSTRAINT kitchen_order_tickets_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT kitchen_order_tickets_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.restaurant_orders(id)
+);
+CREATE TABLE public.restaurant_customers (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  phone character varying,
+  email character varying,
+  date_of_birth date,
+  anniversary date,
+  loyalty_points integer DEFAULT 0,
+  total_visits integer DEFAULT 0,
+  total_spent numeric DEFAULT 0,
+  avg_order_value numeric DEFAULT 0,
+  favourite_dishes jsonb DEFAULT '[]'::jsonb,
+  dietary_pref jsonb DEFAULT '[]'::jsonb,
+  tags jsonb DEFAULT '[]'::jsonb,
+  last_visit_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT restaurant_customers_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurant_customers_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.table_reservations (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  customer_id uuid,
+  customer_name character varying NOT NULL,
+  customer_phone character varying NOT NULL,
+  party_size integer NOT NULL DEFAULT 2,
+  date date NOT NULL,
+  time_slot time without time zone NOT NULL,
+  duration_mins integer DEFAULT 90,
+  table_id uuid,
+  status character varying DEFAULT 'confirmed'::character varying,
+  special_requests text,
+  source character varying DEFAULT 'phone'::character varying,
+  created_by uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT table_reservations_pkey PRIMARY KEY (id),
+  CONSTRAINT table_reservations_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT table_reservations_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.restaurant_customers(id),
+  CONSTRAINT table_reservations_table_id_fkey FOREIGN KEY (table_id) REFERENCES public.restaurant_tables(id),
+  CONSTRAINT table_reservations_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.waitlist (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  customer_name character varying NOT NULL,
+  customer_phone character varying,
+  party_size integer NOT NULL DEFAULT 2,
+  estimated_wait_mins integer,
+  status character varying DEFAULT 'waiting'::character varying,
+  added_at timestamp with time zone DEFAULT now(),
+  notified_at timestamp with time zone,
+  seated_at timestamp with time zone,
+  CONSTRAINT waitlist_pkey PRIMARY KEY (id),
+  CONSTRAINT waitlist_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.daily_expenses (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  category character varying NOT NULL,
+  description character varying,
+  amount numeric NOT NULL,
+  payment_method character varying DEFAULT 'cash'::character varying,
+  vendor_name character varying,
+  receipt_url text,
+  recorded_by uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT daily_expenses_pkey PRIMARY KEY (id),
+  CONSTRAINT daily_expenses_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT daily_expenses_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.cash_register (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  mess_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  opening_cash numeric DEFAULT 0,
+  total_cash_sales numeric DEFAULT 0,
+  total_card_sales numeric DEFAULT 0,
+  total_upi_sales numeric DEFAULT 0,
+  total_online_sales numeric DEFAULT 0,
+  total_expenses numeric DEFAULT 0,
+  tips_collected numeric DEFAULT 0,
+  expected_closing numeric DEFAULT 0,
+  actual_closing numeric DEFAULT 0,
+  variance numeric DEFAULT 0,
+  notes text,
+  closed_by uuid,
+  closed_at timestamp with time zone,
+  CONSTRAINT cash_register_pkey PRIMARY KEY (id),
+  CONSTRAINT cash_register_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT cash_register_closed_by_fkey FOREIGN KEY (closed_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.checklist_templates (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  org_id uuid,
+  name character varying NOT NULL,
+  type character varying DEFAULT 'opening'::character varying,
+  items jsonb NOT NULL DEFAULT '[]'::jsonb,
+  CONSTRAINT checklist_templates_pkey PRIMARY KEY (id),
+  CONSTRAINT checklist_templates_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+CREATE TABLE public.checklist_logs (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  template_id uuid,
+  mess_id uuid,
+  date date DEFAULT CURRENT_DATE,
+  completed_items jsonb DEFAULT '[]'::jsonb,
+  status character varying DEFAULT 'in_progress'::character varying,
+  completed_by uuid,
+  completed_at timestamp with time zone,
+  CONSTRAINT checklist_logs_pkey PRIMARY KEY (id),
+  CONSTRAINT checklist_logs_template_id_fkey FOREIGN KEY (template_id) REFERENCES public.checklist_templates(id),
+  CONSTRAINT checklist_logs_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id),
+  CONSTRAINT checklist_logs_completed_by_fkey FOREIGN KEY (completed_by) REFERENCES public.profiles(id)
+);
+CREATE TABLE public.table_sessions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  table_id uuid NOT NULL,
+  mess_id uuid NOT NULL,
+  started_at timestamp with time zone NOT NULL DEFAULT now(),
+  expires_at timestamp with time zone NOT NULL,
+  closed_at timestamp with time zone,
+  order_count integer NOT NULL DEFAULT 0,
+  max_orders integer NOT NULL DEFAULT 20,
+  is_active boolean NOT NULL DEFAULT true,
+  device_fingerprint text,
+  ip_address text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT table_sessions_pkey PRIMARY KEY (id),
+  CONSTRAINT table_sessions_table_id_fkey FOREIGN KEY (table_id) REFERENCES public.restaurant_tables(id),
+  CONSTRAINT table_sessions_mess_id_fkey FOREIGN KEY (mess_id) REFERENCES public.messes(id)
+);
+CREATE TABLE public.order_status_log (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL,
+  from_status text NOT NULL,
+  to_status text NOT NULL,
+  changed_by uuid,
+  change_source text NOT NULL DEFAULT 'staff'::text,
+  metadata jsonb,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  changed_by_name text,
+  reason text,
+  CONSTRAINT order_status_log_pkey PRIMARY KEY (id),
+  CONSTRAINT order_status_log_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.restaurant_orders(id)
+);
+CREATE TABLE public.customer_feedback (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  order_id uuid,
+  rating integer CHECK (rating >= 1 AND rating <= 5),
+  comments text,
+  created_at timestamp with time zone DEFAULT now(),
+  CONSTRAINT customer_feedback_pkey PRIMARY KEY (id),
+  CONSTRAINT customer_feedback_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.restaurant_orders(id)
+);
+CREATE TABLE public.saas_subscriptions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  org_id uuid,
+  plan_name character varying NOT NULL DEFAULT 'free'::character varying,
+  status character varying NOT NULL DEFAULT 'active'::character varying,
+  stripe_customer_id character varying,
+  stripe_subscription_id character varying,
+  current_period_end timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  razorpay_subscription_id character varying,
+  CONSTRAINT saas_subscriptions_pkey PRIMARY KEY (id),
+  CONSTRAINT saas_subscriptions_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id)
+);
+3. Realtime:
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE realtime.schema_migrations (
+  version bigint NOT NULL,
+  inserted_at timestamp without time zone,
+  CONSTRAINT schema_migrations_pkey PRIMARY KEY (version)
+);
+CREATE TABLE realtime.subscription (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  subscription_id uuid NOT NULL,
+  entity regclass NOT NULL,
+  filters ARRAY NOT NULL DEFAULT '{}'::realtime.user_defined_filter[],
+  claims jsonb NOT NULL,
+  claims_role regrole NOT NULL DEFAULT realtime.to_regrole((claims ->> 'role'::text)),
+  created_at timestamp without time zone NOT NULL DEFAULT timezone('utc'::text, now()),
+  action_filter text DEFAULT '*'::text CHECK (action_filter = ANY (ARRAY['*'::text, 'INSERT'::text, 'UPDATE'::text, 'DELETE'::text])),
+  selected_columns ARRAY,
+  CONSTRAINT subscription_pkey PRIMARY KEY (id)
+);
+CREATE TABLE realtime.messages (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_21 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_21_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_22 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_22_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_23 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_23_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_24 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_24_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_25 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_25_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_26 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_26_pkey PRIMARY KEY (id, inserted_at)
+);
+CREATE TABLE realtime.messages_2026_06_27 (
+  topic text NOT NULL,
+  extension text NOT NULL,
+  payload jsonb,
+  event text,
+  private boolean DEFAULT false,
+  updated_at timestamp without time zone NOT NULL DEFAULT now(),
+  inserted_at timestamp without time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  binary_payload bytea,
+  CONSTRAINT messages_2026_06_27_pkey PRIMARY KEY (id, inserted_at)
+);
+4. Storage :
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE storage.migrations (
+  id integer NOT NULL,
+  name character varying NOT NULL UNIQUE,
+  hash character varying NOT NULL,
+  executed_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT migrations_pkey PRIMARY KEY (id)
+);
+CREATE TABLE storage.buckets (
+  id text NOT NULL,
+  name text NOT NULL,
+  owner uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  public boolean DEFAULT false,
+  avif_autodetection boolean DEFAULT false,
+  file_size_limit bigint,
+  allowed_mime_types ARRAY,
+  owner_id text,
+  type USER-DEFINED NOT NULL DEFAULT 'STANDARD'::storage.buckettype,
+  CONSTRAINT buckets_pkey PRIMARY KEY (id)
+);
+CREATE TABLE storage.objects (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bucket_id text,
+  name text,
+  owner uuid,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  last_accessed_at timestamp with time zone DEFAULT now(),
+  metadata jsonb,
+  path_tokens ARRAY DEFAULT string_to_array(name, '/'::text),
+  version text,
+  owner_id text,
+  user_metadata jsonb,
+  CONSTRAINT objects_pkey PRIMARY KEY (id),
+  CONSTRAINT objects_bucketId_fkey FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)
+);
+CREATE TABLE storage.s3_multipart_uploads (
+  id text NOT NULL,
+  in_progress_size bigint NOT NULL DEFAULT 0,
+  upload_signature text NOT NULL,
+  bucket_id text NOT NULL,
+  key text NOT NULL,
+  version text NOT NULL,
+  owner_id text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  user_metadata jsonb,
+  metadata jsonb,
+  CONSTRAINT s3_multipart_uploads_pkey PRIMARY KEY (id),
+  CONSTRAINT s3_multipart_uploads_bucket_id_fkey FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)
+);
+CREATE TABLE storage.s3_multipart_uploads_parts (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  upload_id text NOT NULL,
+  size bigint NOT NULL DEFAULT 0,
+  part_number integer NOT NULL,
+  bucket_id text NOT NULL,
+  key text NOT NULL,
+  etag text NOT NULL,
+  owner_id text,
+  version text NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT s3_multipart_uploads_parts_pkey PRIMARY KEY (id),
+  CONSTRAINT s3_multipart_uploads_parts_upload_id_fkey FOREIGN KEY (upload_id) REFERENCES storage.s3_multipart_uploads(id),
+  CONSTRAINT s3_multipart_uploads_parts_bucket_id_fkey FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)
+);
+CREATE TABLE storage.buckets_analytics (
+  name text NOT NULL,
+  type USER-DEFINED NOT NULL DEFAULT 'ANALYTICS'::storage.buckettype,
+  format text NOT NULL DEFAULT 'ICEBERG'::text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  deleted_at timestamp with time zone,
+  CONSTRAINT buckets_analytics_pkey PRIMARY KEY (id)
+);
+CREATE TABLE storage.buckets_vectors (
+  id text NOT NULL,
+  type USER-DEFINED NOT NULL DEFAULT 'VECTOR'::storage.buckettype,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT buckets_vectors_pkey PRIMARY KEY (id)
+);
+CREATE TABLE storage.vector_indexes (
+  id text NOT NULL DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  bucket_id text NOT NULL,
+  data_type text NOT NULL,
+  dimension integer NOT NULL,
+  distance_metric text NOT NULL,
+  metadata_configuration jsonb,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT vector_indexes_pkey PRIMARY KEY (id),
+  CONSTRAINT vector_indexes_bucket_id_fkey FOREIGN KEY (bucket_id) REFERENCES storage.buckets_vectors(id)
+);
+5. Vault : 
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE vault.secrets (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name text,
+  description text NOT NULL DEFAULT ''::text,
+  secret text NOT NULL,
+  key_id uuid,
+  nonce bytea DEFAULT vault._crypto_aead_det_noncegen(),
+  created_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT secrets_pkey PRIMARY KEY (id)
+);
+6. Supabase Migrations: 
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE supabase_migrations.schema_migrations (
+  version text NOT NULL,
+  statements ARRAY,
+  name text,
+  created_by text,
+  idempotency_key text UNIQUE,
+  rollback ARRAY,
+  CONSTRAINT schema_migrations_pkey PRIMARY KEY (version)
+);

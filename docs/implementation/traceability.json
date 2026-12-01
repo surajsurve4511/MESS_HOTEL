@@ -1,0 +1,1213 @@
+{
+  "version": 1,
+  "as_of": "2026-10-28",
+  "authority": "../requirements/HOSPITALITYOS_SRS.md",
+  "guide": "README.md",
+  "release_gates": "RELEASE_GATES.md",
+  "production_certified": false,
+  "notes": [
+    "One accountable owner per SRS requirement; cross-task integration and all applicable ACC subcases still required.",
+    "Baseline statuses are not task execution results. No task is certified accepted in this planning pass.",
+    "Dependencies govern implementation readiness, not release sufficiency. Release gates require all applicable packages.",
+    "Read pilot applicability in README.md; record per-requirement scope before paid pilot. No blanket F0 waiver.",
+    "M2/X are deferred initial-sale scope, not silently removed requirements.",
+    "Execution began under the subsequent owner build instruction: see PROGRESS.md. Slice evidence records implemented work, not complete parent requirement/manual acceptance. Installed migrations through 034 must not be edited. Migrations 033 and 034 passed independent hosted catalogue verification; compatible application deployment and manual acceptance remain pending. The owner's 14 October policy delegation is recorded in ../business/PILOT_POLICIES.md; qualified DEC-11 review remains incomplete.",
+    "27 October 2026: local authenticated browser acceptance passed 39/39 cases on the migrated rehearsal database with one persistent Chrome tab and zero password sign-ins in the final run. See ../testing/LOCAL_BROWSER_ACCEPTANCE_2026-10-27.md and PRODUCTION_READINESS.md. This is subset evidence only: parent statuses remain unchanged, production_certified remains false, local Storage/Realtime and broader workflow/security/provider/hosted release gates remain open.",
+    "28 October current-implementation testing and defects are recorded in ../testing/CURRENT_IMPLEMENTATION_TESTING_2026-10-28.md. Complete configured suite results do not accept all business branches; workspace lint and provider/identity/device acceptance remain open."
+  ],
+  "tasks": [
+    {
+      "id": "IMP-01",
+      "title": "Account, invitation and first-business lifecycle",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "verified-resumable-setup",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/RESUMABLE_ACCOUNT_SETUP.md"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "IAM-01",
+        "IAM-02",
+        "IAM-06",
+        "PLT-01",
+        "PLT-02"
+      ],
+      "depends_on": [],
+      "acceptance_scenarios": [
+        "ACC-01",
+        "ACC-02"
+      ],
+      "decision_gates": [
+        "DEC-14"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-02",
+      "title": "Tenant, location, role, guest and realtime isolation",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "actor-bound-session-caches",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md"
+          ]
+        },
+        {
+          "id": "staff-http-location-boundaries",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/STAFF_LOCATION_AUTHORITY.md",
+            "../api/staff.openapi.json",
+            "../../apps/api/src/tests/staffScope.unit.test.js"
+          ]
+        },
+        {
+          "id": "shared-merchant-location-authority",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/OPERATING_AUTHORITY.md",
+            "../api/operating-authority.openapi.json",
+            "../testing/operating-authority.evidence.json"
+          ]
+        },
+        {
+          "id": "guest-order-capability",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/GUEST_ORDER_AUTHORITY.md",
+            "../api/guest-orders.openapi.json",
+            "../testing/guest-order-authority.evidence.json",
+            "../../database/proposals/guest_order_access.sql",
+            "../testing/restaurant-integrity-rollout.evidence.json"
+          ]
+        },
+        {
+          "id": "legacy-restaurant-rpc-and-replay",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/LEGACY_RPC_AUTHORITY.md",
+            "../api/guest-orders.openapi.json",
+            "../testing/legacy-rpc.inventory.json",
+            "../testing/legacy-rpc-authority.evidence.json",
+            "../../database/proposals/legacy_restaurant_rpc_access.sql",
+            "../testing/restaurant-integrity-rollout.evidence.json"
+          ]
+        },
+        {
+          "id": "restaurant-core-server-access-and-staff-feeds",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/RESTAURANT_CORE_AUTHORITY.md",
+            "../api/restaurant-feeds.openapi.json",
+            "../testing/restaurant-core-authority.evidence.json",
+            "../../database/proposals/restaurant_core_server_access.sql",
+            "../testing/restaurant-integrity-rollout.evidence.json"
+          ]
+        },
+        {
+          "id": "restaurant-mutation-action-authority",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/RESTAURANT_ACTION_AUTHORITY.md",
+            "../api/restaurant-actions.openapi.json",
+            "../testing/restaurant-action-authority.evidence.json"
+          ]
+        },
+        {
+          "id": "business-integrity-and-atomic-guest-acceptance",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/BUSINESS_INTEGRITY_FIXES.md",
+            "../testing/business-integrity.evidence.json",
+            "../testing/restaurant-integrity-rollout.evidence.json",
+            "../testing/restaurant-application-preparation.evidence.json"
+          ]
+        },
+        {
+          "id": "production-startup-and-menu-image-upload",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/API_STARTUP_AND_IMAGES.md",
+            "../api/image-uploads.openapi.json",
+            "../testing/api-startup-images.evidence.json",
+            "../operations/VERCEL_DEPLOYMENT.md",
+            "../testing/vercel-deployment-preparation.evidence.json"
+          ]
+        },
+        {
+          "id": "billing-order-atomicity-corrections",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/BILLING_AND_ORDER_ATOMICITY.md",
+            "../testing/billing-order-atomicity.evidence.json",
+            "../testing/billing-order-rollout-preparation.evidence.json",
+            "../testing/billing-order-installation.evidence.json",
+            "../api/legacy-billing.openapi.json",
+            "../api/restaurant-actions.openapi.json"
+          ]
+        },
+        {
+          "id": "staff-order-durable-retries",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/STAFF_ORDER_RETRIES.md",
+            "../testing/staff-order-retries.evidence.json",
+            "../testing/billing-order-rollout-preparation.evidence.json",
+            "../testing/billing-order-installation.evidence.json",
+            "../api/restaurant-actions.openapi.json"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "IAM-03",
+        "IAM-04",
+        "IAM-07",
+        "NFR-01",
+        "INT-05"
+      ],
+      "depends_on": [
+        "IMP-01"
+      ],
+      "acceptance_scenarios": [
+        "ACC-05"
+      ],
+      "decision_gates": [
+        "DEC-14"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-03",
+      "title": "Privileged actions, MFA and support access",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "recent-platform-mfa",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/PRIVILEGED_ADMIN_ACCESS.md"
+          ]
+        },
+        {
+          "id": "owner-team-and-fixed-financial-mfa",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/BUSINESS_OWNER_SECURITY.md",
+            "../api/owner-security.openapi.json",
+            "../testing/business-owner-security.evidence.json"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "IAM-05",
+        "ADM-05"
+      ],
+      "depends_on": [
+        "IMP-02"
+      ],
+      "acceptance_scenarios": [
+        "ACC-29"
+      ],
+      "decision_gates": [],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-04",
+      "title": "Consistent product workspaces and resilient UX",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "truthful-account-settings",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/RESUMABLE_ACCOUNT_SETUP.md"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "PLT-03",
+        "PLT-04",
+        "PLT-05",
+        "PLT-06",
+        "PLT-11",
+        "NFR-08"
+      ],
+      "depends_on": [
+        "IMP-01",
+        "IMP-02"
+      ],
+      "acceptance_scenarios": [
+        "ACC-03",
+        "ACC-04",
+        "ACC-06",
+        "ACC-33"
+      ],
+      "decision_gates": [],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-05",
+      "title": "Resolve obligations and safely archive locations",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "PLT-07",
+        "PLT-08",
+        "PLT-09"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-07",
+        "IMP-10",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-03",
+        "ACC-07"
+      ],
+      "decision_gates": [
+        "DEC-05",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": [],
+      "implementation_slices": [
+        {
+          "id": "fixed-pilot-obligation-archive",
+          "status": "implemented-unverified",
+          "evidence": [
+            "../operations/FIXED_PILOT_COMPLETION.md",
+            "../testing/fixed-pilot.evidence.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-06",
+      "title": "Safe imports, opening balances and exports",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "PLT-10",
+        "INT-06"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-10",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-08",
+        "ACC-30"
+      ],
+      "decision_gates": [
+        "DEC-11",
+        "DEC-13"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-07",
+      "title": "Entitlements, trial, expiry and closeout",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "SUB-01",
+        "SUB-02",
+        "SUB-05",
+        "SUB-11"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-06",
+        "ACC-09",
+        "ACC-11"
+      ],
+      "decision_gates": [
+        "DEC-03",
+        "DEC-04",
+        "DEC-05"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-08",
+      "title": "SaaS payment lifecycle, reconciliation and mode isolation",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "SUB-03",
+        "SUB-04",
+        "SUB-06",
+        "SUB-10",
+        "INT-04"
+      ],
+      "depends_on": [
+        "IMP-07",
+        "IMP-10",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-09",
+        "ACC-10",
+        "ACC-11",
+        "ACC-26"
+      ],
+      "decision_gates": [
+        "DEC-03",
+        "DEC-04",
+        "DEC-05",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-09",
+      "title": "Packages, metering, capacity and plan changes",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "SUB-07",
+        "SUB-08",
+        "SUB-09"
+      ],
+      "depends_on": [
+        "IMP-07",
+        "IMP-08"
+      ],
+      "acceptance_scenarios": [
+        "ACC-12"
+      ],
+      "decision_gates": [
+        "DEC-03",
+        "DEC-04"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-10",
+      "title": "Immutable money ledger, corrections and actual refunds",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "OPS-04",
+        "OPS-05",
+        "OPS-06",
+        "OPS-07",
+        "OPS-08"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-03",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-20",
+        "ACC-26"
+      ],
+      "decision_gates": [
+        "DEC-07",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-11",
+      "title": "Platform owner's client and operations console",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "audited-access-full-directory",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/PRIVILEGED_ADMIN_ACCESS.md"
+          ]
+        },
+        {
+          "id": "reviewed-application-rejection",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md",
+            "../operations/PRIVILEGED_ADMIN_ACCESS.md",
+            "../api/admin.openapi.json"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "ADM-01",
+        "ADM-02",
+        "ADM-03",
+        "ADM-04",
+        "ADM-06",
+        "ADM-07"
+      ],
+      "depends_on": [
+        "IMP-03",
+        "IMP-07",
+        "IMP-08",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-28",
+        "ACC-29"
+      ],
+      "decision_gates": [
+        "DEC-03",
+        "DEC-05",
+        "DEC-06",
+        "DEC-12"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-12",
+      "title": "API contracts, durable jobs and event delivery",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "OPS-11",
+        "INT-01",
+        "INT-02",
+        "INT-03",
+        "NFR-04"
+      ],
+      "depends_on": [
+        "IMP-02"
+      ],
+      "acceptance_scenarios": [
+        "ACC-25",
+        "ACC-27",
+        "ACC-30",
+        "ACC-31"
+      ],
+      "decision_gates": [],
+      "specification": "TASKS.md",
+      "evidence": [
+        "../operations/DURABLE_JOBS_AND_EVENT_DELIVERY.md",
+        "../api/durable-jobs.openapi.json"
+      ],
+      "implementation_slices": [
+        {
+          "id": "fixed-pilot-durable-payment-inbox",
+          "status": "implemented-unverified",
+          "evidence": [
+            "../operations/FIXED_PILOT_COMPLETION.md",
+            "../testing/fixed-pilot.evidence.json"
+          ]
+        },
+        {
+          "id": "transactional-outbox-and-worker-leases",
+          "status": "implemented-unverified",
+          "evidence": [
+            "../operations/DURABLE_JOBS_AND_EVENT_DELIVERY.md",
+            "../api/durable-jobs.openapi.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-13",
+      "title": "Shared availability and commercial source ownership",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "OPS-01",
+        "OPS-02",
+        "OPS-03"
+      ],
+      "depends_on": [
+        "IMP-10",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-18",
+        "ACC-19",
+        "ACC-25"
+      ],
+      "decision_gates": [],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-14",
+      "title": "Member identity, immutable contract and renewal completeness",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "M1"
+      ],
+      "requirements": [
+        "MES-01",
+        "MES-02",
+        "MES-03"
+      ],
+      "depends_on": [
+        "IMP-07",
+        "IMP-09",
+        "IMP-10",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-08",
+        "ACC-13"
+      ],
+      "decision_gates": [
+        "DEC-02",
+        "DEC-13"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-15",
+      "title": "Daily sessions, fixed participation, cutoff and redemption",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "M1"
+      ],
+      "requirements": [
+        "MES-04",
+        "MES-05",
+        "MES-07",
+        "MES-08",
+        "MES-09"
+      ],
+      "depends_on": [
+        "IMP-13",
+        "IMP-14"
+      ],
+      "acceptance_scenarios": [
+        "ACC-13",
+        "ACC-14",
+        "ACC-15"
+      ],
+      "decision_gates": [
+        "DEC-02",
+        "DEC-10"
+      ],
+      "specification": "TASKS.md",
+      "evidence": [],
+      "implementation_slices": [
+        {
+          "id": "fixed-pilot-sessions-cutoff-redemption",
+          "status": "implemented-unverified",
+          "evidence": [
+            "../operations/FIXED_PILOT_COMPLETION.md",
+            "../testing/fixed-pilot.evidence.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-16",
+      "title": "Meal-pack credit ledger and no-show reconciliation",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "M1"
+      ],
+      "requirements": [
+        "MES-06",
+        "MES-10"
+      ],
+      "depends_on": [
+        "IMP-15"
+      ],
+      "acceptance_scenarios": [
+        "ACC-14",
+        "ACC-16"
+      ],
+      "decision_gates": [
+        "DEC-02",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-17",
+      "title": "Statements, cancellation/adjustments and private member access",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "M1"
+      ],
+      "requirements": [
+        "MES-11",
+        "MES-12",
+        "MES-15"
+      ],
+      "depends_on": [
+        "IMP-01",
+        "IMP-10",
+        "IMP-14"
+      ],
+      "acceptance_scenarios": [
+        "ACC-08",
+        "ACC-16",
+        "ACC-17"
+      ],
+      "decision_gates": [
+        "DEC-02",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": [],
+      "implementation_slices": [
+        {
+          "id": "fixed-pilot-operator-member-statement",
+          "status": "implemented-unverified",
+          "evidence": [
+            "../operations/FIXED_PILOT_COMPLETION.md",
+            "../testing/fixed-pilot.evidence.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMP-18",
+      "title": "Renewal, overdue and kitchen outcome workspaces",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "M1"
+      ],
+      "requirements": [
+        "MES-13",
+        "MES-14"
+      ],
+      "depends_on": [
+        "IMP-14",
+        "IMP-17",
+        "IMP-27"
+      ],
+      "acceptance_scenarios": [
+        "ACC-17"
+      ],
+      "decision_gates": [
+        "DEC-10"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-19",
+      "title": "Outlet, table session and truthful menu configuration",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "D1"
+      ],
+      "requirements": [
+        "DIN-01",
+        "DIN-02"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-07",
+        "IMP-09"
+      ],
+      "acceptance_scenarios": [
+        "ACC-18"
+      ],
+      "decision_gates": [
+        "DEC-09"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-20",
+      "title": "Atomic restaurant order acceptance",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "D1"
+      ],
+      "requirements": [
+        "DIN-03",
+        "DIN-04"
+      ],
+      "depends_on": [
+        "IMP-13",
+        "IMP-19"
+      ],
+      "acceptance_scenarios": [
+        "ACC-18"
+      ],
+      "decision_gates": [],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-21",
+      "title": "Kitchen changes, printer delivery and uncertain connectivity",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "D1"
+      ],
+      "requirements": [
+        "DIN-05",
+        "DIN-06",
+        "DIN-11",
+        "DIN-12"
+      ],
+      "depends_on": [
+        "IMP-20"
+      ],
+      "acceptance_scenarios": [
+        "ACC-19",
+        "ACC-21"
+      ],
+      "decision_gates": [
+        "DEC-09"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-22",
+      "title": "Table bills, adjustments, tender settlement and shift close",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "D1"
+      ],
+      "requirements": [
+        "DIN-07",
+        "DIN-08",
+        "DIN-09",
+        "DIN-10"
+      ],
+      "depends_on": [
+        "IMP-10",
+        "IMP-20",
+        "IMP-21"
+      ],
+      "acceptance_scenarios": [
+        "ACC-20",
+        "ACC-21"
+      ],
+      "decision_gates": [
+        "DEC-07",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-23",
+      "title": "Restaurant customer consent and service reporting",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "D1"
+      ],
+      "requirements": [
+        "DIN-13"
+      ],
+      "depends_on": [
+        "IMP-22",
+        "IMP-27"
+      ],
+      "acceptance_scenarios": [],
+      "decision_gates": [
+        "DEC-10",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-24",
+      "title": "Rooms, active stays and private guest access",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "S1"
+      ],
+      "requirements": [
+        "STY-01",
+        "STY-02",
+        "STY-03"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-07",
+        "IMP-09"
+      ],
+      "acceptance_scenarios": [
+        "ACC-22"
+      ],
+      "decision_gates": [
+        "DEC-08"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-25",
+      "title": "Room-service ordering, delivery and room changes",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "S1"
+      ],
+      "requirements": [
+        "STY-04",
+        "STY-05",
+        "STY-06",
+        "STY-07",
+        "STY-10"
+      ],
+      "depends_on": [
+        "IMP-13",
+        "IMP-24"
+      ],
+      "acceptance_scenarios": [
+        "ACC-23"
+      ],
+      "decision_gates": [
+        "DEC-08"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-26",
+      "title": "Standalone service folio and guarded checkout",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "S1"
+      ],
+      "requirements": [
+        "STY-08",
+        "STY-09",
+        "STY-11"
+      ],
+      "depends_on": [
+        "IMP-10",
+        "IMP-25"
+      ],
+      "acceptance_scenarios": [
+        "ACC-24"
+      ],
+      "decision_gates": [
+        "DEC-08",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-27",
+      "title": "Action queues, honest value metrics and communication controls",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "GRO-01",
+        "GRO-02",
+        "GRO-06",
+        "GRO-08"
+      ],
+      "depends_on": [
+        "IMP-06",
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-27",
+        "ACC-28"
+      ],
+      "decision_gates": [
+        "DEC-01",
+        "DEC-10"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-28",
+      "title": "Security, privacy and production configuration review",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "request-log-privacy",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "NFR-02",
+        "NFR-03",
+        "NFR-10"
+      ],
+      "depends_on": [
+        "IMP-02",
+        "IMP-03"
+      ],
+      "acceptance_scenarios": [
+        "ACC-30"
+      ],
+      "decision_gates": [
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-29",
+      "title": "Measured performance, alerting, restore and incidents",
+      "status": "needs-verification",
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "NFR-05",
+        "NFR-06",
+        "NFR-07",
+        "NFR-09"
+      ],
+      "depends_on": [
+        "IMP-12"
+      ],
+      "acceptance_scenarios": [
+        "ACC-31",
+        "ACC-32"
+      ],
+      "decision_gates": [
+        "DEC-12"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-30",
+      "title": "Migration/test harness, deployable release and handoff",
+      "status": "in-progress",
+      "implementation_slices": [
+        {
+          "id": "identity-admin-rehearsal-coverage",
+          "status": "implemented-unverified",
+          "evidence": [
+            "PROGRESS.md"
+          ]
+        }
+      ],
+      "srs_scopes": [
+        "F0"
+      ],
+      "requirements": [
+        "NFR-11",
+        "NFR-12",
+        "NFR-13",
+        "NFR-14",
+        "NFR-15"
+      ],
+      "depends_on": [],
+      "acceptance_scenarios": [
+        "ACC-32",
+        "ACC-33"
+      ],
+      "decision_gates": [
+        "DEC-01",
+        "DEC-03",
+        "DEC-10",
+        "DEC-11",
+        "DEC-12",
+        "DEC-13"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-31",
+      "title": "M2 stock, purchasing and explainable meal costing",
+      "status": "deferred",
+      "srs_scopes": [
+        "M2"
+      ],
+      "requirements": [
+        "MES-16",
+        "OPS-09",
+        "OPS-10"
+      ],
+      "depends_on": [
+        "IMP-10",
+        "IMP-13",
+        "IMP-18"
+      ],
+      "acceptance_scenarios": [],
+      "decision_gates": [
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-32",
+      "title": "M2 consented campaigns, referrals and follow-up",
+      "status": "deferred",
+      "srs_scopes": [
+        "M2"
+      ],
+      "requirements": [
+        "MES-17",
+        "GRO-03",
+        "GRO-07"
+      ],
+      "depends_on": [
+        "IMP-10",
+        "IMP-18",
+        "IMP-27"
+      ],
+      "acceptance_scenarios": [
+        "ACC-27"
+      ],
+      "decision_gates": [
+        "DEC-10",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-33",
+      "title": "X delivery, advanced restaurant operation and connectors",
+      "status": "deferred",
+      "srs_scopes": [
+        "X"
+      ],
+      "requirements": [
+        "MES-18",
+        "DIN-14",
+        "INT-07"
+      ],
+      "depends_on": [
+        "IMP-12",
+        "IMP-13",
+        "IMP-22"
+      ],
+      "acceptance_scenarios": [],
+      "decision_gates": [
+        "DEC-09",
+        "DEC-10",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-34",
+      "title": "X hotel departments, explicit allowances and upsell",
+      "status": "deferred",
+      "srs_scopes": [
+        "X"
+      ],
+      "requirements": [
+        "STY-12",
+        "STY-13",
+        "GRO-05"
+      ],
+      "depends_on": [
+        "IMP-25",
+        "IMP-26",
+        "IMP-27"
+      ],
+      "acceptance_scenarios": [],
+      "decision_gates": [
+        "DEC-08",
+        "DEC-10",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    },
+    {
+      "id": "IMP-35",
+      "title": "X restaurant retention and risk-based self-approval",
+      "status": "deferred",
+      "srs_scopes": [
+        "X"
+      ],
+      "requirements": [
+        "GRO-04",
+        "ADM-08"
+      ],
+      "depends_on": [
+        "IMP-11",
+        "IMP-23",
+        "IMP-27"
+      ],
+      "acceptance_scenarios": [],
+      "decision_gates": [
+        "DEC-06",
+        "DEC-10",
+        "DEC-11"
+      ],
+      "specification": "TASKS.md",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+/* Original orange/navy brand tokens shared by app and website. Codex, 2026-10-02. */
+:root {
+  --hos-primary: #E65100;
+  --hos-primary-light: #FF6D00;
+  --hos-primary-dark: #BF360C;
+  --hos-primary-soft: #FFF3E0;
+  --hos-primary-border: #FFE0B2;
+  --hos-navy: #1B2A4A;
+  --hos-navy-light: #2D4373;
+  --hos-navy-dark: #0F1A2E;
+  --hos-background: #F5F3F0;
+  --hos-card: #FFFFFF;
+  --hos-elevated: #EDEAE6;
+  --hos-text: #1A1A1A;
+  --hos-text-secondary: #4A4A4A;
+  --hos-border: #E0DCD6;
+  --hos-border-light: #EBE8E3;
+  --hos-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hos-radius-control: 12px;
+  --hos-radius-card: 16px;
+}

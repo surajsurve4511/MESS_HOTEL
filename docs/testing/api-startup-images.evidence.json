@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-10",
+  "scope": "Existing production/serverless startup, guest-key stability and dish image-upload corrections. No hosted deployment, live provider/storage writes or parent/release acceptance.",
+  "source_sha256": {
+    "apps/api/src/index.js": "cdcd28813161f8c083bd6dea531c3468b76367d38ebeb4c972e395c7c1ddf841",
+    "apps/api/src/platform/data/supabase.js": "afdcac4aa0da2ba075fa5c54e4dc0190cf21ea696656996789afc13b12c7bee1",
+    "apps/api/src/products/restaurant/guest.routes.js": "e7542e6a301820ffbeeb08a008c4b6c04feba7799bbef403f64e6678262f8552",
+    "apps/api/src/lib/session.js": "7f17e5b9eb85ee126010e22610dd02c3f8043a467cef8c9b7dcac774d4ec920e",
+    "apps/api/src/operations/menu/upload.routes.js": "485766264d4bfa1ccbe817786ddd366db35c38862318665c1239d5ac721cdbfb",
+    "apps/api/src/tests/arRoutes.unit.test.js": "e8f807ec3d75e4427ff8066dd3438f371d00e63852f992e22c0a0c24bc41bdc7",
+    "apps/api/src/tests/sessionConfiguration.unit.test.js": "97bca49c2e5122e7af9ac79ceca192b5f9d88c197457aa36957e64a50b463117",
+    "apps/api/src/tests/imageUpload.unit.test.js": "b4efb3ebc7af7ecffc31efaceb5d3e2cc929f8d661394cd7b4e15a546053a757",
+    "apps/api/.env.example": "5d8191d7fbf7518c78c3af1314f889b261dbba99b584ad3af8b86ab931ad5012",
+    "apps/api/package.json": "06c632da91a31857af0a957f5dca099f687302c7b48502baf63cc644a8c8369f",
+    "apps/api/scripts/setup-dish-images.mjs": "f7cbac9197c45eec1f70d423c0452c448f0079fd39d2410206d21cdd0df518eb",
+    "apps/api/scripts/dishImageStorage.mjs": "ab42853c4a85ad088249c368682adb2673938507b3971c94538ad154708f6d01",
+    "apps/api/scripts/dishImageStorage.test.mjs": "a00e0a1d0c93d84c5fe30cf3309aed3341f1ef92ee5b30a92b2a6e49e35291e9",
+    "scripts/test-production-startup.mjs": "7f53ac14a770b1996c99c83425c728837561af48a96cebbb59b615ccd4cbe351",
+    "apps/workspace/src/lib/api.ts": "2b58abd1570bd82882f326100165b2fa7d164fc432bb56e4b3556d9ca445da7a",
+    "apps/workspace/src/lib/imageUpload.ts": "0b0492f0917360b9af06db26e27fb403fecc770f40fa8e1fe228c79e50f6b07d",
+    "apps/workspace/src/lib/imageUpload.unit.test.ts": "7151484961ff8153f11f528fbad8dcffca76100adfa396b1486a1860b7245b42",
+    "apps/workspace/package.json": "2dff77e8fff75417bea2c4108b443a74f2d63f399762317a87fecbd47c0e17fc",
+    "package.json": "89f27607875d8e647953f1a50ae6ab9fd8859420470b7d5cabcc6f5fb24990ec",
+    "docs/api/image-uploads.openapi.json": "90129052d72b26fb8924389d591a4b09e847b72c1b59964fbfa281594534e236",
+    "docs/operations/API_STARTUP_AND_IMAGES.md": "9562991803674b57ba743c9b259793e23797583b906ee41d1900439876ed7268"
+  },
+  "installed_sql_files_unchanged": 37,
+  "checks": [
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=384 npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 914,
+      "files": 31,
+      "new_tests": {
+        "guest_session_configuration": 12,
+        "image_upload": 23
+      },
+      "note": "Initial full run caught an old numeric timer test stub; it now models Node Timeout.unref. All suites passed afterward."
+    },
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=384 npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "tests": 275,
+      "files": 23,
+      "new_image_upload_tests": 11
+    },
+    {
+      "command": "node apps/api/scripts/dishImageStorage.test.mjs",
+      "result": "PASS",
+      "tests": 14,
+      "scope": "Synthetic SDK results only; project binding, outages, missing/existing policy, uncertain create and no existing bucket mutation."
+    },
+    {
+      "command": "node scripts/test-production-startup.mjs",
+      "result": "PASS",
+      "tests": 4,
+      "scope": "Real production/serverless module imports in child processes with synthetic env, no fetch/socket/listener calls, no private dotenv fallback, natural exit; no live services. Initial sandbox EPERM required approved subprocess rerun. An interrupted approval was resumed."
+    },
+    {
+      "command": "node scripts/check-structure.mjs",
+      "result": "PASS",
+      "sources": 345
+    },
+    {
+      "command": "NODE_OPTIONS=--max-old-space-size=512 npm run build --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "modules": 2491,
+      "note": "Existing optional AR model-viewer chunk size advisory remains; no performance claim."
+    },
+    {
+      "command": "Exact configured server-secret scan",
+      "result": "PASS",
+      "artifactFiles": 35,
+      "privateValuesChecked": 5,
+      "scope": "Known configured private values absent; not comprehensive secret detection."
+    },
+    {
+      "command": "node --max-old-space-size=384 ../../node_modules/eslint/bin/eslint.js src/lib/imageUpload.ts src/lib/imageUpload.unit.test.ts",
+      "cwd": "apps/workspace",
+      "result": "PASS",
+      "note": "Exit 0, no lint errors; sandbox stream-fd diagnostics."
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "documents": 37,
+      "srs_ids": 170,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "output": "docs/generated"
+    }
+  ],
+  "coverage_percentage": "NOT MEASURED",
+  "retention": "All 37 installed SQL fingerprints match the prior rollout evidence. No database or storage command ran against the hosted project. Explicit public-bucket creation command was implemented and tested with fakes only. No secrets were generated, changed or printed.",
+  "limitations": [
+    "MIME signatures are not complete image decoding, malware scanning or moderation.",
+    "Lost upload response can leave an unattached object; no automatic object deletion or retry deduplication is claimed.",
+    "Legacy JSON upload retains the global 1 MiB body ceiling.",
+    "Direct Storage RLS/client writes, fine-grained menu-write permissions and retained-file policy require separate acceptance."
+  ],
+  "not_run": [
+    "Hosted deployment/host build packaging and actual image upload/readback",
+    "Hosted bucket policy check or provisioning",
+    "Manual browser/device/session restart and upload journeys",
+    "Provider/printer, restore/load, release signoff"
+  ],
+  "production_certified": false,
+  "artifact_sha256": {
+    "apps/workspace/dist/assets/ARModelViewer--2L_7Ziv.js": "0444dfa96ad7e23234ed28ef718dea7a5f36d180b460b2cfb3ff2eba7b605f68",
+    "apps/workspace/dist/assets/AccountAccessPage-DwuZ3gdN.js": "7462cadef97180c51a8c0cd5e67df42d1fb73d83e68f6359a078186c2f3d9b16",
+    "apps/workspace/dist/assets/AccountRegistrationPage-B8teGAz0.js": "298e8f5b6757cde7191aba0f6cc3b184b986cfbe6aefbe7ce226303e688bc765",
+    "apps/workspace/dist/assets/App-CKZYn2LE.css": "d861fce25331f3945ece103dd4976af8f4f5c2dc9ba40d3cd686f2757269bcbb",
+    "apps/workspace/dist/assets/App-DlNUwobl.js": "a4e107b5988fd8ed35a107bbb3e461bf382f235002d5a62fe0343eb995381d1a",
+    "apps/workspace/dist/assets/BusinessSetupPage-CjiWVonm.js": "d0d2ecf7cf28a023838e942a162bc67898aa006439ff496ed0b17b0612bd2f87",
+    "apps/workspace/dist/assets/GuestExperiencePage-2e3vY0TU.js": "1a876e0c9d961220c879cfeb57ac78209d3114176648153b57631e1adb5f804b",
+    "apps/workspace/dist/assets/GuestExperiencePage-CSck6_Jn.css": "30bae3126b4247ccf3cd22847843fec97e222eb33c2dd9627ec69048f7d0013a",
+    "apps/workspace/dist/assets/JoinTeamPage-D8hkw1RS.js": "67e67ea9a5002af76c5cd2112c733a0c950117c96acea2f2c85770cea0053297",
+    "apps/workspace/dist/assets/ProductWorkspacePage-D5tfpSsO.js": "6d78efb2ed1b0393b73f3349b8ded60eb9a98b82b70e81321a93544c33aa3fce",
+    "apps/workspace/dist/assets/ProductsPage-BMYmblNF.js": "774401c2bbaac0306587f95279ceed554d1fe6dd0a1c88bdfa6da5e02a457c73",
+    "apps/workspace/dist/assets/RoomServicePage-q1VhH6pM.js": "99d666161e042f22e5370db818aef61db9ae251b73089ec782417a1c3c3967c3",
+    "apps/workspace/dist/assets/StayGuestPage-D6KKbfBO.js": "ff339ef5263fc39cadb7d6d18d4bc26d227f86d0000b0abcdcbe5a1869a4b750",
+    "apps/workspace/dist/assets/TeamPage-DAv-vfeX.js": "b57eb89d09b8c3dcca0dd6d1ea20048949715668659b18734aeb7757384328c3",
+    "apps/workspace/dist/assets/api-BaAHabCG.js": "33665b0a64cb9671de49ad35403b675469b9e8188645a5bc6a58b912bd0c9fef",
+    "apps/workspace/dist/assets/apiBase-CkClYnkm.js": "4668401b446ed57531e0a487a55e26dc4318fe9a4a0a179423bfcf45eff92e95",
+    "apps/workspace/dist/assets/ar-BRjodPF0.js": "aeb38f534ac2f0caf7e2e7917144068e02c7e809f56955253c0de3b0dce0b52a",
+    "apps/workspace/dist/assets/ar-jTf1VxxH.css": "2c2e38236e48e743a9c6397e096b33289fb77bb3a07805494b3c7c43b9716818",
+    "apps/workspace/dist/assets/authStore-B_XcbvG4.js": "b31557b03d61335aca6a849993d26d3435ecc8e994b53660e1fb7e0e52715c17",
+    "apps/workspace/dist/assets/building-2-B4V8vwps.js": "b4903e482de81a3f030bd46872ef25d468fe1ba917b4dc08119812bf6f71bd88",
+    "apps/workspace/dist/assets/businessAccess-WjSlm-WQ.js": "d7ba1b6a3d8aaa05c88425ee54ce19df046b931849b3263f22e4bde4f42582a4",
+    "apps/workspace/dist/assets/catalog-D7mAFoZN.js": "f5b42587b1803104ec6b6b05bed972abfbd0327eefd5f5e842329500ca2867ad",
+    "apps/workspace/dist/assets/chef-hat-BCkb8IpJ.js": "ff3a1a55ff4078497e8a647a9d6f7e96d2e43f1e99530e1d679e1a61de7656db",
+    "apps/workspace/dist/assets/index-BAZlHDiz.css": "02c68c334c9d5ffa143bf34cf8d69df744eeb59eca86aa0c99b4dcc1f4400944",
+    "apps/workspace/dist/assets/index-DzjnKN8C.js": "3d85a40692e8631bd0b814d078d2a100d45d41aa382c282f7f1bba86ccb404ab",
+    "apps/workspace/dist/assets/model-viewer-FXu0v758.js": "455602e3cfdc72d8928fc6aafff8f77171e28d9d2640725b4b949982b57eda06",
+    "apps/workspace/dist/assets/platform-Dl0AB-FM.css": "8c74f537ea2bae12fee6c03cad177fd519c0f684db6233849ea32fa35ad9a81a",
+    "apps/workspace/dist/assets/roomService-Bci8eE6L.js": "123f6e32e74f3deac1c25e4563771a70240d411604082e4c3eaab16844833ae9",
+    "apps/workspace/dist/assets/scan-line-CBTMM00e.js": "97c79e4767f4c8a7735d0562b445c2c30c21886dc347af30368c4a6133f2ed8f",
+    "apps/workspace/dist/assets/schemas-CSEdIM3N.js": "3d45c822668c745ee27eb470953f3f675d64e446d04272ec77c542000d20872e",
+    "apps/workspace/dist/assets/schemas-DXaktSGi.js": "3d6b8e55f8c8e038102b9f4162bc52351da96f7ca6490eae2230a8dbe683e003",
+    "apps/workspace/dist/assets/supabase-kB2xWO3w.js": "0701cb892c3aea367a7c7adbf5746c882f2d3dccf93297f926a6799165516640",
+    "apps/workspace/dist/assets/utensils-BFSnMX5F.js": "372b06eb5b9b727f71cd6bc50d2d240a4a86f7fbff39e2d7d0457b98a7ccc6af",
+    "apps/workspace/dist/assets/x-IKrXV2WR.js": "f0acb09247e4682056aac9b95d0971ad74db2a636c70182c2f877dea537384dc",
+    "apps/workspace/dist/index.html": "2aa1f2e797e3855febd16063fcdb7f0c8818c385c010af37c20ff6b4abafcadb"
+  }
+}

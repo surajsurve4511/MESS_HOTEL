@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "status": "uninstalled",
+  "migration": "033_billing_order_atomicity.sql",
+  "sha256": "2768b4e596e133460e2f1157c5eb90cbf0d3173bbd7af1ca7957d32864a4ac5e",
+  "combined_sha256": "f5eb80597e850b536b7fc1a45855854942f548fdcbf950a88275e3f256bacc16",
+  "baseline_sha256": "8a57bb8dcbb353fdb8c9da53e99898f5dce10d74f455e7ffb06ceeb07c0a0082"
+}

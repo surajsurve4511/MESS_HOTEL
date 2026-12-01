@@ -1,0 +1,108 @@
+# Secret-free source, test and Vercel-profile build checks. Codex, 2026-10-14.
+# Vercel's Git integration deploys independently; protect its production branch
+# and require successful merge-request pipelines before merging into that branch.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+stages:
+  - validate
+  - test
+  - build
+
+default:
+  image: node:24-bookworm
+  interruptible: true
+  cache:
+    key:
+      prefix: node-24
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --ignore-scripts --cache .npm --prefer-offline --no-audit --no-fund
+
+variables:
+  NODE_OPTIONS: '--max-old-space-size=512'
+
+source_and_docs:
+  stage: validate
+  script:
+    - npm run check:repository
+    - npm run check:structure
+    - npm run docs:check
+    - npm run docs:build
+  artifacts:
+    paths:
+      - docs/generated/
+    expire_in: 7 days
+
+isolated_unit_tests:
+  stage: test
+  variables:
+    VITE_SUPABASE_URL: https://ci-project.example.invalid
+    VITE_SUPABASE_ANON_KEY: synthetic-public-ci-key
+  script:
+    # The root suite includes source contracts, workspace tests and API tests.
+    - npm run test:unit
+
+startup_and_operator_guards:
+  stage: test
+  script:
+    # These use synthetic startup configuration and mock database/storage calls.
+    # Native/hosted database harnesses and migration commands are never run here.
+    - npm run test:production-startup
+    - npm run test:storage-setup
+    - npm run test:restaurant-rollout
+    - npm run test:billing-order-rollout
+    - npm run test:billing-order-installation
+    - npm run test:restaurant-inventory-verification
+
+vercel_workspace_build:
+  stage: build
+  variables:
+    VERCEL: '1'
+    VITE_API_URL: /api
+    # CI artifacts prove compilation only. Vercel rebuilds with its own config.
+    VITE_SUPABASE_URL: https://ci-project.example.invalid
+    VITE_SUPABASE_ANON_KEY: synthetic-public-ci-key
+  script:
+    - npm run build --workspace @hospitalityos/workspace
+    - npm exec --workspace @hospitalityos/admin -- tsc --noEmit --incremental false -p tsconfig.app.json
+    - npm exec --workspace @hospitalityos/website -- tsc --noEmit --incremental false -p tsconfig.json
+  artifacts:
+    paths:
+      - apps/workspace/dist/
+    expire_in: 7 days
+
+# Each harness creates disposable Unix-socket-only fixtures and sanitizes PG env.
+# Run initdb as the unprivileged image user; never point these tests at Supabase.
+native_database_tests:
+  stage: test
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends postgresql-15
+    - npm ci --ignore-scripts --cache .npm --prefer-offline --no-audit --no-fund
+  script:
+    - runuser -u node -- npm run test:native-db
+
+# Public UI only: synthetic demo + policy/contact routes. This does not certify
+# authenticated business workflows, real devices, Supabase or Razorpay.
+public_browser_journeys:
+  stage: test
+  variables:
+    NODE_OPTIONS: '--max-old-space-size=768'
+  script:
+    - npx playwright install --with-deps chromium
+    - npm run test:browser
+  artifacts:
+    when: on_failure
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 7 days

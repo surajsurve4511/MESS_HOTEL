@@ -1,0 +1,14 @@
+/* Dashboard loading and recovery states. Codex, 2026-10-02. */
+.dashboard-feedback {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+}
+.dashboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 80px 24px;
+}

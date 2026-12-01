@@ -1,0 +1,215 @@
+{
+  "scope": "Bounded current owner pilot subset; remaining gates in MESS_PILOT_ACCEPTANCE.md",
+  "stats": {
+    "startTime": "2026-10-28T13:42:26.743Z",
+    "duration": 373153.99199999997,
+    "expected": 20,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "one_tab": true,
+  "password_sign_ins": 0,
+  "cases": [
+    {
+      "title": "@smoke /messes opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 6787
+        }
+      ]
+    },
+    {
+      "title": "@smoke /settings opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 2410
+        }
+      ]
+    },
+    {
+      "title": "@smoke /team opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3369
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/today opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 2791
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/members opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3539
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/plans opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3731
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/meals opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3094
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/dishes opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3162
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/attendance opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3131
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/dues opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3120
+        }
+      ]
+    },
+    {
+      "title": "@smoke /mess/reports opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 2977
+        }
+      ]
+    },
+    {
+      "title": "@smoke unknown address offers a route back to the workspace",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 3623
+        }
+      ]
+    },
+    {
+      "title": "@read attendance date navigation restores today",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 5646
+        }
+      ]
+    },
+    {
+      "title": "@read plan modal cancel clears unsaved input",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 7045
+        }
+      ]
+    },
+    {
+      "title": "@write fixed membership: plan, purchase, partial/full collection, statement and renewal",
+      "file": "mess.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 110045
+        }
+      ]
+    },
+    {
+      "title": "@write meals: credit eligibility, unpaid denial, skip/attend, duplicate redemption and close",
+      "file": "meals-locations.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 132839
+        }
+      ]
+    },
+    {
+      "title": "@write location: create, pause, resume, close and archive an empty test location",
+      "file": "meals-locations.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 29621
+        }
+      ]
+    },
+    {
+      "title": "@auth anonymous route guards preserve the owner session",
+      "file": "public-site.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 15611
+        }
+      ]
+    },
+    {
+      "title": "@write team: private invitation persists and revocation removes its usable link",
+      "file": "team.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 14584
+        }
+      ]
+    },
+    {
+      "title": "@write team: invitation rejects a different confirmed identity before and after revocation",
+      "file": "team.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 12237
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Menu image uploads",
+    "version": "2026-10-13",
+    "description": "Existing authenticated menu-image upload flow. Current identity, active business and mess/restaurant access are required. Bucket policy must be verified/provisioned explicitly; API imports never create buckets. Full direct Storage/RLS/moderation acceptance remains separate."
+  },
+  "servers": [
+    {
+      "url": "/api/upload"
+    }
+  ],
+  "security": [
+    {
+      "staffBearer": []
+    }
+  ],
+  "paths": {
+    "/": {
+      "post": {
+        "summary": "Upload raw image bytes",
+        "description": "Maximum 5 MiB on standalone hosting; Vercel deployments enforce 4 MiB (4194304 bytes) in both browser and API to stay below the platform request ceiling. Supported MIME must match the image signature. No multipart parsing, SVG, caller-selected storage path or automatic overwrite. Signature validation is not full decoding or malware scanning.",
+        "x-vercel-max-bytes": 4194304,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 5242880
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 5242880
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 5242880
+              }
+            },
+            "image/gif": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 5242880
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Missing/malformed or MIME-mismatched image"
+          },
+          "401": {
+            "description": "Identity required"
+          },
+          "403": {
+            "description": "Business/product authority denied"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Unsupported content type"
+          },
+          "503": {
+            "description": "Storage result or URL unconfirmed; no successful image receipt"
+          },
+          "200": {
+            "description": "Storage write confirmed at the server-owned path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "imageUrl",
+                    "filename"
+                  ],
+                  "properties": {
+                    "imageUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "filename": {
+                      "type": "string",
+                      "description": "Server-generated business UUID/object UUID path; original client filename is not used."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/url": {
+      "post": {
+        "summary": "Legacy base64 image upload",
+        "description": "Strict canonical base64. Same image/path checks. The application JSON parser retains its 1 MiB request ceiling; use raw upload for larger images. Optional filename is ignored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "base64"
+                ],
+                "properties": {
+                  "base64": {
+                    "type": "string",
+                    "format": "byte"
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "image/gif"
+                    ],
+                    "default": "image/jpeg"
+                  },
+                  "filename": {
+                    "type": "string",
+                    "description": "Ignored for object naming."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Missing/malformed or MIME-mismatched image"
+          },
+          "401": {
+            "description": "Identity required"
+          },
+          "403": {
+            "description": "Business/product authority denied"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Unsupported content type"
+          },
+          "503": {
+            "description": "Storage result or URL unconfirmed; no successful image receipt"
+          },
+          "200": {
+            "description": "Storage write confirmed at the server-owned path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "imageUrl",
+                    "filename"
+                  ],
+                  "properties": {
+                    "imageUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "filename": {
+                      "type": "string",
+                      "description": "Server-generated business UUID/object UUID path; original client filename is not used."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@hospitalityos/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test:unit": "vitest run --maxWorkers=1 src/tests/rateLimitIdentity.unit.test.js src/tests/moduleImports.unit.test.js src/tests/locations.unit.test.js src/tests/admin.unit.test.js src/tests/products.unit.test.ts src/tests/productRoutes.unit.test.js src/tests/entitlements.unit.test.js src/tests/saasPayments.unit.test.js src/tests/releasePolicy.unit.test.js src/tests/collections.unit.test.js src/tests/creditNotes.unit.test.js src/tests/fixedContracts.unit.test.js src/tests/messReports.unit.test.js src/tests/operationsSecurity.unit.test.js src/tests/invitations.unit.test.js src/tests/arAssets.unit.test.js src/tests/arRoutes.unit.test.js src/tests/arFrontend.unit.test.ts src/tests/identity.unit.test.js src/tests/recentMfa.unit.test.js src/tests/ownerMfa.unit.test.js src/tests/adminMfaClient.unit.test.ts src/tests/requestPrivacy.unit.test.js src/tests/businessAccess.unit.test.js src/tests/staffScope.unit.test.js src/tests/authorityGuards.unit.test.js src/tests/operatingRoutesScope.unit.test.js src/tests/guestAuthority.unit.test.js src/tests/guestReplay.unit.test.js src/tests/restaurantFeed.unit.test.js src/tests/restaurantActions.unit.test.js src/tests/restaurantTransitionPolicy.unit.test.js src/tests/businessIntegrity.unit.test.js src/tests/sessionConfiguration.unit.test.js src/tests/imageUpload.unit.test.js src/tests/restaurantBills.unit.test.js src/tests/legacyBilling.unit.test.js src/tests/staffAcceptance.unit.test.js src/tests/restaurantInventory.unit.test.js src/tests/menuInventory.unit.test.js src/tests/stayGuestLinks.unit.test.js src/tests/escpos.unit.test.js src/tests/menuTasks.unit.test.js src/tests/restaurantPrint.unit.test.js src/tests/fixedPilot.unit.test.js src/tests/ownershipTransfer.unit.test.js src/tests/supportAccess.unit.test.js src/tests/locationRestore.unit.test.js src/tests/dataTransfers.unit.test.js src/tests/packagesMetering.unit.test.js src/tests/immutableMoneyLedger.unit.test.js",
+    "test:products": "vitest run --maxWorkers=1 src/tests/products.unit.test.ts src/tests/productRoutes.unit.test.js src/tests/entitlements.unit.test.js src/tests/operationsSecurity.unit.test.js src/tests/invitations.unit.test.js",
+    "test:ar": "vitest run --maxWorkers=1 src/tests/arAssets.unit.test.js src/tests/arRoutes.unit.test.js src/tests/arFrontend.unit.test.ts"
+  },
+  "dependencies": {
+    "@hospitalityos/contracts": "*",
+    "@hospitalityos/product-catalogue": "*",
+    "@supabase/supabase-js": "2.103.0",
+    "cors": "2.8.6",
+    "dotenv": "16.6.1",
+    "express": "4.22.1",
+    "express-rate-limit": "8.3.2",
+    "helmet": "8.2.0",
+    "jsonwebtoken": "9.0.3",
+    "pdfkit": "0.18.0",
+    "pg": "^8.13.0",
+    "pino": "10.3.1",
+    "pino-pretty": "13.1.3",
+    "razorpay": "2.9.6",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "supertest": "7.2.2",
+    "vitest": "4.1.9"
+  }
+}

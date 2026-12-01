@@ -1,0 +1,88 @@
+{
+  "name": "@hospitalityos/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./member-refunds": {
+      "types": "./src/memberRefunds.d.ts",
+      "default": "./src/memberRefunds.js"
+    },
+    "./owner-security": {
+      "types": "./src/ownerSecurity.d.ts",
+      "default": "./src/ownerSecurity.js"
+    },
+    ".": "./src/products.ts",
+    "./locations": {
+      "types": "./src/locations.d.ts",
+      "default": "./src/locations.js"
+    },
+    "./collections": {
+      "types": "./src/collections.d.ts",
+      "default": "./src/collections.js"
+    },
+    "./credit-notes": {
+      "types": "./src/creditNotes.d.ts",
+      "default": "./src/creditNotes.js"
+    },
+    "./cancellations": {
+      "types": "./src/cancellations.d.ts",
+      "default": "./src/cancellations.js"
+    },
+    "./fixed-contracts": {
+      "types": "./src/fixedContracts.d.ts",
+      "default": "./src/fixedContracts.js"
+    },
+    "./business-setup": {
+      "types": "./src/businessSetup.d.ts",
+      "default": "./src/businessSetup.js"
+    },
+    "./admin-transitions": {
+      "types": "./src/adminTransitions.d.ts",
+      "default": "./src/adminTransitions.js"
+    },
+    "./business-access": {
+      "types": "./src/businessAccess.d.ts",
+      "default": "./src/businessAccess.js"
+    },
+    "./image-upload-limits": {
+      "types": "./src/imageUploadLimits.d.ts",
+      "default": "./src/imageUploadLimits.js"
+    },
+    "./restaurant-actions": {
+      "types": "./src/restaurantActions.d.ts",
+      "default": "./src/restaurantActions.js"
+    },
+    "./deployment": {
+      "types": "./src/deployment.d.ts",
+      "default": "./src/deployment.js"
+    },
+    "./fixed-pilot": {
+      "types": "./src/fixedPilot.d.ts",
+      "default": "./src/fixedPilot.js"
+    },
+    "./business-date": {
+      "types": "./src/businessDate.d.ts",
+      "default": "./src/businessDate.js"
+    },
+    "./data-transfers": {
+      "types": "./src/dataTransfers.d.ts",
+      "default": "./src/dataTransfers.js"
+    },
+    "./entitlements": {
+      "types": "./src/entitlements.d.ts",
+      "default": "./src/entitlements.js"
+    },
+    "./finance": {
+      "types": "./src/finance.d.ts",
+      "default": "./src/finance.js"
+    },
+    "./jobs": {
+      "types": "./src/jobs.d.ts",
+      "default": "./src/jobs.js"
+    }
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  }
+}

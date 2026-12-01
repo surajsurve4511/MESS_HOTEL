@@ -1,0 +1,596 @@
+
+MessMaster Pro
+Multi-Mess Management Platform
+System Design, Workflow Architecture & Full Build Blueprint
+Fixed Subscriptions | Hybrid Inventory | Central-to-Mess Transport
+
+Version 3.0  |  2025
+
+
+Table of Contents
+
+
+1.  Product Context & Exact Problem Scope
+MessMaster Pro is built for one specific person: an owner who runs multiple mess locations — typically hostels, PG accommodations, or community kitchens. Subscribers eat at the mess on a fixed monthly subscription; they do not place individual orders. The same menu runs for everyone each day. The owner's pain is not the subscribers — it is everything that happens before the food reaches the table: planning what to cook, getting the right groceries to each mess, and making sure the right workers do the right things each day.
+
+1.1  Confirmed Scope Decisions
+
+Area | Decision | What This Means for the System
+Subscriber model | Fixed monthly subscription — same meals for everyone, no individual ordering | No cart, no order flow, no menu selection by subscribers. They simply show up. Attendance is the only daily subscriber data point.
+Inventory model | Hybrid — some items bought centrally (owner buys in bulk for all messes), some items bought locally per mess | The system must track a Central Store + individual per-mess stock. Central items are dispatched to messes; local items are purchased directly.
+Transport scope | Moving raw materials from central store to each mess + Owner inspection visits to messes | Transport = material dispatch trips (from central store to mess). No meal delivery to subscribers' homes. Owner visits are logged as inspection events.
+Menu structure | One weekly menu per mess. Changes to any day's slot are possible after publish. | Owner/Manager plans Mon-Sun menu per mess. Any post-publish change triggers notification to all workers at that mess.
+Worker management | Workers are attached to a specific mess, receive tasks digitally | Workers see their tasks on a mobile PWA. No phone calls needed for daily assignments.
+
+
+NORTH STAR | Replace the owner's morning phone calls, WhatsApp messages, and paper registers with one screen he opens to see, plan, and assign everything across all his messes.
+
+
+1.2  What the System Eliminates
+Current Pain | Current Method | System Replacement
+Menu communication | WhatsApp photo of handwritten menu to each cook | Published digital menu visible to all workers instantly
+Menu change alert | Phone call to each affected mess cook | One edit triggers push notification to all workers at that mess
+Grocery planning | Mental estimate, experience-based guessing | Auto-generated shopping list from menu × recipe × portions
+Central purchase dispatch | Owner remembers what to send to which mess | Purchase dispatch orders with assigned transport person and checklist
+Local grocery buying | Worker goes to market, spends whatever is needed | Approved purchase order with budget; receipt uploaded on return
+Worker task assignment | Morning phone call / WhatsApp voice note | Task board — workers open app and see today's work
+Subscriber headcount | Cook estimates or calls manager | Live attendance count available to cook and manager before meal prep
+Monthly billing | Manual calculation from paper attendance register | Auto-calculated invoice from digital attendance records
+Cross-mess visibility | Owner visits each mess or calls manager | Real-time dashboard — all messes on one screen
+Inventory gap discovery | Only discovered when cook runs out mid-meal | Proactive alerts when stock falls below reorder threshold
+
+
+
+
+2.  People in the System — Roles & Permissions
+The role system is kept lean and practical. Every person in the system has a specific, real-world job. The owner can create additional custom roles by combining permissions from a checkbox matrix.
+
+2.1  Role Definitions
+Role | Real Person | Access Scope | Core Responsibilities in System
+Owner | Business owner of all messes | All messes — full access | Plans menus, manages inventory & central store, approves purchases, oversees workers across all locations, views all reports
+Mess Manager | Trusted supervisor at one mess | Assigned mess only | Marks subscriber & worker attendance, assigns daily tasks, receives material dispatches, raises local purchase requests
+Cook / Chef | Main cook at a mess | Assigned mess — view only for most | Views today's menu and portions required, marks meal prep tasks complete, views ingredient stock for their mess
+Kitchen Helper | Cuts, cleans, assists cook | Assigned mess — own tasks only | Views assigned tasks, marks tasks done, views today's menu
+Transport / Driver | Carries materials from central store to messes | Cross-mess — transport tasks only | Views dispatch tasks: pickup location, destination mess, item list. Updates delivery status.
+Accountant | Handles billing (optional role) | Financial data across messes | Views subscriber attendance, generates invoices, records payments, exports financial reports
+Subscriber / Member | Person who eats at the mess | Own data only | Views weekly menu, marks self-absent, views own bill and payment history
+
+
+2.2  Permission Matrix
+Permission | Owner | Manager | Cook | Helper | Transport | Accountant | Subscriber
+Plan / edit weekly menu | Yes | Yes | No | No | No | No | No
+View weekly menu | Yes | Yes | Yes | Yes | No | No | Yes
+View central store stock | Yes | No | No | No | No | No | No
+View mess-level stock | Yes | Yes | View | No | No | No | No
+Approve purchase order | Yes | No | No | No | No | No | No
+Raise local purchase request | No | Yes | No | No | No | No | No
+Create dispatch (central to mess) | Yes | No | No | No | No | No | No
+Confirm material receipt at mess | Yes | Yes | No | No | No | No | No
+Assign tasks to workers | Yes | Yes | No | No | No | No | No
+View & update own tasks | Yes | Yes | Yes | Yes | Yes | No | No
+Mark subscriber attendance | Yes | Yes | No | No | No | No | Self
+Mark worker attendance | Yes | Yes | No | No | No | No | No
+View financial reports | Yes | No | No | No | No | Yes | Own
+Generate invoices | Yes | No | No | No | No | Yes | No
+Record payments | Yes | Yes | No | No | No | Yes | No
+Manage workers (add/remove) | Yes | No | No | No | No | No | No
+View all-mess analytics | Yes | No | No | No | No | No | No
+Log inspection visit | Yes | No | No | No | No | No | No
+
+
+
+
+3.  Core Workflow A — Weekly Menu Planning
+The weekly menu is the foundation of the entire operation. It drives inventory requirements, task generation, and subscriber communication. Each mess has exactly one active weekly menu at any time.
+
+RULE | One mess = one active weekly menu. Menu covers Monday to Sunday with Breakfast, Lunch, and Dinner slots per day. All subscribers at that mess eat the same food — there is no individual selection.
+
+
+3.1  Menu Planning Flow — Step by Step
+
+Owner or Mess Manager opens the Menu Planner and selects a mess and the upcoming week.
+They see a 7-column (Mon–Sun) × 3-row (B/L/D) grid. Each cell represents one meal slot.
+They tap any cell to open the Meal Slot Editor and pick dishes from the Dish Library.
+For each dish in the slot they set the expected number of portions (e.g. 50 people expected for lunch).
+They can use 'Copy Last Week' to pre-fill the grid with the previous week's menu as a starting point.
+The menu stays in DRAFT state — visible only to the planner — until explicitly Published.
+On Publish, the menu becomes visible to all workers and all subscribers at that mess.
+If a dish needs to change after publishing (e.g. tomatoes not available), the slot is edited and saved.
+The change triggers an instant push notification to all workers at that mess with the before/after change clearly shown.
+Subscribers also receive a notification that the menu for that day has been updated.
+
+3.2  The Dish Library
+Before planning menus, the owner builds a central dish library shared across all his messes.
+
+Field | Description | Example
+Dish name | What it is called | Dal Tadka, Aloo Gobi, Chapati
+Category | Type of dish | Sabzi, Dal, Rice, Bread, Salad, Dessert, Drink
+Veg / Non-Veg | Dietary classification | Veg
+Ingredients & quantities | Per-portion recipe (drives auto inventory calc) | Per 10 portions: 500g toor dal, 80g onion, 40g tomato, 5g cumin...
+Avg prep time | Minutes to prepare for standard batch | 25 mins
+Estimated cost/portion | Helps track cost per meal | Rs. 18 per portion
+Notes / method | Cooking instructions or notes for the cook | Soak dal 2 hours before cooking
+
+
+KEY LINK | The ingredients + quantities in each dish's recipe are what allow the system to auto-calculate how much raw material is needed when a menu is published. This is what eliminates manual grocery estimation.
+
+
+3.3  Menu Module Features
+
+Weekly Grid Planner 7-day × 3-meal visual grid. Click any cell to edit. Color-coded by status (empty / draft / published). | Copy Last Week Pre-fill this week's grid with last week's menu as a starting template. Edit only what changes. | Meal Slot Editor Pick dishes from library, set portion count, add notes (e.g. 'extra spicy today').
+Draft / Publish Toggle Menu is invisible to workers and subscribers until Owner/Manager publishes it. | Day Edit (Post-Publish) Edit any single day's slot without affecting the rest. Each edit logs who changed it and when. | Change Notification Post-publish edit auto-sends 'Menu changed' alert to all workers at that mess.
+Mess Switcher Owner sees a mess-selector at top; plans each mess's menu independently in the same screen. | Menu Templates Save any week as a named template (e.g. 'Navratri Week', 'Summer Light'). Apply with one click. | Subscriber View Clean read-only weekly menu card visible on the subscriber's portal — no login friction.
+Print / PDF Export Export the week's menu as a printable PDF for the mess notice board or WhatsApp share. | Portion Tracking Planned portions per meal slot used for inventory calculation and cook task generation. | Menu History Full archive of all past weeks' menus per mess. Can be reviewed, copied, or compared.
+
+
+
+
+4.  Core Workflow B — Hybrid Inventory Management
+The owner uses a hybrid procurement model: some ingredients (bulk staples like oil, lentils, rice, spices) are bought centrally in large quantities and distributed to each mess as needed. Other items (fresh vegetables, dairy, bread) are bought locally at or near each mess. The system manages both flows separately but gives the owner a unified view.
+
+4.1  The Two Inventory Streams
+
+Stream | What It Covers | Who Manages | How It Works in the System
+Central Store | Bulk dry goods: rice, lentils, oil, sugar, salt, spices, packed items. Anything bought in bulk for cost efficiency. | Owner directly | Owner buys and stocks the Central Store. When a mess needs central items, owner creates a Dispatch Order. Transport person delivers to mess. Manager confirms receipt.
+Local (Per-Mess) | Fresh vegetables, milk, curd, bread, eggs, items needed daily or semi-daily that are not practical to centralise. | Mess Manager | Manager raises a Local Purchase Request for fresh items needed. Owner approves budget. Worker/manager buys locally. Receipt is logged in the system.
+
+
+VISIBILITY | The owner can see the Central Store stock AND each mess's local stock on one screen. Both streams are tracked. The combined view shows total raw material availability across the entire operation.
+
+
+4.2  How Menu Publication Drives Inventory Automatically
+Owner publishes the weekly menu for Mess A (e.g. Monday Lunch = Dal Tadka 50 portions, Aloo Sabzi 50 portions, Chapati 50 portions).
+System reads each dish's recipe and calculates total ingredient requirement for the week: e.g. 3.5 kg toor dal, 2 kg potato, 400g onion, 1 litre oil, 2 kg atta...
+System checks current stock at Mess A (both central-dispatched stock and local stock combined).
+Calculates shortfall: Required − In Stock = To Procure.
+Auto-generates a Shopping List split by source: Central Store items (to be dispatched) and Local Purchase items (to be bought fresh).
+Owner reviews and approves the Shopping List, which converts to: (a) Dispatch Orders for central items, and (b) approved Local Purchase Requests for fresh items.
+
+4.3  Central Store Management
+
+Feature | Description
+Central Store Dashboard | Live stock levels of all items in the central store. Visual stock meters (green/amber/red). Reorder alerts.
+Stock In (Central) | Owner or store manager logs goods received at central store: item, quantity, supplier, cost. Updates central stock.
+Dispatch Order | Owner creates a dispatch: which items, how much, to which mess, to be delivered by which date. Assigned to a transport person.
+Dispatch Checklist | Transport person sees a checklist on their phone: items to pick from central store, destination mess, expected delivery time.
+Dispatch Confirmation | Transport person marks each item as loaded before leaving. Manager at destination mess confirms receipt item by item.
+Variance Log | If dispatched qty and received qty differ (e.g. spillage, short pick), variance is flagged and logged automatically.
+Central Stock Deduction | Stock is deducted from central store when a dispatch order is confirmed dispatched.
+Mess Stock Increment | Stock is added to the destination mess's inventory when the manager confirms receipt.
+Supplier Management | List of bulk suppliers with contact, items, last price, payment terms.
+Central Purchase Orders | Owner creates PO to supplier for restocking central store. Can be sent as PDF/WhatsApp.
+Cost per Mess | Tracks value of central stock dispatched to each mess monthly — used for internal cost allocation.
+
+
+4.4  Local (Per-Mess) Inventory Management
+
+Feature | Description
+Local Stock Dashboard | Manager sees current stock of local items at their mess. Owner can see all messes' local stocks.
+Local Purchase Request | Manager submits a request: item, quantity needed, estimated cost, urgency. Routes to owner for approval.
+Owner Approval | Owner sees pending requests from all messes. Approves with a budget limit or rejects with a reason.
+Purchase Logging | After buying, manager or worker logs actual items received and actual cost. Photo of receipt can be uploaded.
+Daily Auto-Deduction | At end of each meal slot, system deducts ingredients from mess stock based on portions served × recipe quantities.
+Manual Adjustment | Manager can log waste, spillage, or expired items with a reason code. Feeds waste analytics.
+Low Stock Alerts | When a local item falls below its reorder threshold, manager and owner both receive a push notification.
+Carry-Forward | Remaining stock carries forward each day. Week-start stock is carried into the new week's calculations.
+Local Supplier List | Per-mess list of local vegetable vendors, dairy suppliers, etc.
+
+
+4.5  Inventory Analytics
+Weekly consumption report: planned vs. actual ingredient usage per mess. Highlights over-use or waste.
+Monthly cost report: total ingredient cost per mess, split by central dispatches vs. local purchases.
+Waste tracker: cumulative waste per ingredient per mess — identifies where losses are highest.
+Supplier cost trend: price per unit over time for each supplier — helps negotiate better rates.
+Cross-mess comparison: cost per meal across all messes — identifies which mess is most/least efficient.
+
+
+
+5.  Core Workflow C — Transport Management
+Transport in this system means two things: (1) moving raw materials from the central store to mess locations, and (2) the owner making planned inspection visits to his messes. There is no delivery of cooked food to subscribers — they come to the mess.
+
+5.1  Material Dispatch Trips (Central Store to Mess)
+
+Owner creates a Dispatch Order for Mess A: items from central store, quantities, target delivery date/time.
+System assigns the dispatch to the designated transport person (driver/delivery worker).
+Transport person receives a push notification with the full dispatch checklist on their mobile.
+At the central store, the transport person taps each item on their checklist as it is loaded.
+During transit, transport person's location can be optionally tracked (GPS via browser).
+On arrival at the mess, manager receives a notification: 'Dispatch arriving now from central store.'
+Manager checks items against the dispatch checklist and confirms receipt item by item.
+Any shortage or damage is flagged; a variance record is created automatically.
+System updates central store stock (deduct) and mess stock (add) only after manager's confirmation.
+
+5.2  Multi-Mess Dispatch (One Trip, Multiple Stops)
+Often the owner or driver will go from the central store and visit multiple mess locations in one trip. The system supports this:
+A single dispatch trip can have multiple destination messes, each with their own item list.
+The system suggests an optimal route order (sorted by address proximity — manual reorder also possible).
+Each stop has its own checklist. Transport person confirms delivery at each stop before moving to the next.
+If a mess stop is skipped (e.g. manager unavailable), it is flagged as undelivered and rescheduled.
+
+5.3  Owner Inspection Visits
+When the owner visits a mess for a routine inspection, the visit can be logged in the system. This creates a simple audit trail of when he was present at each location.
+Owner opens 'Log Visit' for a specific mess, which records the date, time, and duration.
+Owner can attach notes to the visit: issues observed, actions taken, things to follow up on.
+Logged visits are visible in the mess's history — useful for remembering what was discussed or decided.
+Scheduled inspection visits can be set in advance; owner gets a reminder the day before.
+Visit history gives a quick view of how frequently each mess is being checked in person.
+
+5.4  Transport Feature Summary
+
+Dispatch Order Creator Owner selects mess, items from central store, quantities, and target delivery date. | Transport Assignment Assign each dispatch to a transport person. They receive an immediate push notification. | Mobile Checklist (Driver) Transport person's phone shows items to pick, destination, and confirmation checkboxes.
+Multi-Stop Trips One trip can deliver to multiple messes. Each stop has its own checklist. | Route Suggestion Messes are sorted by proximity for an efficient delivery route. Manually reorderable. | Delivery Confirmation Manager at each mess confirms receipt item-by-item. Variance is auto-flagged.
+Stock Auto-Update Central store deducted, mess stock incremented — only after manager's confirmation. | Trip History Full log of all dispatch trips: who drove, what was delivered, when, any variances. | Inspection Visit Log Owner logs visits to each mess with notes. Creates a timestamped inspection record.
+Pending Dispatches View Owner sees all approved purchase orders that need dispatch — nothing falls through cracks. | Scheduled Visits Owner can schedule future inspection visits. Reminders sent the day before. | Variance Report Monthly report of all dispatch variances — recurring issues highlight handling problems.
+
+
+
+
+6.  Core Workflow D — Worker Management
+Workers are the people who make each mess function daily. The owner manages workers across all messes from one screen. Managers handle day-to-day task assignment at their specific mess. Workers receive their daily work on a simple mobile interface — no phone calls needed.
+
+6.1  Worker Setup
+Each worker is added by the owner with: name, phone number, role, assigned mess, shift start/end times, monthly salary.
+Worker receives an SMS with an OTP login link — no username or password needed, just their phone number.
+Worker is always attached to one mess, but the owner can reassign them (e.g. temporarily covering an absent colleague at another mess).
+Workers can only see their own mess's data — they cannot access other messes even if on the same account.
+
+6.2  Daily Task System — The Morning Workflow
+This is the system's most important day-to-day feature. Every day, the manager reviews the task board and makes sure every worker knows what to do — without a single phone call.
+
+Step | Who | Action
+Auto-tasks generated | System | When the week's menu is published, meal preparation tasks are auto-created for every meal slot (e.g. 'Prepare Monday Lunch — Dal Tadka, Aloo Sabzi, Chapati, 50 portions'). Status: OPEN, unassigned.
+Assign meal prep tasks | Manager | Manager opens the Task Board for today and assigns the auto-generated cook tasks to specific cooks. One tap to assign.
+Create support tasks | Manager | Manager creates manual tasks: 'Receive vegetable delivery at 7 AM', 'Clean kitchen after dinner', 'Check gas cylinder level'. Assigns to helpers/cleaners.
+Worker views tasks | Worker | Worker opens their phone. Sees a simple list: today's tasks, each with title, time, notes. Nothing more.
+Worker starts task | Worker | When beginning a task, worker taps START. Manager's board shows it as In Progress.
+Worker completes task | Worker | Worker taps DONE. Task is marked complete with timestamp. Manager sees it green on the board.
+Manager monitors | Manager | Real-time task board shows every worker's status without any calls. If a task is overdue, the card turns red automatically.
+Owner overview | Owner | Owner's dashboard shows aggregate task status across all messes: X tasks done, Y in progress, Z overdue.
+
+
+6.3  Task Types
+
+Task Type | Created By | Linked To | Assigned To
+Meal Preparation | Auto (on menu publish) | Menu slot — dish list + portion count | Cook
+Material Receipt | Auto (on dispatch order) | Dispatch order from central store | Manager / Helper
+Local Grocery Purchase | Auto (on LPR approval) | Approved Local Purchase Request | Manager or designated buyer
+Kitchen Cleaning | Manual / Recurring | Time slot (post-meal) | Helper / Cleaner
+Equipment Check | Manual | Ad hoc | Manager / Cook
+Subscriber Attendance | Auto (each meal slot) | Meal service time | Manager
+Month-End Billing | Auto (1st of month) | Subscriber attendance records | Manager / Accountant
+Inspection Follow-up | Owner (post-visit) | Inspection visit log | Manager
+
+
+6.4  Worker Shift & Salary Tracking
+Each worker has a defined shift (e.g. 6 AM – 2 PM). Shift is visible on manager's daily view.
+Manager marks daily attendance: Present / Absent / Late / Half Day. Optionally, worker self-check-in is enabled.
+Monthly attendance summary is auto-calculated: days present, leaves taken, late arrivals.
+Salary calculation: system computes payable salary = (days present / working days in month) × monthly salary.
+Owner marks salary as paid per worker per month. Running salary history is maintained.
+Owner can view total salary outgo across all messes for any month — part of the P&L report.
+
+6.5  Worker Mobile App (PWA)
+Workers use a Progressive Web App installed from the browser on their Android or iPhone. Designed for people with basic smartphone literacy — large buttons, minimal text, regional language support planned.
+
+Screen | What the Worker Sees / Can Do
+Home | Mess name, today's date, shift time, count of tasks for today. Simple, glanceable.
+My Tasks | List of tasks for today, sorted by time. Each task has: title, notes, portion count (for cook tasks). Big START and DONE buttons.
+Today's Menu | Read-only view of today's meals — helps cook know what to prepare even before task details.
+Notifications | New task assigned, menu changed for today, shift update, manager note.
+My Attendance | Own attendance for current month — days present, shifts worked.
+
+
+
+
+7.  Core Workflow E — Subscriber Management & Billing
+Subscribers eat at the mess on a fixed monthly subscription. There is no ordering — they come to the mess for their meals. The system's job is to track who actually showed up (attendance), calculate the bill accordingly, and collect payment.
+
+7.1  Subscription Plans
+
+Plan Type | Meals Included | Billing Logic
+Full Board | All meals (Breakfast + Lunch + Dinner) | Flat monthly rate — paid upfront or on 1st of month
+Lunch + Dinner | Two meals per day | Flat monthly rate (lower than full board)
+Lunch Only | Lunch only | Flat monthly rate
+Dinner Only | Dinner only | Flat monthly rate
+Pay-Per-Meal | Any meal they attend | Per-meal rate × meals attended, billed monthly
+Custom Plan | Owner-defined combination | Owner-defined flat or per-meal rate
+
+
+7.2  Subscriber Attendance — How It Works
+System auto-generates attendance records for every active subscriber for each of their subscribed meal slots, every day, at midnight. Default status: PRESENT.
+If a subscriber will not be coming, they (or the manager) change the status to ABSENT before a configurable cutoff time (e.g. 30 minutes before the meal slot).
+Manager can bulk-mark absent (e.g. 'all subscribers absent for Sunday dinner — mess closed').
+Cook sees the confirmed attendance count before meal prep begins — knows exactly how many portions to make.
+If the plan includes absence credits, approved absences automatically add a credit to the subscriber's balance.
+At month-end, billing is calculated from the attendance record. No manual counting.
+
+IMPORTANT | Since subscribers are on a fixed subscription — there is no ordering. Attendance is the only variable. The cook just needs to know the count before cooking begins.
+
+
+7.3  Billing & Invoicing
+On the 1st of each month (configurable date), the system auto-generates invoices for all active subscribers.
+Invoice breakdown: Plan type, subscribed meals, days present, approved absences, credits applied, late fee if applicable, total due.
+Invoice is sent automatically as a WhatsApp message with a PDF link (via Twilio/MSG91).
+Payment can be recorded as: Cash (manager logs it), UPI/bank transfer (reference number logged), or online via Razorpay payment link embedded in the WhatsApp message.
+Outstanding dues dashboard shows every subscriber with unpaid bill, sorted by amount and days overdue.
+Auto-reminders are sent on configurable days (e.g. 5th and 10th of month) if bill is unpaid.
+
+7.4  Subscriber-Facing Portal
+
+Weekly Menu View this week's and next week's full menu for their mess. Read-only. Updates live if menu changes. | Mark Absent Subscriber marks themselves absent for an upcoming meal before the cutoff. Simple one-tap action. | Attendance Calendar Month view showing present / absent / credit for each meal. Subscriber can see their full history.
+My Bill Current month's invoice with full breakdown. Past invoices also viewable. | Pay Online Pay outstanding bill via UPI/card through Razorpay payment link. Receipt auto-sent. | Meal Rating After each meal slot, subscriber can rate it (1–5 stars) and leave a comment. Helps owner improve quality.
+Notifications Menu changed, bill generated, payment confirmed, mess closed today — all pushed to subscriber. | Balance / Credits View current credit balance from approved absences. Credits auto-applied to next invoice. |  
+
+
+
+
+8.  The Owner's Command Center — Dashboard
+The most important screen in the entire system. Every morning, the owner opens this one screen and knows the full picture across all his messes — without calling anyone.
+
+8.1  Dashboard Widgets
+Widget | Information Displayed | Action Available
+All Messes Strip | Each mess as a card: open/closed status, workers checked in, today's meals, any alerts | Tap any mess to drill in
+Central Store Alerts | Items in central store below reorder threshold — needs restocking | Tap to view and order
+Mess Stock Alerts | Items in any mess's local stock below reorder — needs local purchase or dispatch | Tap to see which mess and item
+Pending Approvals | Local Purchase Requests from managers awaiting approval. Shows mess, item, cost. | Approve / reject inline
+Pending Dispatches | Approved POs or restocks at central store not yet dispatched to messes | Create dispatch order
+Today's Task Status | Aggregate across all messes: tasks Done / In Progress / Not Started / Overdue | Drill into specific mess
+Subscriber Headcount | How many subscribers are expected for each meal slot across all messes today | View per-mess breakdown
+Outstanding Dues | Total unpaid invoices across all messes, number of overdue subscribers | View list, send reminders
+Weekly Spend So Far | This week's procurement cost (central + local) vs. last week | View breakdown by mess
+Upcoming Inspections | Scheduled visits to messes this week | Log visit, add notes
+
+
+8.2  The Owner's Sunday Planning Session
+Designed as a 15–20 minute guided weekly ritual that replaces an entire week of reactive phone calls and market visits:
+
+Step 1 — Review and adjust menus for each mess for the coming week (copy last week, tweak as needed).
+Step 2 — Review auto-generated shopping lists for each mess. System shows Central Store items vs. Local items split.
+Step 3 — For central items: Create dispatch orders for each mess. Assign to transport person with delivery schedule.
+Step 4 — For local items: Pre-approve the week's local purchase budget per mess. Manager handles execution.
+Step 5 — Publish all menus. Workers at all messes instantly see next week's plan.
+Step 6 — Review workers' schedule for the week. Make any shift adjustments.
+Step 7 — Done. System is set for the week. Owner gets alerts only when something unexpected happens.
+
+GOAL | The owner should spend 15–20 minutes on Sunday evening setting everything up. The rest of the week, he only needs to respond to alerts and approve things — not initiate or chase.
+
+
+
+
+9.  Technical System Architecture
+
+9.1  Technology Stack
+
+Layer | Technology | Why
+Frontend | React 18 + TypeScript + Vite | Fast SPA, strong typing, excellent PWA support
+Mobile PWA | Vite PWA Plugin + Service Worker | Workers install from browser. Offline task list works without internet.
+Styling | Tailwind CSS + shadcn/ui + Radix UI | Mobile-first responsive UI. Accessible components. Rapid development.
+State (Server) | TanStack Query v5 | Cache menu, inventory, attendance data. Background refresh. Optimistic updates.
+State (Client) | Zustand | Auth session, active mess context, UI preferences.
+Forms | React Hook Form + Zod | Type-safe forms with schema validation. Critical for purchase orders, attendance.
+Data Grid | TanStack Table v8 | Virtualized subscriber lists, inventory tables, worker lists.
+Charts | Recharts | Inventory trends, revenue charts, portion consumption.
+Calendar | React Big Calendar | Attendance calendar view, shift scheduler.
+Database | Supabase (PostgreSQL 15) | All data. Multi-tenant with RLS. Realtime. Auth. Storage. Edge Functions.
+Auth | Supabase Auth — Phone OTP | Workers log in with phone OTP only. No passwords. Owner uses email.
+Realtime | Supabase Realtime (WebSocket) | Live task board, inventory alerts, dispatch status updates.
+File Storage | Supabase Storage | Receipt photos, invoice PDFs, menu item images.
+Background Jobs | Supabase Edge Functions + pg_cron | Invoice generation, attendance creation, auto-deductions, reminder dispatch.
+Notifications | Firebase FCM + MSG91 / Twilio | Push notifications to workers, WhatsApp/SMS to subscribers and owner.
+Payments | Razorpay | Payment links in invoice WhatsApp messages. UPI + card.
+Hosting | Vercel | Git-based deploy, CDN, preview URLs per branch.
+
+
+9.2  Database Schema — All Tables
+
+Table | Key Columns | Purpose
+organizations | id, owner_id, name, created_at | One record per owner/business
+messes | id, org_id, name, address, coords, capacity, timezone, is_active | Each mess location
+profiles | id (= auth.uid), org_id, name, phone, avatar_url, language_pref | All users — owner, workers, subscribers
+roles | id, org_id, name, permissions (jsonb), is_system | Role definitions. is_system=true for built-in roles.
+user_mess_roles | id, user_id, mess_id (null=global), role_id, granted_by, granted_at | Who has what role where. null mess_id = all messes.
+dishes | id, org_id, name, category, is_veg, prep_time_mins, est_cost_per_portion, notes | Dish library — shared across all messes of the org
+dish_ingredients | id, dish_id, ingredient_id, qty_per_portion, unit | Recipe: dish → ingredient quantity mapping
+menu_weeks | id, mess_id, week_start_date, status (draft/published), published_at, created_by | One row per weekly menu per mess
+menu_slots | id, menu_week_id, day_of_week (1-7), meal_type (B/L/D), dishes (jsonb), portions, notes | One row per meal slot (21 per week)
+ingredients | id, org_id, name, unit, category (dry/fresh/dairy/spice), is_central | All ingredients. is_central=true for central store items.
+central_store | id, org_id, ingredient_id, current_stock, reorder_threshold, unit_cost, last_updated | Stock levels at the central store
+mess_inventory | id, mess_id, ingredient_id, current_stock, reorder_threshold, last_updated | Local stock levels per mess
+inventory_txns | id, source (central/mess), location_id, ingredient_id, type (in/out/waste/adj), qty, reference_id, done_by, created_at | Every stock movement — full audit
+suppliers | id, org_id, name, phone, type (central/local), items_supplied, payment_terms | Supplier directory
+central_purchase_orders | id, org_id, supplier_id, status, items (jsonb), total_cost, approved_by, expected_at | POs to restock central store
+local_purchase_requests | id, mess_id, requested_by, items (jsonb), estimated_cost, status, approved_by, budget_approved | Manager's fresh item requests
+dispatch_orders | id, org_id, from (central_store), to_mess_id, items (jsonb), assigned_to, status, scheduled_at, completed_at | Central → mess material dispatch
+dispatch_stops | id, dispatch_order_id, mess_id, items (jsonb), stop_order, status, confirmed_by, confirmed_at | Each stop in a multi-mess dispatch trip
+dispatch_variances | id, dispatch_stop_id, ingredient_id, dispatched_qty, received_qty, reason | Discrepancies logged during receipt
+workers | id, mess_id, profile_id, role_id, shift_start, shift_end, salary_monthly, joining_date, status | Worker assignments
+worker_attendance | id, worker_id, mess_id, date, status (present/absent/late/half), check_in, check_out, marked_by | Daily worker attendance
+worker_salary_records | id, worker_id, month, days_present, working_days, payable_salary, paid_at, paid_by | Monthly salary calculation and payment log
+tasks | id, mess_id, type, title, description, assigned_to, priority, status, due_at, completed_at, linked_menu_slot_id, linked_dispatch_id, linked_lpr_id, created_by | All tasks
+task_comments | id, task_id, author_id, content, created_at | Notes/updates thread on a task
+subscribers | id, mess_id, profile_id, plan_id, start_date, end_date, balance_credits, status | Mess members
+subscription_plans | id, mess_id, name, meals_included (jsonb), price_monthly, price_per_meal, absence_credit | Plan definitions per mess
+subscriber_attendance | id, mess_id, subscriber_id, date, meal_type, status (present/absent/credit), cutoff_passed, marked_by, marked_at | Daily subscriber attendance
+invoices | id, subscriber_id, mess_id, month, total_slots, present_count, absent_count, credits, amount_due, status, generated_at | Monthly invoices
+payments | id, invoice_id, amount, method, reference, recorded_by, paid_at | Payment records
+subscriber_feedback | id, mess_id, subscriber_id, date, meal_type, rating (1-5), comment, created_at | Meal ratings
+inspection_visits | id, mess_id, visited_by, visit_date, duration_mins, notes, follow_up_tasks (jsonb) | Owner inspection visit log
+notifications | id, user_id, type, title, body, metadata (jsonb), read_at, created_at | In-app notification records
+audit_logs | id, org_id, actor_id, action, entity_type, entity_id, old_val, new_val, ip, created_at | Immutable audit trail — append only
+
+
+9.3  Row-Level Security (RLS) Design
+All data isolation is enforced at the PostgreSQL level via RLS policies — not just in the API. This means even a raw database connection cannot return another organization's data.
+Organization layer: Every table filtered by org_id matching the authenticated user's organization.
+Mess layer: Mess-specific tables further filtered by the mess_ids the user is assigned to (from user_mess_roles).
+Role layer: Workers only see tasks assigned to them or their mess. Subscribers only see their own rows.
+Sensitive columns: salary, cost, and financial data hidden from non-finance roles via database views.
+Central store: Only accessible to users with global scope (owner). Mess managers see only their mess inventory.
+Audit logs: INSERT only. No UPDATE or DELETE permitted for any role, including owner.
+
+
+
+10.  Frontend — Complete Page & Component Map
+
+10.1  All Application Routes
+
+Route | Page Name | Visible To | Primary Components
+/login | Login | All | PhoneOTPInput, EmailLogin, MagicLinkRequest
+/onboarding | Owner Setup Wizard | New owner | Step1-OrgCreate, Step2-MessCreate, Step3-DishLibraryIntro, Step4-InviteWorker
+/dashboard | Owner Command Center | Owner | MessStrip, CentralStoreAlerts, MessStockAlerts, PendingApprovals, TaskSummaryBadge, OutstandingDues, WeeklySpendWidget, UpcomingVisits
+/messes | All Messes Overview | Owner | MessCard grid, QuickStats per mess, AddMessButton
+/messes/:id | Mess Hub | Owner, Manager | TabBar: Menu | Tasks | Workers | Inventory | Subscribers | Finance | Visits
+/messes/:id/menu | Weekly Menu Planner | Owner, Manager | MessSwitcher, WeekCalendarGrid, MealSlotEditor, DishPicker, PortionInput, PublishButton, CopyLastWeek
+/messes/:id/menu/:weekId | Menu Week View | Owner, Manager, Cook | ReadOnly week grid, ChangeLog sidebar
+/messes/:id/menu/history | Menu Archive | Owner, Manager | PaginatedWeekList, CopyToCurrentButton
+/messes/:id/tasks | Task Board | Owner, Manager | KanbanBoard (Open/Assigned/InProgress/Done/Overdue), TaskCard, CreateTaskModal, WorkerFilter, DateFilter
+/messes/:id/tasks/today | Today's Tasks List | Manager, Cook | TimelineView of all tasks for today sorted by due time
+/messes/:id/workers | Worker Directory | Owner, Manager | WorkerTable, InviteWorkerDrawer, RoleFilter, ShiftIndicator
+/messes/:id/workers/:wid | Worker Profile | Owner, Manager | PersonalInfo, RoleAndShift, MonthlyAttendanceCalendar, TaskHistory, SalaryRecord
+/messes/:id/workers/schedule | Shift Schedule | Owner, Manager | WeeklyShiftGrid, drag-assign shifts, AbsenceMarker
+/messes/:id/inventory | Mess Inventory | Owner, Manager, Cook | IngredientStockGrid, StockMeter, LowStockAlerts, LocalPurchaseRequestPanel
+/messes/:id/inventory/transactions | Stock Transaction Log | Owner, Manager | FilterableLog: date, type, item, quantity, who
+/messes/:id/subscribers | Subscriber Directory | Owner, Manager | SubscriberTable, AddSubscriberDrawer, PlanFilter, StatusFilter
+/messes/:id/subscribers/:sid | Subscriber Profile | Owner, Manager, Acct | PlanDetails, AttendanceCalendar, CreditBalance, InvoiceHistory, FeedbackLog
+/messes/:id/attendance/:date | Daily Attendance Sheet | Owner, Manager | DatePicker, MealSlotTabs (B/L/D), SubscriberAttendanceList with toggle, PortionCountSummary
+/messes/:id/finance | Mess Finance | Owner, Accountant | MonthlyRevenueChart, InvoiceList, OutstandingDuesList, ExpenseLog
+/messes/:id/finance/invoices | Invoice Management | Owner, Accountant | BulkGenerateButton, InvoiceCard, SendWhatsAppButton, MarkPaidButton
+/messes/:id/settings | Mess Settings | Owner | OperatingHours, MealSlotTiming, AttendanceCutoffConfig, PlanPricingEditor, NotificationPrefs
+/messes/:id/visits | Inspection Visits | Owner | VisitTimeline, LogVisitForm, FollowUpTaskLinker
+/inventory/central | Central Store | Owner | CentralStockGrid, StockMeter, ReorderAlerts, DispatchOrderList, CentralPOList
+/inventory/central/dispatch | Create Dispatch Order | Owner | MessSelector, ItemChecklistBuilder, TransportAssign, SchedulePicker, MultiStopRoute
+/inventory/central/dispatch/:id | Dispatch Order Detail | Owner, Transport | DispatchChecklist (driver view), StopConfirmation, VarianceLogger
+/inventory/central/orders | Central Purchase Orders | Owner | POList, CreatePO, SendToSupplierButton, RecordReceiptButton
+/suppliers | Supplier Directory | Owner | SupplierList, AddSupplier, PurchaseHistoryPerSupplier
+/dishes | Dish Library | Owner | DishGrid, AddDishForm, IngredientLinker, RecipeEditor, CostCalculator
+/analytics | Cross-Mess Analytics | Owner | MessComparisonChart, RevenuePerMess, CostPerMeal, WasteAnalysis, SubscriberRetention
+/workers/me | Worker: My Tasks | Workers | TodayTaskList, TaskDetailDrawer, StartDoneButtons, TomorrowPreview
+/workers/me/menu | Worker: Today's Menu | Workers | Read-only today's menu with portions — for cook reference
+/workers/me/attendance | Worker: My Attendance | Workers | MonthCalendar, DaysPresent, SalaryEstimate
+/portal | Subscriber Home | Subscribers | WeeklyMenuCard, TodayMeals, MyBillSummary, QuickMarkAbsent
+/portal/menu | Subscriber: Full Menu | Subscribers | Full weekly menu grid, read-only, next-week toggle
+/portal/attendance | Subscriber: My Attendance | Subscribers | MonthCalendar with meal-type breakdown, MarkAbsentModal, CreditBalance
+/portal/billing | Subscriber: My Bill | Subscribers | CurrentInvoice, PayOnlineButton, PastInvoices, PaymentHistory
+/portal/feedback | Subscriber: Rate My Meal | Subscribers | StarRating, CommentInput, LastRatings history
+/settings | Global Settings | Owner | OrgProfile, RoleEditor, PermissionMatrix, GlobalNotifConfig, BillingConfig
+/settings/roles | Role Manager | Owner | RoleList, CreateRoleForm, PermissionCheckboxMatrix
+
+
+10.2  Reusable Component Library
+
+MessSwitcher Owner's nav: dropdown to switch between messes or view All Messes. Always visible. | WeekCalendarGrid 7 × 3 grid for menu planning. Cells colored by status. Click any to open slot editor. | MealSlotEditor Drawer/modal: pick dishes, set portions, add notes. Save updates the slot.
+DishPicker Searchable, filterable dish selector from the dish library. | StockMeter Visual bar: current stock vs. reorder threshold. Green / Amber / Red. | CentralStockGrid Table of all central store items with stock levels, reorder alerts, dispatch shortcut.
+DispatchChecklist Transport person's mobile checklist: item checkboxes, destination, loading confirmation. | MultiStopRouteCard Shows stops for a multi-mess dispatch in order. Each stop expandable with its checklist. | KanbanBoard Drag-and-drop task board. Columns: Open / Assigned / In Progress / Done / Overdue.
+TaskCard Assignee avatar, priority badge, due time, task type icon, quick Start/Done buttons. | AttendanceCalendar Month view: each day × meal slot shows Present / Absent / Credit. Color coded. | PortionCountBadge Shows confirmed attendance count for a meal slot — cook's reference before prep.
+InvoiceCard Subscriber invoice: plan, present count, credits, amount, pay button, WhatsApp button. | OutstandingList Scrollable list of subscribers with unpaid bills, sorted by overdue days. | WorkerShiftGrid Weekly schedule grid per worker. Drag to assign or remove shifts.
+InspectionVisitCard Visit log entry: date, duration, notes, linked follow-up tasks. | MessHealthCard Per-mess summary: workers on shift, meals today, stock alerts, subscriber count. | LocalPurchaseForm Manager raises fresh item purchase request: items, quantities, estimated cost, urgency.
+NotificationPanel Side drawer with read/unread notifications grouped by type and mess. | QuickActionFAB Owner floating button: Create Task / Log Stock / New Dispatch / Send Announcement. | PermissionMatrix Checkbox grid for custom role creation. Rows = permissions, columns = roles.
+AlertBadge Red count badge on nav icons for critical items needing owner attention. | FeedbackRating Subscriber's 1–5 star rating with comment. Used for meal quality tracking. | SalaryCard Worker's monthly salary: days present, calculation breakdown, paid / unpaid status.
+
+
+
+
+11.  Backend Automation — Edge Functions & Scheduled Jobs
+
+Function / Job | Trigger | What It Does
+generate-daily-subscriber-attendance | pg_cron: midnight every day | Creates a subscriber_attendance record (status: present) for every active subscriber for each of their meal slots. Builds the sheet that managers will use to mark absences.
+generate-daily-worker-attendance | pg_cron: midnight every day | Creates worker_attendance stubs for all workers scheduled to work that day. Manager marks actual status during the day.
+auto-generate-shopping-list | DB trigger: menu_weeks.status → published | Reads all dish_ingredients for dishes in the published menu × portions. Compares against central_store and mess_inventory. Writes shortfall as a pending ShoppingList. Splits into Central items (for dispatch) and Local items (for LPR).
+auto-create-meal-tasks | DB trigger: menu_weeks.status → published | Creates one meal preparation task per meal slot per day of the week. Status: OPEN. Assigned_to: null (manager assigns). Title includes dish list and portion count.
+auto-create-dispatch-task | DB trigger: dispatch_orders.status → approved | Creates a transport task assigned to the dispatch's assigned_to worker. Task includes pickup location, destination mess, item checklist, and expected delivery time.
+deduct-mess-stock | pg_cron: 30 min after each meal slot end time | Calculates ingredient usage = dishes in that slot × portions confirmed attended × recipe quantities. Deducts from mess_inventory. Writes inventory_txns record.
+reorder-alerts | pg_cron: every 4 hours | Scans central_store and all mess_inventory rows. For any item at or below reorder_threshold, creates a notification for owner (central) or owner + manager (mess). Deduplicates — only one alert per item per 24h.
+generate-monthly-invoices | pg_cron: 1st of every month at 6 AM (configurable) | For every active subscriber: counts present and absent slots, applies credits, calculates amount_due per their plan type. Inserts invoice records with status: generated.
+send-invoice-whatsapp | DB trigger: invoices.status → generated | Generates PDF invoice, uploads to Supabase Storage, creates a Razorpay payment link, sends WhatsApp message with both links to subscriber's phone via MSG91 / Twilio.
+payment-reminder | pg_cron: configurable days of month (e.g. 5th, 10th) | Finds all invoices with status != paid for current month. Sends WhatsApp reminder to subscriber. Sends in-app notification to mess manager showing list of overdue payers.
+handle-payment-webhook | POST from Razorpay | Verifies signature, marks invoice as paid, inserts payment record, sends WhatsApp receipt to subscriber, notifies manager.
+menu-change-notify | DB trigger: menu_slots UPDATE where menu is published | When any published slot is edited, finds all workers at that mess and all subscribers, sends push notification: 'Menu changed: [Day] [Meal] — [dish] replaced by [dish].'
+calculate-monthly-salary | pg_cron: last day of month at 11 PM | For each worker, counts days present from worker_attendance. Calculates payable = (present / working_days) × monthly_salary. Inserts worker_salary_records row for owner review.
+send-notifications | Called by other functions / direct HTTP | Central notification dispatcher. Routes to FCM (push), in-app (DB insert), SMS, or WhatsApp based on notification type and user's preference settings.
+
+
+
+
+12.  Notification Design
+
+Event | Who Gets It | Channel | Message
+Menu published for a mess | All workers at that mess | Push + In-app | Next week's menu is ready for [Mess Name]. Tap to view.
+Menu slot changed (after publish) | All workers + Subscribers at mess | Push + SMS | [Day] [Meal] changed: [Old dish] replaced by [New dish] at [Mess].
+Central store item below threshold | Owner | Push + In-app | Central Store: [Ingredient] is low ([X] [unit] left). Reorder needed.
+Mess stock item below threshold | Owner + Mess Manager | Push + In-app | [Mess]: [Ingredient] is low ([X] [unit] left). Raise purchase request.
+Local purchase request submitted | Owner | Push + In-app | [Manager] at [Mess] needs approval for: [items]. Est. cost: Rs. [X].
+LPR approved with budget | Mess Manager | Push + SMS | Purchase approved: [items], budget Rs. [X]. Please buy today.
+Dispatch order created | Transport person | Push + SMS | New delivery task: Collect [items] from Central Store. Deliver to [Mess] by [Time].
+Dispatch arriving at mess | Mess Manager | Push + In-app | Delivery from central store arriving now at [Mess]. Please be available to confirm.
+New task assigned to worker | That worker | Push + SMS | New task: [Title] due by [Time]. Tap to view details.
+Task overdue | Assigned worker + Manager | Push + In-app | Overdue: [Task] was due at [Time]. Please update status or reassign.
+Meal slot attendance count ready | Cook at that mess | Push | [Meal] attendance confirmed: [N] subscribers. Prepare [N] portions.
+Monthly invoice generated | Subscriber | WhatsApp | Your [Month] mess bill: Rs. [Amount]. View & pay: [link]
+Payment due reminder (Day 5, 10) | Subscriber | WhatsApp + SMS | Reminder: Your [Month] mess bill of Rs. [Amount] is still unpaid.
+Payment received | Subscriber + Manager | WhatsApp + In-app | Payment of Rs. [Amount] received for [Month]. Receipt: [link]
+Worker absent (no check-in) | Mess Manager + Owner | Push + In-app | [Worker] has not checked in for their [Time] shift at [Mess].
+Low meal rating (below 3 stars) | Owner + Mess Manager | In-app | Low rating at [Mess]: [Subscriber] rated [Meal] [N]/5. Comment: [text]
+
+
+
+
+13.  Analytics & Reports
+All reports are available to the owner across all messes. Mess managers see their own mess only. All reports export to Excel or PDF.
+
+Report | For | Key Metrics
+Daily Meal Summary | Owner, Manager | Planned portions vs. attendance confirmed vs. actual served. Surplus estimate per meal slot.
+Weekly Menu Adherence | Owner, Manager | Were published meals prepared as planned? How many post-publish changes were made? Who changed them?
+Ingredient Consumption | Owner, Manager | Planned consumption (from recipe × portions) vs. actual deduction. Variance = waste or over-portioning.
+Central Store Movement | Owner | Items dispatched to each mess per week. Total value dispatched. Remaining central stock.
+Procurement Cost by Mess | Owner | Central dispatches + local purchases per mess per week/month. Cost per meal per mess.
+Waste & Loss Report | Owner, Manager | Manually logged waste + recipe variance per ingredient. Top wasted items. Trend over time.
+Dispatch Variance Report | Owner | Gaps between quantities dispatched and quantities confirmed received. Identifies handling losses.
+Supplier Performance | Owner | POs raised vs. fulfilled on time, per supplier. Price per unit over time.
+Worker Attendance | Owner, Manager | Days present/absent/late per worker, per month. Across all messes for owner view.
+Task Completion | Owner, Manager | Tasks created vs. completed vs. overdue. By worker, by task type, by mess. Average resolution time.
+Subscriber Attendance Rate | Owner, Manager | Meal-wise attendance % per subscriber. Low-attendance subscribers may be leaving soon.
+Monthly Revenue | Owner, Accountant | Total subscription revenue per mess. Collected vs. outstanding. Month-over-month trend.
+Outstanding Dues Aging | Owner, Accountant | Unpaid invoices by age bucket (0–15 days, 15–30 days, 30+ days) per mess.
+Subscriber Retention | Owner | New enrollments, renewals, plan changes, exits per month per mess.
+Meal Feedback & Ratings | Owner, Manager | Average rating per dish, per meal slot, per mess. Low-rated items, trend over time.
+Cross-Mess Comparison | Owner | Revenue per seat, cost per meal, waste %, subscriber retention, task completion rate — all messes side by side.
+Owner Inspection History | Owner | Visit log per mess: last visit date, visit frequency, open follow-up items from past visits.
+
+
+
+
+14.  Recommended Build Sequence
+Build in phases so the owner gets value within weeks, not months. Each phase replaces a specific category of manual work.
+
+Phase | Weeks | Built In This Phase | Manual Work Eliminated
+Phase 1 Foundation | 1–3 | Supabase schema, auth (phone OTP + email), organization setup, mess CRUD, role system, user invitation, basic responsive shell, worker mobile layout | Owner has a digital identity for each mess. Workers can log in. No more managing who-is-who via phone.
+Phase 2 Menu System | 4–6 | Dish library, recipe/ingredient linking, weekly menu planner (7×3 grid), draft/publish flow, copy-last-week, menu change notifications, subscriber read-only portal, menu PDF export | WhatsApp menu photos eliminated. Cook always sees the correct menu on their phone. Subscribers know what's for lunch before arriving.
+Phase 3 Inventory Core | 7–9 | Ingredient master, central store management, per-mess inventory, auto shopping list from published menu, dispatch order creator, multi-stop dispatch, driver checklist, receipt confirmation, variance logging | Grocery guesswork eliminated. Owner plans what to send each mess from one screen. Stock is tracked automatically.
+Phase 4 Task Engine | 10–12 | Task board (kanban), auto meal-prep task generation from menu, manual task creation, task assignment, worker mobile task view (Start/Done), manager real-time board, overdue detection | Morning phone calls eliminated. Workers open their phone and know exactly what to do. Manager sees real-time status without asking.
+Phase 5 Subscribers | 13–15 | Subscriber enrollment, subscription plans, daily attendance sheet, subscriber self-absence marking, attendance-based billing calculation, invoice generation, basic payment recording | Paper attendance register eliminated. Manual billing calculation eliminated. Invoice is auto-generated.
+Phase 6 Automation | 16–17 | All pg_cron scheduled jobs, all Edge Functions, WhatsApp invoice delivery, payment gateway (Razorpay), push notifications via FCM, SMS via MSG91, auto-reminders | System runs on autopilot: attendance generated daily, invoices sent on 1st, reminders sent automatically, stock alerts proactive.
+Phase 7 Analytics & PWA | 18–20 | All analytics dashboards and reports, cross-mess comparison, Excel/PDF export, PWA optimization (offline task list for workers), performance tuning, Hindi language UI, owner inspection visit logs | Owner makes decisions from data, not gut feel. Workers function fully without internet. Hindi-literate staff can use the system.
+
+
+
+
+15.  Non-Functional Requirements
+
+Requirement | Target | Rationale
+Mobile-first performance | First Contentful Paint < 2s on 4G mobile | Workers use budget Android phones on mobile data. Cook cannot wait 6 seconds for task list.
+PWA offline mode | Task list viewable and updatable without internet | Kitchen may have poor connectivity. Worker must be able to see today's tasks and mark done offline. Syncs when connection returns.
+PWA installable | iOS Safari + Android Chrome | No Play Store or App Store. Workers install from browser — no friction, no IT involvement.
+Real-time updates | < 1 second task board refresh | Manager needs live task status. Cook completing a task should appear on manager's board immediately.
+Language support | English + Hindi (Phase 7). i18n-ready. | Workers and cooks in many regions are more comfortable in Hindi. UI should support language toggle.
+Concurrent attendance | 500+ simultaneous marks during meal rush | At large messes, many subscribers and the manager may mark attendance at the same time.
+Data isolation | Zero cross-tenant data access, enforced at DB | Owner of Mess A must never see data from Mess B (if ever used by different org). RLS at PostgreSQL.
+Financial data retention | 7 years minimum for invoice and payment records | Indian GST and accounting compliance.
+Uptime | 99.5% (Supabase Pro SLA) | Downtime during meal prep is catastrophic — cook doesn't know portions, manager can't mark attendance.
+Audit trail | All data changes logged, immutable | Owner must be able to see who changed which menu when, who approved which purchase order, etc.
+Large text / simple UI | Minimum 16px body text. Max 3 taps to any action | Workers may have basic smartphone literacy. UI must be obvious, icon-driven, not text-heavy.
+Accessibility | WCAG 2.1 AA for owner and subscriber portals | Subscribers may include elderly or visually impaired members.
+
+
+
+— End of Document —
+MessMaster Pro  |  System Design & Build Blueprint  v3.0  |  2025

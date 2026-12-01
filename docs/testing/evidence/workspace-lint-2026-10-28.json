@@ -1,0 +1,293 @@
+{
+  "errors": 312,
+  "warnings": 11,
+  "status": "failed; rules not waived",
+  "files": [
+    {
+      "file": "apps/workspace/src/components/restaurant/DishCustomizationModal.tsx",
+      "errors": 0,
+      "warnings": 3,
+      "rules": [
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/lib/api.ts",
+      "errors": 84,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/AnalyticsPage.tsx",
+      "errors": 12,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/DishesPage.tsx",
+      "errors": 24,
+      "warnings": 1,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/GlobalHQPage.tsx",
+      "errors": 2,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/InventoryPage.tsx",
+      "errors": 29,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/KDSPage.tsx",
+      "errors": 7,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/MyTasksPage.tsx",
+      "errors": 6,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/POSPage.tsx",
+      "errors": 7,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/PublicMenuPage.tsx",
+      "errors": 10,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/SuperAdminDashboard.tsx",
+      "errors": 2,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/TabsPage.tsx",
+      "errors": 6,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/TaskBoardPage.tsx",
+      "errors": 9,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/TransportPage.tsx",
+      "errors": 2,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/WorkersPage.tsx",
+      "errors": 8,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/pages/customer/QRMenuPage.tsx",
+      "errors": 6,
+      "warnings": 1,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/platform/locations/LocationBoundary.tsx",
+      "errors": 1,
+      "warnings": 0,
+      "rules": [
+        "react-refresh/only-export-components"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/platform/locations/MessesPage.tsx",
+      "errors": 7,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/platform/products/ProductBoundary.tsx",
+      "errors": 1,
+      "warnings": 0,
+      "rules": [
+        "react-refresh/only-export-components"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/FixedContractHistory.tsx",
+      "errors": 1,
+      "warnings": 0,
+      "rules": [
+        "react-refresh/only-export-components"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/InvoiceLedger.tsx",
+      "errors": 1,
+      "warnings": 0,
+      "rules": [
+        "react-refresh/only-export-components"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/pages/AttendancePage.tsx",
+      "errors": 3,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/pages/FinancePage.tsx",
+      "errors": 6,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/pages/MenuPlannerPage.tsx",
+      "errors": 12,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/mess/pages/SubscribersPage.tsx",
+      "errors": 15,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantAuditLogPage.tsx",
+      "errors": 0,
+      "warnings": 1,
+      "rules": [
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantCustomersPage.tsx",
+      "errors": 5,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantDashboardPage.tsx",
+      "errors": 2,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantExpensesPage.tsx",
+      "errors": 9,
+      "warnings": 2,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantFinancePage.tsx",
+      "errors": 2,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantKDSPage.tsx",
+      "errors": 1,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantOrdersPage.tsx",
+      "errors": 11,
+      "warnings": 1,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantReservationsPage.tsx",
+      "errors": 2,
+      "warnings": 1,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/products/restaurant/pages/RestaurantTablesPage.tsx",
+      "errors": 16,
+      "warnings": 1,
+      "rules": [
+        "@typescript-eslint/no-explicit-any",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    {
+      "file": "apps/workspace/src/stores/authStore.ts",
+      "errors": 3,
+      "warnings": 0,
+      "rules": [
+        "@typescript-eslint/no-explicit-any"
+      ]
+    }
+  ]
+}

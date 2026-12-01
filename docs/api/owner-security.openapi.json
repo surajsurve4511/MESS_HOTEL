@@ -1,0 +1,40 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Business-owner sensitive assurance", "version": "0.1.0", "description": "Current persisted merchant owner and recent signature-verified MFA. This contract does not certify every privileged action, recovery or release acceptance." },
+  "security": [{ "supabaseBearer": [] }],
+  "paths": {
+    "/api/team/security-status": {
+      "get": {
+        "summary": "Verify current owner assurance before showing sensitive team or financial controls",
+        "description": "Confirmed current identity, persisted ownership, current verified factor and actor-bound signed AAL2 with MFA strictly younger than the configured 15–60 minute window (default 60). No customer rows or credentials returned. Active business required. Response is no-store.",
+        "responses": {
+          "200": { "description": "Actor/business-bound configured assurance window", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OwnerSecurityStatus" } } } },
+          "401": { "$ref": "#/components/responses/InvalidSession" },
+          "403": { "$ref": "#/components/responses/Denied" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/team": {
+      "get": { "summary": "Read existing owner directory after recent MFA", "description": "All team route methods require current merchant ownership and recent MFA before directory reads or RPC invocation. Existing bounded directory envelope is retained; not a complete export.", "responses": { "200": { "description": "Existing bounded directory" }, "401": { "$ref": "#/components/responses/InvalidSession" }, "403": { "$ref": "#/components/responses/Denied" }, "503": { "$ref": "#/components/responses/Unavailable" } } }
+    },
+    "/api/v1/mess/contracts/cancellations": {
+      "post": { "summary": "Cancel fixed-contract service with recent owner MFA", "description": "MFA is required for fresh attempts and original saved-request replays. Existing cancellation payload, scoped transaction and immutable receipts remain as described in foundation.openapi.json. An assurance denial must not discard an earlier uncertain request.", "responses": { "200": { "description": "Existing verified cancellation envelope" }, "400": { "description": "Invalid cancellation fields" }, "401": { "$ref": "#/components/responses/InvalidSession" }, "402": { "description": "Active MessMaster access required" }, "403": { "$ref": "#/components/responses/Denied" }, "409": { "description": "Existing cancellation/receipt conflict" }, "503": { "$ref": "#/components/responses/Unavailable" } } }
+    },
+    "/api/v1/mess/contracts/credit-notes": {
+      "post": { "summary": "Issue an eligible fee credit with recent owner MFA", "description": "MFA is required for fresh attempts and saved-request replays. Existing payload, balance review and immutable receipt remain as described in foundation.openapi.json. This does not return money. Assurance denial preserves an earlier uncertain request.", "responses": { "200": { "description": "Existing verified credit-note envelope" }, "400": { "description": "Invalid credit fields" }, "401": { "$ref": "#/components/responses/InvalidSession" }, "402": { "description": "Active MessMaster access required" }, "403": { "$ref": "#/components/responses/Denied" }, "409": { "description": "Existing balance/receipt conflict" }, "503": { "$ref": "#/components/responses/Unavailable" } } }
+    }
+  },
+  "components": {
+    "securitySchemes": { "supabaseBearer": { "type": "http", "scheme": "bearer", "bearerFormat": "Supabase JWT" } },
+    "schemas": {
+      "OwnerSecurityStatus": { "type": "object", "additionalProperties": false, "required": ["actorId", "organizationId", "verifiedAt", "expiresAt"], "properties": { "actorId": { "type": "string", "format": "uuid" }, "organizationId": { "type": "string", "format": "uuid" }, "verifiedAt": { "type": "string", "format": "date-time" }, "expiresAt": { "type": "string", "format": "date-time", "description": "15–60 whole minutes after verifiedAt; server remains authoritative." } } },
+      "Failure": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" }, "code": { "type": "string" } } }
+    },
+    "responses": {
+      "InvalidSession": { "description": "SESSION_INVALID: malformed, misbound or unverifiable session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } },
+      "Denied": { "description": "Owner/business denial, or RECENT_MFA_REQUIRED: set up/verify a factor. No sensitive reads or RPC executed for this denial; preserve any earlier uncertain request.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } },
+      "Unavailable": { "description": "Current ownership/security or transaction outcome unavailable. AUTH_UNAVAILABLE distinguishes provider verification failure. Not proof of an earlier request's rollback.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } }
+    }
+  }
+}

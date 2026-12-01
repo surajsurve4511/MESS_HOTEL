@@ -1,0 +1,264 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HospitalityOS Durable Jobs and Event Delivery API",
+    "version": "1.0.0",
+    "description": "Contracts for transactional outbox, scheduled jobs, idempotency, and sanitized errors (IMP-12 / INT-01 / INT-02 / INT-03 / OPS-11 / NFR-04)."
+  },
+  "paths": {
+    "/api/admin/jobs": {
+      "get": {
+        "summary": "List scheduled jobs and outbox queue telemetry",
+        "operationId": "listScheduledJobs",
+        "tags": ["Platform Operations"],
+        "responses": {
+          "200": {
+            "description": "Scheduled jobs and queue statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["jobs", "outbox", "time"],
+                  "properties": {
+                    "jobs": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/ScheduledJob" }
+                    },
+                    "outbox": {
+                      "type": "object",
+                      "required": ["pending", "leased", "dispatched", "failed", "dead_letter"],
+                      "properties": {
+                        "pending": { "type": "integer" },
+                        "leased": { "type": "integer" },
+                        "dispatched": { "type": "integer" },
+                        "failed": { "type": "integer" },
+                        "dead_letter": { "type": "integer" }
+                      }
+                    },
+                    "time": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailableError" }
+        }
+      }
+    },
+    "/api/admin/outbox": {
+      "get": {
+        "summary": "List transactional outbox events",
+        "operationId": "listOutboxEvents",
+        "tags": ["Platform Operations"],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "leased", "dispatched", "failed", "dead_letter"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated outbox events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["events"],
+                  "properties": {
+                    "events": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/OutboxEvent" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailableError" }
+        }
+      }
+    },
+    "/api/admin/outbox/{id}/retry": {
+      "post": {
+        "summary": "Manually retry a dead-lettered outbox event",
+        "operationId": "retryDeadLetterOutboxEvent",
+        "tags": ["Platform Operations"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event reset to pending for worker pick-up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "status", "operatorId"],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "status": { "type": "string", "enum": ["pending"] },
+                    "operatorId": { "type": "string", "format": "uuid" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "409": { "$ref": "#/components/responses/ConflictError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailableError" }
+        }
+      }
+    },
+    "/api/admin/jobs/{jobName}/retry": {
+      "post": {
+        "summary": "Manually reset a failed or dead-lettered scheduled job",
+        "operationId": "retryScheduledJob",
+        "tags": ["Platform Operations"],
+        "parameters": [
+          {
+            "name": "jobName",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scheduled job reset to idle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["jobName", "status", "operatorId"],
+                  "properties": {
+                    "jobName": { "type": "string" },
+                    "status": { "type": "string", "enum": ["idle"] },
+                    "operatorId": { "type": "string", "format": "uuid" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "503": { "$ref": "#/components/responses/ServiceUnavailableError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": ["error", "code", "correlationId", "timestamp"],
+        "properties": {
+          "error": { "type": "string", "description": "Safe, human-readable error description" },
+          "code": { "type": "string", "description": "Stable, machine-readable error identifier" },
+          "correlationId": { "type": "string", "description": "End-to-end correlation identifier" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "details": { "type": "object", "description": "Safe structured validation or error details" }
+        }
+      },
+      "ScheduledJob": {
+        "type": "object",
+        "required": ["id", "job_name", "status", "attempts", "max_attempts", "interval_seconds", "next_run_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "job_name": { "type": "string" },
+          "status": { "type": "string", "enum": ["idle", "leased", "failed", "dead_letter"] },
+          "lease_token": { "type": "string", "format": "uuid", "nullable": true },
+          "lease_until": { "type": "string", "format": "date-time", "nullable": true },
+          "worker_id": { "type": "string", "nullable": true },
+          "attempts": { "type": "integer" },
+          "max_attempts": { "type": "integer" },
+          "interval_seconds": { "type": "integer" },
+          "next_run_at": { "type": "string", "format": "date-time" },
+          "last_run_at": { "type": "string", "format": "date-time", "nullable": true },
+          "last_success_at": { "type": "string", "format": "date-time", "nullable": true },
+          "last_error": { "type": "string", "nullable": true },
+          "metadata": { "type": "object" }
+        }
+      },
+      "OutboxEvent": {
+        "type": "object",
+        "required": ["id", "org_id", "event_type", "aggregate_type", "aggregate_id", "status", "attempts", "correlation_id", "created_at"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "org_id": { "type": "string", "format": "uuid" },
+          "location_id": { "type": "string", "format": "uuid", "nullable": true },
+          "event_type": { "type": "string" },
+          "aggregate_type": { "type": "string" },
+          "aggregate_id": { "type": "string" },
+          "payload": { "type": "object" },
+          "idempotency_key": { "type": "string", "nullable": true },
+          "correlation_id": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "leased", "dispatched", "failed", "dead_letter"] },
+          "attempts": { "type": "integer" },
+          "max_attempts": { "type": "integer" },
+          "lease_token": { "type": "string", "format": "uuid", "nullable": true },
+          "lease_until": { "type": "string", "format": "date-time", "nullable": true },
+          "last_error": { "type": "string", "nullable": true },
+          "reconciliation_ref": { "type": "string", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" },
+          "dispatched_at": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      }
+    },
+    "responses": {
+      "UnauthorizedError": {
+        "description": "Authentication credentials required or invalid",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" }
+          }
+        }
+      },
+      "ForbiddenError": {
+        "description": "Insufficient role or organizational access",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" }
+          }
+        }
+      },
+      "NotFoundError": {
+        "description": "Requested resource not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" }
+          }
+        }
+      },
+      "ConflictError": {
+        "description": "State or idempotency conflict",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" }
+          }
+        }
+      },
+      "ServiceUnavailableError": {
+        "description": "Subsystem temporarily unavailable",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" }
+          }
+        }
+      }
+    }
+  }
+}

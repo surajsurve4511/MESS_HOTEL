@@ -1,0 +1,107 @@
+{
+  "task": "IMP-02",
+  "slice": "restaurant-core-server-access-and-staff-feeds",
+  "recorded_at": "2026-10-08T16:31:55.015590+00:00",
+  "revision": "Inherited dirty tree; fingerprints identify reviewed source, not a clean release artifact",
+  "source_sha256": {
+    "apps/api/src/index.js": "d665eed6c91add0abad25448392f2c7bbe2ca30469e147b0f59e82e3fd5d455c",
+    "apps/api/src/products/restaurant/staff.routes.js": "5e62dec6f0956ee5317541fa8de70f74deaf97e7988e5484fdb025726f4b70c6",
+    "apps/api/src/lib/authz.js": "bca0e603024d4e478158812528f80b6081d444a3202bc09913c39e0b90d9ee68",
+    "apps/api/src/platform/security/locationAuthority.js": "c56111e18ec379fe298e52a17fa980d09ca174f89d0e0ede3e5aa264cb97bc9b",
+    "apps/api/src/platform/subscriptions/products.js": "8c1962616be695a211b56cbb777cc193315d81490778f3608a53273d7147022c",
+    "apps/api/src/tests/restaurantFeed.unit.test.js": "d4bd3a67f12130e2216524f8c1810cb16623e0cd117c9a78927667056e3afdae",
+    "apps/api/src/tests/restaurantCoreAccess.schema.sql": "69c31bcdf725dc0f5aa9261472fed423715ec01e30cf7fa7b37e0a35f8eb89fc",
+    "apps/workspace/src/hooks/authorizedFeed.ts": "e56eeafd8c1149ab545bdd78345bafd4687338afac532b3e3b140872cd365d28",
+    "apps/workspace/src/hooks/useRestaurantFeed.ts": "718502d03488ed2d50e73490f219bde3ecf87c62aa8db79df34ab1ac7a8efbf3",
+    "apps/workspace/src/hooks/RestaurantFeedStatus.tsx": "fd64ca06b7624d2b6fbae68f4f70665b9ae6a2123b6215fdf92b6cf7c2d15e46",
+    "apps/workspace/src/hooks/useRealtime.tsx": "ba8e07ec00bc832f646a09df294ffc85c7061ead034bb951b8c96977efb9ed09",
+    "apps/workspace/src/hooks/authorizedFeed.unit.test.ts": "a19df00c8fb58273ad4d941a9fb1f73607d80f6de71a3beffb7239f8bfcdeeea",
+    "apps/workspace/src/hooks/restaurantAuthority.unit.test.ts": "e44d3f6caf70f1f86d671df36a5edd948ee2a358693acd24e090877463ec7bab",
+    "apps/workspace/src/hooks/restaurantFeedTransport.unit.test.ts": "f9752fe20884ee9721cc29722903de16ceff70056fda9b9ff21c4e994ecdac41",
+    "apps/workspace/src/lib/api.ts": "05ddaa04db0d426ea6d4444b7ce8ac881e7695f2a35ac843403b1647107ad6c3",
+    "apps/workspace/src/products/restaurant/pages/RestaurantOrdersPage.tsx": "d3e222614f63f6310566e806d0de115acb215f60c1383d4c88c2b8e28b4e7449",
+    "apps/workspace/src/products/restaurant/pages/RestaurantKDSPage.tsx": "22912965fb019e067398517dc45d7b829d4d70be4ada729204d4bd426826cd3a",
+    "apps/workspace/src/products/restaurant/pages/RestaurantDashboardPage.tsx": "110c69e8bf0f41af964216cb12fad62a6dc37bdf63eebffcb3cbb1327fbb78c9",
+    "database/migrations/008_restaurant_rls.sql": "6f59ec33953fbbb24fc692516ecb6f4d16d79fa8e8425b3265ab62a6f16f9a33",
+    "database/migrations/009_realtime_fix.sql": "42af1a7ad7a956f51aff8d178fbb1b823e9b7f456eeae05e0269bd79be3a3377",
+    "database/proposals/restaurant_core_server_access.sql": "6be17553d57bcb2f460ef6d0f395db5e7f4585a2d7a88b43b5260232eff6f624",
+    "database/proposals/legacy_restaurant_rpc_access.sql": "b9a38fe63ce862178accfc43d68ea4e8548475dec2fede89f556c43dce2a40c4",
+    "database/proposals/guest_order_access.sql": "47432d059b03b29acb92d17bab4efa3db4b7db2fc11111d499c447466f48c432",
+    "scripts/test-restaurant-core-db.mjs": "df3d48d1b3e05e8d92c812794976234810f7cbcc88b0e619e6450d9f2df15e53",
+    "package.json": "f011651ec33a06e5fbd3f8598ff35a8a507ef4d464cd40012f0c71daf3a6fc13",
+    "apps/api/package.json": "664da25fa8a853253cebbca51a457502222ef4f3798c02eaebfc9363bb74a9d1",
+    "apps/workspace/package.json": "8dc9f9c0c2ba7769864936d66206e8ac0b398beb5636b2a790c3eced3c82be27",
+    "docs/api/restaurant-feeds.openapi.json": "0988432a0cdffd9aefcd3e9ac65528d3b7901361e8c1ab48ae724aa986f4d12d",
+    "apps/api/src/lib/session.js": "0df35e0e41667962c18afac92199e10a702742531954acb1920d08f3febe0c34",
+    "apps/api/src/platform/security/security.js": "434e2506eb668861623bf621f648e9719c82fbdc441023b648961eaae097f695"
+  },
+  "deployment": "No remote operation. Anonymous-read, legacy-RPC and restaurant-core proposals remain unnumbered and uninstalled. Installed SQL history through 031 unchanged. Hosted ACLs/publications not verified or changed.",
+  "environment": "Single-worker synthetic API/controller/transport fixtures; disposable native socket-only PostgreSQL executing historical 008/009; remote connection environment excluded. No browser or actual hosted schema.",
+  "checks": [
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 736,
+      "files": 26,
+      "new_feed_tests": 15
+    },
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/workspace",
+      "result": "PASS",
+      "tests": 208,
+      "files": 18,
+      "new_feed_tests": 44
+    },
+    {
+      "command": "node scripts/test-restaurant-core-db.mjs",
+      "result": "PASS",
+      "assertions": 55,
+      "sandbox_note": "Socket startup required approved local execution. Initial native run caught a wrong column-privilege argument type, corrected before final pass. Temporary fixtures cleaned up."
+    },
+    {
+      "command": "node --max-old-space-size=384 node_modules/typescript/bin/tsc -p apps/workspace/tsconfig.app.json --noEmit",
+      "result": "PASS"
+    },
+    {
+      "command": "Focused ESLint on seven feed hook/controller/test files",
+      "result": "PASS"
+    },
+    {
+      "command": "Node syntax checks for staff routes and native harness",
+      "result": "PASS"
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "active_documents": 34,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run check:structure",
+      "result": "PASS",
+      "source_files": 322
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "artifact": "docs/generated/index.html"
+    },
+    {
+      "command": "Verify current SHA-256 source fingerprints",
+      "result": "PASS",
+      "matched_files": 30
+    }
+  ],
+  "not_run": [
+    "Hosted installed catalog, role/default ACL, views/aliases/publication preflight, actual-schema rehearsal or migration installation",
+    "Real PostgREST/GraphQL/RPC denial and legitimate hosted service workflows",
+    "Already-open realtime channels, queued events, provider reconnection/privacy behavior",
+    "Browser/mobile/keyboard and rapid actor/location/credential switch journeys",
+    "Remaining 13 restaurant tables, shared table/view/job/export/RPC authority and fine-grained action matrix",
+    "Dashboard/catalog actor cache, complete schemas/pagination, order/session/stock/payment atomicity",
+    "Production application build, load test, printer/provider integration and scoped sales signoff"
+  ],
+  "parent_status": "in-progress",
+  "production_certified": false
+}

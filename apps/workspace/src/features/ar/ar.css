@@ -1,0 +1,31 @@
+/* Shared AR surfaces, isolated from the existing menu styles. Codex, 2026-10-01. */
+.ar-preview-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #d9dfc9; background: #f1f4e9; color: #364830; border-radius: 8px; padding: 8px 10px; min-height: 36px; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.ar-preview-trigger:hover { background: #e3ebd4; }
+.ar-preview-trigger:focus-visible, .ar-dialog button:focus-visible, .ar-viewer button:focus-visible { outline: 3px solid #b36a36; outline-offset: 4px; }
+.ar-dialog { width: min(94vw, 620px); max-height: 92dvh; padding: 0; margin: auto; border: 1px solid #deded2; border-radius: 24px; background: #fffdf7; color: #273626; box-shadow: 0 30px 100px #14221855; overflow: auto; }
+.ar-dialog::backdrop { background: #122117aa; backdrop-filter: blur(5px); }
+.ar-dialog-content { padding: 24px; }
+.ar-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.ar-dialog-header h2 { font: 500 28px/1.2 Georgia, serif; margin: 6px 0 0; }
+.ar-eyebrow { text-transform: uppercase; font-size: 10px; letter-spacing: 2px; font-weight: 700; color: #7b846e; }
+.ar-icon-button { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; background: transparent; color: inherit; border: 1px solid #dcdfd2; border-radius: 50%; cursor: pointer; }
+.ar-viewer { width: 100%; }
+.ar-viewer-stage { position: relative; min-height: 310px; height: clamp(310px, 44vh, 490px); border: 1px solid #dedfd1; border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #fffef6 5%, #efeede 75%); }
+.ar-viewer model-viewer { width: 100%; height: 100%; min-height: 310px; --poster-color: transparent; }
+.ar-viewer-actions { padding: 16px 0 0; }
+.ar-primary-button, .ar-secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 13px 20px; border-radius: 12px; background: #344f35; border: 1px solid #344f35; color: #fffef5; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.ar-primary-button:hover { background: #243c27; }
+.ar-secondary-button { color: #344f35; background: transparent; }
+.ar-device-note { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: #727968; line-height: 1.6; margin: 0; }
+.ar-device-note svg { flex-shrink: 0; }
+.ar-loading, .ar-unavailable { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 26px; color: #64725d; font-size: 14px; }
+.ar-loading { pointer-events: none; }
+.ar-unavailable p { max-width: 320px; line-height: 1.7; margin: 0; }
+.ar-loading-ring { width: 30px; height: 30px; border: 2px solid #ccd4bd; border-top-color: #344f35; border-radius: 50%; animation: ar-spin 1s linear infinite; }
+.ar-rotate-hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; border-radius: 30px; padding: 8px 14px; background: #fffdf3cc; color: #6a725e; font-size: 11px; pointer-events: none; }
+.ar-dialog-footer { margin-top: 22px; border-top: 1px solid #e2e4d7; padding-top: 18px; }
+.ar-dialog-footer p { color: #7b806f; font-size: 12px; line-height: 1.6; margin: 0 0 16px; }
+.ar-dialog-footer .ar-primary-button, .ar-viewer-actions .ar-primary-button { width: 100%; }
+@keyframes ar-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ar-loading-ring { animation: none; } }
+@media (max-width: 480px) { .ar-dialog-content { padding: 18px; } .ar-dialog-header h2 { font-size: 24px; } }

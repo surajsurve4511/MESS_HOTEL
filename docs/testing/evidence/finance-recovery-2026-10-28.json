@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "startTime": "2026-10-28T13:32:20.559Z",
+    "duration": 19725.127,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "title": "@smoke /restaurant/finance opens the correct business screen",
+      "file": "navigation.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 12334
+        }
+      ]
+    },
+    {
+      "title": "@read finance: unavailable totals stay hidden until a real retry succeeds",
+      "file": "finance-recovery.spec.ts",
+      "results": [
+        {
+          "status": "passed",
+          "duration_ms": 5081
+        }
+      ]
+    }
+  ]
+}

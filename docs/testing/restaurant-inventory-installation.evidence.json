@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-14",
+  "project": "axhuylprunsmngrmknwp",
+  "authority": "Owner's enable-and-verify instruction following the prepared migration review",
+  "migration": "034",
+  "sha256": "f802b9c9af7c19aa0155badf6e2b80b2b987a644ab69e5eb191e832d1eaa16ec",
+  "rehearsal": {
+    "result": "PASS",
+    "transaction": "ROLLBACK",
+    "baseline_033_verified": true,
+    "initial_sandbox_dns_failure": true,
+    "approved_network_rerun": true
+  },
+  "installation": {
+    "result": "PASS",
+    "transaction": "COMMIT",
+    "keep_existing_data": true,
+    "artifact_fingerprint_checked": true,
+    "access_assertion_before_commit": true
+  },
+  "independent_read_only_verification": {
+    "result": "PASS",
+    "command": "node apps/api/scripts/supabase-products.mjs --verify-restaurant-inventory --project=axhuylprunsmngrmknwp",
+    "baseline_033_verified": true,
+    "function_bodies_signatures_config_and_authority_verified": 2,
+    "receipt_columns_verified": 10,
+    "receipt_keys_restricted_deletion_rls_and_effective_privileges_verified": true,
+    "retained_data_read": false,
+    "business_functions_invoked": false
+  },
+  "hosted_application_inventory_journeys": "NOT RUN",
+  "inventory_revision_deployment_confirmation": "NOT RUN",
+  "manual_device_acceptance": "NOT RUN",
+  "production_certified": false
+}

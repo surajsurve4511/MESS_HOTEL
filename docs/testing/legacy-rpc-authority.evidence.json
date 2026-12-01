@@ -1,0 +1,75 @@
+{
+  "task": "IMP-02",
+  "slice": "legacy-restaurant-rpc-and-replay",
+  "recorded_at": "2026-10-08T15:50:28.256111+00:00",
+  "revision": "Inherited dirty tree; fingerprints identify reviewed source, not a clean release artifact",
+  "source_sha256": {
+    "apps/api/src/products/restaurant/guestReplay.js": "658fff8063f6613bf53b5ebb6ee8d432d19e5c136e52288553b8c13b684fd13b",
+    "apps/api/src/products/restaurant/guest.routes.js": "3aee3b1f07826c05b9d938afe4f325405d4bbe19be52cece926fe8b0c7c8446b",
+    "apps/api/src/products/restaurant/guestSession.js": "0c45c3e23fa53ff5c80b51c133ee797fa2f54c702d0af2ae9589144bb6a7ec53",
+    "apps/api/src/lib/session.js": "0df35e0e41667962c18afac92199e10a702742531954acb1920d08f3febe0c34",
+    "apps/api/src/tests/guestReplay.unit.test.js": "d30dab1979598dd2d9c980d3d4fbaa0acb66e83846876d19cd2d100882942b2e",
+    "apps/api/src/tests/legacyRestaurantRpc.schema.sql": "c069803f9ecf3c2907bf045d7f29e3062cb71efd276fa158bf8488f0ff985c18",
+    "database/migrations/003a_schema_changes.sql": "75a6c20f8510a112ba49d4353e0059847f2c5eb56eab6a5d2d552322c163312e",
+    "database/migrations/003b_functions.sql": "da60083efc115ae67ad26ad883ec58fbf842b4c47e73d90f0154409c57febf8d",
+    "database/migrations/004b_rpc_defer_kot.sql": "01a0818839969e26dffcc9f829131f4eca3f476c0abe262ec9227f27e57bc414",
+    "database/proposals/legacy_restaurant_rpc_access.sql": "b9a38fe63ce862178accfc43d68ea4e8548475dec2fede89f556c43dce2a40c4",
+    "scripts/test-legacy-rpc-db.mjs": "dea309c0f4fe15b93a0a307b51e6d40c542e1034dbe6acbc2034d6496ccca5f5",
+    "apps/api/package.json": "1a0a2865b80252c1d6539eb625fdbf870064a4bba3513dcd9f021e2f55412ea4",
+    "package.json": "0d682caeb3576042b36bc566d7021bf86ca3d5aaf062865404e5b6e4a32feded",
+    "docs/testing/legacy-rpc.inventory.json": "1f56221a4e462a78da16b61e416ee2f0faaa4324ae3714e17d8796160b855171"
+  },
+  "deployment": "No remote operation; both anonymous-read and legacy-RPC proposals remain unnumbered and uninstalled. Installed SQL files unchanged.",
+  "environment": "Single-worker synthetic Express/middleware mocks; disposable native PostgreSQL executing historical migration functions; TCP disabled and remote connection environment excluded",
+  "checks": [
+    {
+      "command": "npm run test:unit --workspace @hospitalityos/api",
+      "result": "PASS",
+      "tests": 721,
+      "files": 25,
+      "new_replay_tests": 29
+    },
+    {
+      "command": "node scripts/test-legacy-rpc-db.mjs",
+      "result": "PASS",
+      "assertions": 40,
+      "sandbox_note": "Sandbox socket startup failed; approved local reruns passed and cleaned up temporary fixtures."
+    },
+    {
+      "command": "Node syntax checks for guestReplay, guest.routes and native harness",
+      "result": "PASS"
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "PASS",
+      "active_documents": 33,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run check:structure",
+      "result": "PASS",
+      "source_files": 314
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "PASS",
+      "artifact": "docs/generated/index.html"
+    },
+    {
+      "command": "Verify current SHA-256 source fingerprints",
+      "result": "PASS",
+      "matched_files": 14
+    }
+  ],
+  "not_run": [
+    "Hosted installed catalog/role/default ACL preflight, promotion/rehearsal/install",
+    "Real PostgREST RPC denial and actual-schema service ordering",
+    "Whole RPC actor/tenant/action and authenticated direct-write matrix",
+    "Browser/device/uncertain replay acceptance",
+    "Existing realtime-channel revocation and event privacy",
+    "Complete durable replay/payload/stock/pricing/financial transaction acceptance"
+  ],
+  "parent_status": "in-progress",
+  "production_certified": false
+}

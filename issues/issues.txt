@@ -1,0 +1,2 @@
+1. Under mess no option to delete mess. If I un check the active for business button then it gets deleted , but this button should be used for showing if mess is active , such as a mess can be inactivae for some days. 
+

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "packages/product-catalogue/src/index.js",
+    "packages/contracts/src/products.ts",
+    "packages/contracts/src/locations.d.ts",
+    "packages/contracts/src/cancellations.d.ts",
+    "packages/contracts/src/creditNotes.d.ts",
+    "packages/contracts/src/businessSetup.d.ts",
+    "packages/contracts/src/adminTransitions.d.ts",
+    "apps/workspace/src/platform/identity/lib/passwordSession.ts",
+    "apps/workspace/src/platform/locations/locationSelection.ts",
+    "apps/workspace/src/features/products/roomService.ts",
+    "packages/contracts/src/restaurantActions.d.ts"
+  ]
+}

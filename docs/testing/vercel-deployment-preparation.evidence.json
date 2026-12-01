@@ -1,0 +1,141 @@
+{
+  "date": "2026-10-13",
+  "scope": "Vercel workspace/API preparation after approved database migration 033",
+  "provider_choice": "User delegated best hosting choice; existing root Vercel API/workspace configuration retained.",
+  "source_sha256": {
+    ".vercelignore": "7ba50b0e6918a9fe0049eddca7a77cfb55a32945ab623e1472572582280443a7",
+    "vercel.json": "82c656bade731a5911b82d672f218f5a62fdd7bd389d4adf252449c54c641aa8",
+    "api/index.js": "be6dd3aa3392d81e38d6a84f93835437c922a1fa9e00e94ade276a4dca1f2666",
+    "packages/contracts/package.json": "496e73fb69931304ab1868a5f6f084be90883189b8039048220ba136f694f6bc",
+    "packages/contracts/src/imageUploadLimits.js": "f95f673d8172240ff9ccd5567bf9f715fe5707482a8cb691e2d3194e45685cb9",
+    "packages/contracts/src/imageUploadLimits.d.ts": "bebe7a78e675d622189ecfd027ee6f527cb3525f8e75d2d545d8dad79edfa63c",
+    "apps/api/src/operations/menu/upload.routes.js": "38afade95c35a1d188fcc7f6be6b6ac649b05293bb409f03a156ad5837371547",
+    "apps/api/src/tests/imageUpload.unit.test.js": "75357412a3038f11934affbf575d4220c5fa8ce5d19d32e0b578675ff09cefd8",
+    "apps/workspace/src/lib/imageUpload.ts": "b919756ccf59f7cc82ce0fbafa92cb9002bcc90f44caaeaf6f1a5d34ade9086c",
+    "apps/workspace/src/lib/imageUpload.unit.test.ts": "f90fbb1f47355522cc0e54dfd3af0ab9df48cf88548878aaaeb4037a44c1e224",
+    "apps/workspace/src/pages/DishesPage.tsx": "53e57bb29c19c85d27329e139f8db9afba5f7f0069288a8f32687ecec76a6be6",
+    "apps/workspace/vite.config.ts": "9f1120eb40f6f1660eff53bc14e473ff690f768f711048fe9f9054c38b262165",
+    "docs/api/image-uploads.openapi.json": "e8e260964bc945721d6ceb175b8a4d3a8c12b644b81bbc503be7f489bdb77673"
+  },
+  "artifact_sha256": {
+    "apps/workspace/dist/assets/ARModelViewer-CtsQ9yW_.js": "a998ce1dfded120bc3dae09b80faea9bf90b6da77790fe6d9a1b8e87e321419e",
+    "apps/workspace/dist/assets/AccountAccessPage-BFQhsHqP.js": "9669631c4a202f09136b0c45381126a37cc7b2b94e52df54e1478cb921d4530d",
+    "apps/workspace/dist/assets/AccountRegistrationPage-BJZHkhww.js": "7dc34d4d1661629a9194421b337948090201a09e60950a43abe5dfab36e76621",
+    "apps/workspace/dist/assets/App-CKZYn2LE.css": "d861fce25331f3945ece103dd4976af8f4f5c2dc9ba40d3cd686f2757269bcbb",
+    "apps/workspace/dist/assets/App-DveTnsRL.js": "61abf231090ae7bd3546b61aac29faf4418f0f081c5e6e608e7a6f2ded1c3507",
+    "apps/workspace/dist/assets/BusinessSetupPage-wx9qYKs0.js": "2d61351259e693459912b7c1471507856dfd02dd0b0e860dc90b1e4e5f18422a",
+    "apps/workspace/dist/assets/GuestExperiencePage-CSck6_Jn.css": "30bae3126b4247ccf3cd22847843fec97e222eb33c2dd9627ec69048f7d0013a",
+    "apps/workspace/dist/assets/GuestExperiencePage-CTNW0Aat.js": "e3a2324467ebf77c5a222853ccba8b8689849b15f986f5b7b2c0ff90ddf318ce",
+    "apps/workspace/dist/assets/JoinTeamPage-C4-D8XzS.js": "f55986d64d5f68352a76cba2a835fb77f963d4e821f3b60533d8c7a71ed9264a",
+    "apps/workspace/dist/assets/ProductWorkspacePage-DxURJXJ8.js": "24c4522775f5f85166b79a153b688dd6803dc10c2af8f3dd201ed3f823bf3cf4",
+    "apps/workspace/dist/assets/ProductsPage-C0JpeWab.js": "9c82b473c6a4a3af1d1ac6d3727bf3deef8cbc478147a7b8146345bff7688ade",
+    "apps/workspace/dist/assets/RoomServicePage-BmXMEEgo.js": "b72dc0ca267c49417c83bd10744498710636557a8dc70c70e4fc6e969f4d3ad4",
+    "apps/workspace/dist/assets/StayGuestPage-CkJi6jjI.js": "c1bfa624bc62a849fd0fd520caeeef8f33b3b28cdfb09e3b6301cdf70ff9940d",
+    "apps/workspace/dist/assets/TeamPage-Bwt_3P0n.js": "0f8dbe3039ed4374379532a142e05515f08d2ef5ce3524b70abd2bc50e26874d",
+    "apps/workspace/dist/assets/api-BaAHabCG.js": "33665b0a64cb9671de49ad35403b675469b9e8188645a5bc6a58b912bd0c9fef",
+    "apps/workspace/dist/assets/apiBase-CkClYnkm.js": "4668401b446ed57531e0a487a55e26dc4318fe9a4a0a179423bfcf45eff92e95",
+    "apps/workspace/dist/assets/ar-Bo76k_Ee.js": "c87598336fa7ba91c26de4c8840050007c757a53f296208bbf3affabe27c0b90",
+    "apps/workspace/dist/assets/ar-jTf1VxxH.css": "2c2e38236e48e743a9c6397e096b33289fb77bb3a07805494b3c7c43b9716818",
+    "apps/workspace/dist/assets/authStore-ByNZ12aO.js": "86eae0b1d6fa579a6184f379ed1da361e1488cdda10a2097b57b7ff58d84b28f",
+    "apps/workspace/dist/assets/building-2-CORduY8A.js": "01ed5f5ee994492a5c4a3fa9956821e07239917838758b513d504d588030ebe8",
+    "apps/workspace/dist/assets/businessAccess-WjSlm-WQ.js": "d7ba1b6a3d8aaa05c88425ee54ce19df046b931849b3263f22e4bde4f42582a4",
+    "apps/workspace/dist/assets/catalog-DyKYljr5.js": "d1614c41dd0fae5ef7a03076000318fd11088ce6cab9de26f02dbd8ff09bf527",
+    "apps/workspace/dist/assets/chef-hat-DIxM7bkE.js": "d12512f1ca43d79ee834e98605b54129ce5a42bd6eaba81ba60fe940dd0215e9",
+    "apps/workspace/dist/assets/index-B7JGKPoE.js": "616f27768e0f7d7e2f97f669e0af18972c3a0a22cc5529ace4b248cd856480b4",
+    "apps/workspace/dist/assets/index-BAZlHDiz.css": "02c68c334c9d5ffa143bf34cf8d69df744eeb59eca86aa0c99b4dcc1f4400944",
+    "apps/workspace/dist/assets/model-viewer-FXu0v758.js": "455602e3cfdc72d8928fc6aafff8f77171e28d9d2640725b4b949982b57eda06",
+    "apps/workspace/dist/assets/platform-Dl0AB-FM.css": "8c74f537ea2bae12fee6c03cad177fd519c0f684db6233849ea32fa35ad9a81a",
+    "apps/workspace/dist/assets/roomService-CzKmeo-B.js": "5ea7ba2c4cc774a63182ce3b64eb7cd03ec64ff307703985add86f69683d2958",
+    "apps/workspace/dist/assets/scan-line-Bp4IbqLw.js": "902eb2c279b1f5b05732404282559f33394a2cd43cbd91761cc4556eaaf6c25b",
+    "apps/workspace/dist/assets/schemas-DXaktSGi.js": "3d6b8e55f8c8e038102b9f4162bc52351da96f7ca6490eae2230a8dbe683e003",
+    "apps/workspace/dist/assets/schemas-Dc0219cM.js": "7539173fc44eb8709b6b164fa927d85f105b7966c97f1893ad04b29a5246609e",
+    "apps/workspace/dist/assets/supabase-kB2xWO3w.js": "0701cb892c3aea367a7c7adbf5746c882f2d3dccf93297f926a6799165516640",
+    "apps/workspace/dist/assets/utensils-BTMxsClY.js": "5317363413f0a0c873e9c1cd87b5ade58174dc64163f84dfc563ba503cd5ac4b",
+    "apps/workspace/dist/assets/x-DCLzXREb.js": "0984dd1f38422e16512cf6a9f9c24eb92e6fc358d2c49df953e17757fd70ebba",
+    "apps/workspace/dist/index.html": "9a863703ab9eaf730d9a41c7cd71ca36a39a56507787ea39d815dd75c5c84e63",
+    "apps/workspace/dist/models/README.md": "50086f676b70a3474f97a874e653104e903b62cbb497fdbdd9037f596296f1b6",
+    "apps/workspace/dist/models/demo-chai.glb": "968bab28ee30c0905e126a83fc1c7e42c8964efd7a7f1a1fa2638ed225aab43e",
+    "apps/workspace/dist/models/demo-gulab-jamun.glb": "7149cb3cfe4e6b8577952a47bf481eb7e3126cf90502f5ba740d9a72ebb300f1",
+    "apps/workspace/dist/models/demo-thali.glb": "a18b023cf9a16e018c37496f03529565f2d57e5ed0ae367de41f741433901fff",
+    "apps/workspace/dist/vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+  },
+  "corrected_behavior": "Vercel build and API startup derive a shared 4 MiB menu-image cap from VERCEL; standalone keeps 5 MiB. Oversized input is rejected before fetch/storage with accurate size text. Storage bucket and legacy JSON limit remain unchanged.",
+  "checks": [
+    {
+      "command": "API focused Vitest src/tests/imageUpload.unit.test.js",
+      "result": "passed",
+      "tests": 26
+    },
+    {
+      "command": "Workspace focused Vitest src/lib/imageUpload.unit.test.ts",
+      "result": "passed",
+      "tests": 14
+    },
+    {
+      "command": "VERCEL=1 NODE_OPTIONS=--max-old-space-size=512 npm run build --workspace @hospitalityos/workspace",
+      "result": "passed",
+      "modules": 2493,
+      "warning": "Existing optional model-viewer chunk exceeds advisory size threshold"
+    },
+    {
+      "command": "node scripts/test-production-startup.mjs",
+      "result": "passed",
+      "tests": 4,
+      "environment": "Isolated synthetic subprocesses; network/listening forbidden; sandbox EPERM rerun with scoped escalation"
+    },
+    {
+      "command": "Local deployment input validation against .vercelignore",
+      "result": "passed",
+      "required_inputs": 10,
+      "private_environment_files_included": false,
+      "details": "Required API/workspace/shared manifests retained; private envs, archived material, operator SQL/scripts and uploaded images excluded. No upload performed."
+    },
+    {
+      "command": "Focused helper/client/test/Vite lint; JS syntax; git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm run docs:check",
+      "result": "passed",
+      "active_documents": 40,
+      "srs_ids": 170,
+      "requirements": 123,
+      "tasks": 35
+    },
+    {
+      "command": "npm run check:structure",
+      "result": "passed",
+      "source_files": 362
+    },
+    {
+      "command": "npm run docs:build",
+      "result": "passed",
+      "output": "docs/generated"
+    }
+  ],
+  "external_sources": [
+    "https://vercel.com/docs/frameworks/frontend/vite",
+    "https://vercel.com/docs/frameworks/backend/express",
+    "https://vercel.com/docs/functions/limitations",
+    "https://vercel.com/docs/deployments/vercel-ignore"
+  ],
+  "installation_evidence": "billing-order-installation.evidence.json",
+  "connection": {
+    "available_plugin": "Vercel",
+    "installed": false,
+    "connected": false,
+    "suggested": true,
+    "project": null,
+    "application_url": null,
+    "required_action": "Install and connect the Vercel integration to identify an authorized project/team and deploy."
+  },
+  "deployed": false,
+  "storage_changed": false,
+  "sql_changed": false,
+  "production_certified": false,
+  "not_run": [
+    "Hosted packaging/routing/HTTP and manual device acceptance",
+    "Actual image upload/readback on the selected host",
+    "Application promotion and scoped release signoff"
+  ]
+}

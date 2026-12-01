@@ -1,0 +1,153 @@
+{
+  "date": "2026-10-14",
+  "scope": "GitLab publication preparation and secret-free validation from a fresh temporary copy; no application hosting or database changes.",
+  "source_sha256": {
+    ".gitlab-ci.yml": "5a85b9535707323967d5c68f7146ac7a3d5e7f41665a4d9a225afb1b884e9764",
+    ".gitlab/merge_request_templates/Default.md": "d935ff53985c837e0505ea43272cfd19bbbeca6deb12d632872e49c37da8dbef",
+    ".gitignore": "b0c0590984355199a994c5b6f54c5c14a936fdd66d1fcf155ce3c22cf55c68f9",
+    ".vercelignore": "01fa301bbe81d39cf482d9b1e53b7fdf6060a5d28081e2cd410da8cee443ad9b",
+    ".nvmrc": "b911698dc3cf3227d34d0ad6727f1c4408791203c9665de99ab959331a1fb07d",
+    "package.json": "fc745114a262143f2e4169f07584e8e6c3d41de0e7b21dfa35fc60a6ccde26b0",
+    "package-lock.json": "bac2c07f3c46ed8c3563e6801af3731c4d31d393b517be02e87eda7664fb2551",
+    "vercel.json": "7d65f6d1108017488e9e057a5c86f3413721afc0fdd6b50ff10921a2fd6eaa68",
+    "scripts/check-repository.mjs": "fc84531977ff76be5fbf483d582bfd107110552d26e78ef2d0706f66ae682b64",
+    "scripts/check-repository.test.mjs": "e0c5408085cfae001831b600f6739de5cd5ca9caa66dc625193a7112803056a4",
+    "apps/admin/test-query.js": "4c37c2100a4400e75713e73004c6753ec9a541e93579d36e002304f368b8532f",
+    "apps/workspace/test-auth.js": "0ccbbff0667da1d496005d904df9043973d6f958866eeaa317cc43aa3cccecd5",
+    "apps/api/src/seed-restaurant.js": "51188755592a42d9175a05760bb53148b7b4931966a1e49cffada58d233acd81",
+    "check-db.js": "67a4021a418e456c2f309fc03bdd6c873a9bc5277ed489a7140739989efa6020",
+    "README.md": "4c76c899a46372b3943aa8da0b9f76d36e697438b3254a82ce6bd78266c5152d",
+    "docs/operations/VERCEL_DEPLOYMENT.md": "91eef3812a20b6467860a4c44fad3ca282287c56c42a57a892e90811850fc680"
+  },
+  "checks": {
+    "clean_install": {
+      "command": "npm ci --ignore-scripts --cache /tmp/mess-gitlab-npm-cache --no-audit --no-fund",
+      "packages": 813,
+      "passed": true,
+      "node": "24.15.0",
+      "npm": "11.12.1"
+    },
+    "repository_guard": {
+      "tests": 5,
+      "candidate_files_at_scan": 723,
+      "passed": true,
+      "scope": "Current tracked/nonignored files; known credential formats and forbidden paths; not a comprehensive secret or history audit."
+    },
+    "unit_tests": {
+      "root": 42,
+      "workspace": 343,
+      "workspace_files": 25,
+      "api": 1021,
+      "api_files": 34,
+      "total": 1406,
+      "passed": true
+    },
+    "operator_tests": {
+      "storage": 14,
+      "restaurant_rollout": 19,
+      "billing_order_rollout": 59,
+      "billing_order_installation": 13,
+      "total": 105,
+      "passed": true
+    },
+    "production_startup": {
+      "tests": 4,
+      "synthetic_environment": true,
+      "network_forbidden": true,
+      "passed": true
+    },
+    "structure": {
+      "sources": 364,
+      "passed": true
+    },
+    "documentation": {
+      "active_documents": 40,
+      "srs_ids": 170,
+      "requirements": 123,
+      "tasks": 35,
+      "references_and_dependency_dag_valid": true,
+      "html_generated": true,
+      "passed": true
+    },
+    "vercel_workspace_build": {
+      "modules": 2493,
+      "VERCEL": "1",
+      "synthetic_public_configuration": true,
+      "passed": true
+    },
+    "admin_and_website_typechecks": {
+      "clean_copy": true,
+      "passed": true
+    },
+    "gitlab_yaml": {
+      "parsed": true,
+      "mandatory_jobs": 4,
+      "allow_failure_jobs": 0,
+      "hosted_lint_or_pipeline_run": true,
+      "hosted_lint_valid": true
+    },
+    "installed_sql": {
+      "files": 38,
+      "all_unchanged_from": "docs/testing/billing-order-installation.evidence.json"
+    }
+  },
+  "security": {
+    "current_embedded_credentials_removed": true,
+    "private_environments_uploads_reports_account_export_and_personal_provisioner_excluded": true,
+    "historical_findings": [
+      {
+        "path": "admin-panel/test-query.js",
+        "category": "Supabase service_role JWT",
+        "matches_current_project": true,
+        "validity_tested": false,
+        "action": "Revoke/rotate if still valid and update authorized consumers before deployment."
+      },
+      {
+        "path": "razorpay_test_api_keys_1782296484678.csv",
+        "category": "Razorpay test key export",
+        "working_tree_deleted": true,
+        "validity_tested": false,
+        "action": "Review/revoke exposed test credentials if still valid."
+      }
+    ],
+    "history_rewritten": false,
+    "secrets_rotated": false
+  },
+  "limitations": [
+    "Initial source commit passed all four GitLab jobs in an explicitly triggered pipeline. A subsequent documentation-only commit records these results; its own pipeline must be checked separately. Main branch protection and successful-pipeline merge requirements were configured and verified.",
+    "Vercel native Git deployments do not automatically wait for GitLab CI.",
+    "Broad lint is not clean: workspace 481 errors/11 warnings; website 1 error/1 warning; admin passes. CI runs typechecks and tests but does not claim lint acceptance.",
+    "Build retains the existing large optional model-viewer chunk warning.",
+    "npm reports existing deprecated xss-clean, uuid and eslint packages; dependency upgrades are outside this preparation.",
+    "Legacy check-db.js requires bcryptjs, absent from active workspace dependencies; it is not a production entry point.",
+    "No hosted API, browser, payment, recovery or release signoff was performed."
+  ],
+  "database_changed": false,
+  "application_deployed": false,
+  "production_certified": false,
+  "publication": {
+    "branch": "chore/gitlab-vercel-ready",
+    "verified_commit": "e4bc41808ba668b7cafd4af9b04f86ef6c67b54c",
+    "merge_request": "https://gitlab.com/surajsurve4511/mess/-/merge_requests/1",
+    "draft": true,
+    "main_merged": false,
+    "pipeline": {
+      "id": 2947407480,
+      "url": "https://gitlab.com/surajsurve4511/mess/-/pipelines/2947407480",
+      "source": "api",
+      "jobs": {
+        "source_and_docs": "success",
+        "isolated_unit_tests": "success",
+        "startup_and_operator_guards": "success",
+        "vercel_workspace_build": "success"
+      }
+    },
+    "remote_settings": {
+      "main_direct_push_access": "No one",
+      "main_merge_access": "Maintainers",
+      "force_push_allowed": false,
+      "successful_pipeline_required": true,
+      "merge_on_skipped_pipeline_allowed": false
+    }
+  }
+}

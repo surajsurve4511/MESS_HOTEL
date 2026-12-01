@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-29",
+  "errors": 308,
+  "warnings": 10,
+  "rules": {
+    "react-hooks/exhaustive-deps": 10,
+    "@typescript-eslint/no-explicit-any": 304,
+    "react-refresh/only-export-components": 4
+  }
+}

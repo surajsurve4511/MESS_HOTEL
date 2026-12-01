@@ -1,0 +1,34 @@
+# Workspace/API deployment inputs only. Codex, 2026-10-13.
+# Deploy from the repository root so /api and shared packages stay together.
+/*
+!/api
+!/api/**
+!/apps
+!/apps/**
+!/packages
+!/packages/**
+!/package.json
+!/package-lock.json
+!/scripts
+/scripts/*
+!/scripts/build-vercel.mjs
+!/vercel.json
+!/.vercelignore
+
+**/node_modules/
+**/dist/
+**/.next/
+**/.vercel/
+**/.env
+**/.env.*
+!/apps/workspace/.env.production
+**/uploads/
+**/*.log
+**/razorpay*keys*.csv
+**/*.tsbuildinfo
+**/tests/report/
+/apps/workspace/messes.csv
+/apps/workspace/recovered_app_tsx.jsonl
+/apps/workspace/provision-pranit.js
+/apps/api/scripts/
+/apps/api/src/tests/

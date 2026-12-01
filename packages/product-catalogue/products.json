@@ -1,0 +1,35 @@
+[
+  {
+    "id": "mess", "name": "MessMaster", "tagline": "Know who is eating. Collect what is due.",
+    "audience": "Hostels, PG operators, college messes and subscription kitchens",
+    "outcome": "Meal planning, subscriber dues and member meal reservations in one workspace.",
+    "route": "/mess-operations", "unit": "active members", "trialDays": 14,
+    "features": ["Member subscriptions", "Published meal menus", "Meal reservations and redemption", "Attendance and dues", "Inventory and purchasing"],
+    "plans": [
+      {"id": "starter", "name": "Starter", "monthlyPaise": 99900, "capacity": 150, "locations": 1},
+      {"id": "pro", "name": "Growth", "monthlyPaise": 249900, "capacity": 500, "locations": 3}
+    ]
+  },
+  {
+    "id": "restaurant", "name": "DineMaster", "tagline": "Every order reaches the kitchen. Every bill has a trail.",
+    "audience": "Independent restaurants, cafés and hotel restaurants",
+    "outcome": "Table ordering, kitchen fulfilment and recorded settlement with trusted prices.",
+    "route": "/restaurant-operations", "unit": "tables", "trialDays": 14,
+    "features": ["QR guest ordering", "Table and takeaway orders", "Kitchen workflow", "Selling prices and availability", "Settlement history"],
+    "plans": [
+      {"id": "starter", "name": "Starter", "monthlyPaise": 149900, "capacity": 30, "locations": 1},
+      {"id": "pro", "name": "Growth", "monthlyPaise": 349900, "capacity": 100, "locations": 3}
+    ]
+  },
+  {
+    "id": "room_service", "name": "StayServe", "tagline": "From the guest's room to the kitchen to the bill.",
+    "audience": "Independent hotels, lodges and resorts",
+    "outcome": "Verified guest stays, room-service delivery and an auditable food-service folio.",
+    "route": "/room-service", "unit": "rooms", "trialDays": 14,
+    "features": ["Room directory", "Guest check-in and check-out", "Private guest ordering links", "Delivery tracking", "Guest food-service folio"],
+    "plans": [
+      {"id": "starter", "name": "Starter", "monthlyPaise": 199900, "capacity": 30, "locations": 1},
+      {"id": "pro", "name": "Growth", "monthlyPaise": 499900, "capacity": 100, "locations": 3}
+    ]
+  }
+]

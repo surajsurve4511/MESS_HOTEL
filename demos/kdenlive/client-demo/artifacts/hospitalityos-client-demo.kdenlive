@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mlt LC_NUMERIC="C" version="7.40.0" producer="main_bin">
+  <profile description="HospitalityOS Client Demo" width="1920" height="1080" progressive="1" sample_aspect_num="1" sample_aspect_den="1" display_aspect_num="1920" display_aspect_den="1080" frame_rate_num="25" frame_rate_den="1" colorspace="709"/>
+  <producer id="producer0" in="0" out="664">
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="resource">/home/suraj/Suraj/MY_OS/MESS/demos/client-demo.mp4</property>
+    <property name="length">665</property>
+    <property name="kdenlive:clipname">client-demo.mp4</property>
+    <property name="kdenlive:id">2</property>
+    <property name="kdenlive_mcp.asset">eyJpZCI6IjI5ZDk2MjBiLTJjZmItNDQ5Yi05YzA5LTYzNGQ3YTc3ODdhOSIsIm5hbWUiOiJjbGllbnQtZGVtby5tcDQiLCJraW5kIjoidmlkZW8iLCJsb2NhdGlvbiI6eyJraW5kIjoiZXh0ZXJuYWwiLCJwYXRoIjoiL2hvbWUvc3VyYWovU3VyYWovTVlfT1MvTUVTUy9kZW1vcy9jbGllbnQtZGVtby5tcDQifSwic2hhMjU2IjoiMTQwNTA0YWI0NWFlZTg5MjJjZWJmNzAyNjU4NTRjN2ZhZDg5ZGM2OWFiZDExMGM5OWZkM2QyYmJiMzM1ZWJjNCIsInByb2JlIjp7ImR1cmF0aW9uRnJhbWVzIjo2NjUsImR1cmF0aW9uU2Vjb25kcyI6MjYuNiwiZm9ybWF0TmFtZSI6Im1vdixtcDQsbTRhLDNncCwzZzIsbWoyIiwic2l6ZUJ5dGVzIjoyMDE0NTUwLCJ2aWRlbyI6eyJjb2RlYyI6ImgyNjQiLCJ3aWR0aCI6MTkyMCwiaGVpZ2h0IjoxMDgwLCJmcmFtZVJhdGUiOnsibnVtZXJhdG9yIjoyNSwiZGVub21pbmF0b3IiOjF9LCJ2YXJpYWJsZUZyYW1lUmF0ZSI6dHJ1ZSwicm90YXRpb24iOjAsInBpeGVsRm9ybWF0IjoieXV2NDIwcCIsImNvbG9yUHJpbWFyaWVzIjpudWxsLCJjb2xvclRyYW5zZmVyIjpudWxsLCJjb2xvclNwYWNlIjpudWxsfSwiYXVkaW8iOm51bGx9fQ==</property>
+  </producer>
+  <producer id="black_track" in="0" out="664">
+    <property name="length">2147483647</property>
+    <property name="eof">continue</property>
+    <property name="resource">black</property>
+    <property name="mlt_service">color</property>
+    <property name="mlt_image_format">rgba</property>
+  </producer>
+  <playlist id="playlist0">
+    <property name="kdenlive_mcp.track">eyJpZCI6ImVjZDQwNjk5LTJhZDItNDZiMC1hN2I5LTRjODM0YWQ4MGE1ZiIsIm5hbWUiOiJWMSIsImtpbmQiOiJ2aWRlbyIsImxvY2tlZCI6ZmFsc2UsInN5bmNMb2NrZWQiOnRydWUsIm11dGVkIjpmYWxzZSwiaGlkZGVuIjpmYWxzZSwiY2xpcHMiOlt7ImlkIjoiZjQzMzhiYTctM2IzMy00ZDIxLTllZGYtYzQ3OWU2NWQ1NjdjIiwiYXNzZXRJZCI6IjI5ZDk2MjBiLTJjZmItNDQ5Yi05YzA5LTYzNGQ3YTc3ODdhOSIsIm5hbWUiOiJjbGllbnQtZGVtby5tcDQiLCJ0aW1lbGluZVN0YXJ0IjowLCJzb3VyY2VJbiI6MCwic291cmNlT3V0Ijo2NjUsInNwZWVkIjp7Im51bWVyYXRvciI6MSwiZGVub21pbmF0b3IiOjF9LCJ0cmFuc2Zvcm0iOnsieCI6MCwieSI6MCwid2lkdGgiOjEsImhlaWdodCI6MSwicm90YXRpb24iOjB9LCJjcm9wIjp7InRvcCI6MCwicmlnaHQiOjAsImJvdHRvbSI6MCwibGVmdCI6MH0sIm9wYWNpdHkiOjEsImF1ZGlvIjp7InZvbHVtZSI6MSwicGFuIjowLCJtdXRlZCI6ZmFsc2V9LCJsaW5rZWRDbGlwSWRzIjpbXSwicHJvcGVydHlLZXlmcmFtZXMiOnt9LCJlZmZlY3RzIjpbXX1dLCJlZmZlY3RzIjpbXX0=</property>
+    <entry producer="producer0" in="0" out="664">
+      <property name="kdenlive:id">2</property>
+      <property name="kdenlive_mcp.clip">eyJpZCI6ImY0MzM4YmE3LTNiMzMtNGQyMS05ZWRmLWM0NzllNjVkNTY3YyIsImFzc2V0SWQiOiIyOWQ5NjIwYi0yY2ZiLTQ0OWItOWMwOS02MzRkN2E3Nzg3YTkiLCJuYW1lIjoiY2xpZW50LWRlbW8ubXA0IiwidGltZWxpbmVTdGFydCI6MCwic291cmNlSW4iOjAsInNvdXJjZU91dCI6NjY1LCJzcGVlZCI6eyJudW1lcmF0b3IiOjEsImRlbm9taW5hdG9yIjoxfSwidHJhbnNmb3JtIjp7IngiOjAsInkiOjAsIndpZHRoIjoxLCJoZWlnaHQiOjEsInJvdGF0aW9uIjowfSwiY3JvcCI6eyJ0b3AiOjAsInJpZ2h0IjowLCJib3R0b20iOjAsImxlZnQiOjB9LCJvcGFjaXR5IjoxLCJhdWRpbyI6eyJ2b2x1bWUiOjEsInBhbiI6MCwibXV0ZWQiOmZhbHNlfSwibGlua2VkQ2xpcElkcyI6W10sInByb3BlcnR5S2V5ZnJhbWVzIjp7fSwiZWZmZWN0cyI6W119</property>
+    </entry>
+  </playlist>
+  <playlist id="playlist1"/>
+  <tractor id="tractor0" in="0" out="664">
+    <property name="kdenlive:track_name">V1</property>
+    <property name="kdenlive:trackheight">67</property>
+    <property name="kdenlive:timeline_active">1</property>
+    <property name="kdenlive:collapsed">0</property>
+    <track hide="audio" producer="playlist0"/>
+    <track hide="audio" producer="playlist1"/>
+  </tractor>
+  <tractor id="{c071d0fc-81ad-42c8-a721-94fbbe704b7a}" in="0" out="664">
+    <property name="kdenlive:uuid">{c071d0fc-81ad-42c8-a721-94fbbe704b7a}</property>
+    <property name="kdenlive:clipname">HospitalityOS Client Demo</property>
+    <property name="kdenlive:sequenceproperties.hasAudio">0</property>
+    <property name="kdenlive:sequenceproperties.hasVideo">1</property>
+    <property name="kdenlive:sequenceproperties.activeTrack">0</property>
+    <property name="kdenlive:sequenceproperties.tracksCount">1</property>
+    <property name="kdenlive:sequenceproperties.documentuuid">{c071d0fc-81ad-42c8-a721-94fbbe704b7a}</property>
+    <property name="kdenlive:duration">665</property>
+    <property name="kdenlive:maxduration">665</property>
+    <property name="kdenlive:producer_type">17</property>
+    <property name="kdenlive:id">1</property>
+    <property name="kdenlive:clip_type">0</property>
+    <property name="kdenlive:file_hash">03703d223a50da1c23d301409174d65d</property>
+    <property name="kdenlive:folderid">1</property>
+    <property name="kdenlive:sequenceproperties.groups">[]</property>
+    <track producer="black_track"/>
+    <track producer="tractor0"/>
+    <transition id="transition0">
+      <property name="a_track">0</property>
+      <property name="b_track">1</property>
+      <property name="mlt_service">qtblend</property>
+      <property name="internal_added">237</property>
+      <property name="always_active">1</property>
+    </transition>
+  </tractor>
+  <playlist id="main_bin">
+    <property name="kdenlive:folder.-1.1">Sequences</property>
+    <property name="kdenlive:sequenceFolder">1</property>
+    <property name="kdenlive:docproperties.audioChannels">2</property>
+    <property name="kdenlive:docproperties.compositing">1</property>
+    <property name="kdenlive:docproperties.documentid">540091851751016</property>
+    <property name="kdenlive:docproperties.enableTimelineZone">0</property>
+    <property name="kdenlive:docproperties.enableproxy">0</property>
+    <property name="kdenlive:docproperties.generateproxy">0</property>
+    <property name="kdenlive:docproperties.kdenliveversion">26.04.2</property>
+    <property name="kdenlive:docproperties.profile">atsc_1080p_25</property>
+    <property name="kdenlive:docproperties.uuid">{c071d0fc-81ad-42c8-a721-94fbbe704b7a}</property>
+    <property name="kdenlive:docproperties.version">1.1</property>
+    <property name="kdenlive:docproperties.patchversion">1</property>
+    <property name="kdenlive:docproperties.opensequences">{c071d0fc-81ad-42c8-a721-94fbbe704b7a}</property>
+    <property name="kdenlive:docproperties.activetimeline">{c071d0fc-81ad-42c8-a721-94fbbe704b7a}</property>
+    <property name="xml_retain">1</property>
+    <property name="kdenlive_mcp.project">eyJwcm9qZWN0Ijp7InNjaGVtYVZlcnNpb24iOjIsImlkIjoiYzA3MWQwZmMtODFhZC00MmM4LWE3MjEtOTRmYmJlNzA0YjdhIiwicmV2aXNpb24iOjMsIm5hbWUiOiJIb3NwaXRhbGl0eU9TIENsaWVudCBEZW1vIiwiY3JlYXRlZEF0IjoiMjAyNi0xMS0yMVQxNjo1MjoxMS42NTdaIiwidXBkYXRlZEF0IjoiMjAyNi0xMS0yMVQxNjo1MjoxMy4xMzFaIiwic2V0dGluZ3MiOnsiZnBzIjp7Im51bWVyYXRvciI6MjUsImRlbm9taW5hdG9yIjoxfSwid2lkdGgiOjE5MjAsImhlaWdodCI6MTA4MCwiYXVkaW9TYW1wbGVSYXRlIjo0ODAwMCwiY29sb3IiOnsicHJpbWFyaWVzIjoiYnQ3MDkiLCJ0cmFuc2ZlciI6ImJ0NzA5IiwibWF0cml4IjoiYnQ3MDkiLCJyYW5nZSI6ImxpbWl0ZWQifSwiZXhwb3J0RGVmYXVsdHMiOnsicHJvZmlsZSI6Im1lenphbmluZS1mZnYxIiwidmlkZW9Db2RlYyI6ImZmdjEiLCJhdWRpb0NvZGVjIjoicGNtX3MxNmxlIn19LCJhc3NldHMiOlt7ImlkIjoiMjlkOTYyMGItMmNmYi00NDliLTljMDktNjM0ZDdhNzc4N2E5IiwibmFtZSI6ImNsaWVudC1kZW1vLm1wNCIsImtpbmQiOiJ2aWRlbyIsImxvY2F0aW9uIjp7ImtpbmQiOiJleHRlcm5hbCIsInBhdGgiOiIvaG9tZS9zdXJhai9TdXJhai9NWV9PUy9NRVNTL2RlbW9zL2NsaWVudC1kZW1vLm1wNCJ9LCJzaGEyNTYiOiIxNDA1MDRhYjQ1YWVlODkyMmNlYmY3MDI2NTg1NGM3ZmFkODlkYzY5YWJkMTEwYzk5ZmQzZDJiYmIzMzVlYmM0IiwicHJvYmUiOnsiZHVyYXRpb25GcmFtZXMiOjY2NSwiZHVyYXRpb25TZWNvbmRzIjoyNi42LCJmb3JtYXROYW1lIjoibW92LG1wNCxtNGEsM2dwLDNnMixtajIiLCJzaXplQnl0ZXMiOjIwMTQ1NTAsInZpZGVvIjp7ImNvZGVjIjoiaDI2NCIsIndpZHRoIjoxOTIwLCJoZWlnaHQiOjEwODAsImZyYW1lUmF0ZSI6eyJudW1lcmF0b3IiOjI1LCJkZW5vbWluYXRvciI6MX0sInZhcmlhYmxlRnJhbWVSYXRlIjp0cnVlLCJyb3RhdGlvbiI6MCwicGl4ZWxGb3JtYXQiOiJ5dXY0MjBwIiwiY29sb3JQcmltYXJpZXMiOm51bGwsImNvbG9yVHJhbnNmZXIiOm51bGwsImNvbG9yU3BhY2UiOm51bGx9LCJhdWRpbyI6bnVsbH19XSwidHJhY2tzIjpbeyJpZCI6ImVjZDQwNjk5LTJhZDItNDZiMC1hN2I5LTRjODM0YWQ4MGE1ZiIsIm5hbWUiOiJWMSIsImtpbmQiOiJ2aWRlbyIsImxvY2tlZCI6ZmFsc2UsInN5bmNMb2NrZWQiOnRydWUsIm11dGVkIjpmYWxzZSwiaGlkZGVuIjpmYWxzZSwiY2xpcHMiOlt7ImlkIjoiZjQzMzhiYTctM2IzMy00ZDIxLTllZGYtYzQ3OWU2NWQ1NjdjIiwiYXNzZXRJZCI6IjI5ZDk2MjBiLTJjZmItNDQ5Yi05YzA5LTYzNGQ3YTc3ODdhOSIsIm5hbWUiOiJjbGllbnQtZGVtby5tcDQiLCJ0aW1lbGluZVN0YXJ0IjowLCJzb3VyY2VJbiI6MCwic291cmNlT3V0Ijo2NjUsInNwZWVkIjp7Im51bWVyYXRvciI6MSwiZGVub21pbmF0b3IiOjF9LCJ0cmFuc2Zvcm0iOnsieCI6MCwieSI6MCwid2lkdGgiOjEsImhlaWdodCI6MSwicm90YXRpb24iOjB9LCJjcm9wIjp7InRvcCI6MCwicmlnaHQiOjAsImJvdHRvbSI6MCwibGVmdCI6MH0sIm9wYWNpdHkiOjEsImF1ZGlvIjp7InZvbHVtZSI6MSwicGFuIjowLCJtdXRlZCI6ZmFsc2V9LCJsaW5rZWRDbGlwSWRzIjpbXSwicHJvcGVydHlLZXlmcmFtZXMiOnt9LCJlZmZlY3RzIjpbXX1dLCJlZmZlY3RzIjpbXX1dLCJ0cmFuc2l0aW9ucyI6W10sInRleHRzIjpbeyJpZCI6IjExYTdlMWIyLTY4MzMtNDljMy1hOTZjLTNlZDZlZWQ3MTJjOSIsInN0YXJ0IjoxMiwiZW5kIjo4NywidGV4dCI6Ikhvc3BpdGFsaXR5T1MgfCBDbGllbnQgd2Fsa3Rocm91Z2giLCJzdHlsZSI6eyJwcmVzZXQiOiJkZWZhdWx0IiwiZm9udEZhbWlseSI6IlNhbnMiLCJmb250U2l6ZSI6NywiY29sb3IiOiIjZmZmZmZmZmYiLCJiYWNrZ3JvdW5kQ29sb3IiOiIjMDAwMDAwMDAiLCJ4IjowLjA2LCJ5IjowLjA1LCJ3aWR0aCI6MC41NSwiaGVpZ2h0IjowLjE1LCJob3Jpem9udGFsQWxpZ24iOiJjZW50ZXIiLCJ2ZXJ0aWNhbEFsaWduIjoibWlkZGxlIn19XSwiY2FwdGlvbnMiOltdLCJtYXJrZXJzIjpbXSwibWFzdGVyRWZmZWN0cyI6W119LCJleHBvcnRlZEF0IjoiMjAyNi0xMS0yMVQxNjo1MjoxMy4xMzFaIiwidGFyZ2V0Ijoia2RlbmxpdmUtMjYuMDQifQ==</property>
+    <entry producer="producer0" in="0" out="664"/>
+    <entry producer="{c071d0fc-81ad-42c8-a721-94fbbe704b7a}" in="0" out="664"/>
+  </playlist>
+  <tractor id="project_tractor" in="0" out="664">
+    <property name="kdenlive:projectTractor">1</property>
+    <track producer="{c071d0fc-81ad-42c8-a721-94fbbe704b7a}" in="0" out="664"/>
+  </tractor>
+</mlt>

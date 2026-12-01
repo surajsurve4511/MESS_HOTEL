@@ -1,0 +1,135 @@
+{
+  "assets": [
+    {
+      "id": "419534ed-af34-45e8-bafb-132092a471c8",
+      "kind": "video",
+      "location": {
+        "kind": "external",
+        "path": "/home/suraj/Suraj/MY_OS/MESS/demos/marketing-demo.mp4"
+      },
+      "name": "marketing-demo.mp4",
+      "probe": {
+        "audio": null,
+        "durationFrames": 665,
+        "durationSeconds": 26.6,
+        "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+        "sizeBytes": 3107421,
+        "video": {
+          "codec": "h264",
+          "colorPrimaries": null,
+          "colorSpace": null,
+          "colorTransfer": null,
+          "frameRate": {
+            "denominator": 1,
+            "numerator": 25
+          },
+          "height": 1080,
+          "pixelFormat": "yuv420p",
+          "rotation": 0,
+          "variableFrameRate": true,
+          "width": 1920
+        }
+      },
+      "sha256": "2e08900b4a0c2d55ebe1b56959a2967fa3ac072bb693d7e6dbdd7db0ab88119d"
+    }
+  ],
+  "captions": [],
+  "createdAt": "2026-11-21T16:52:13.753Z",
+  "id": "97125f73-141e-4b1a-81a1-3f8e4a080ade",
+  "markers": [],
+  "masterEffects": [],
+  "name": "HospitalityOS Marketing Demo",
+  "revision": 3,
+  "schemaVersion": 2,
+  "settings": {
+    "audioSampleRate": 48000,
+    "color": {
+      "matrix": "bt709",
+      "primaries": "bt709",
+      "range": "limited",
+      "transfer": "bt709"
+    },
+    "exportDefaults": {
+      "audioCodec": "pcm_s16le",
+      "profile": "mezzanine-ffv1",
+      "videoCodec": "ffv1"
+    },
+    "fps": {
+      "denominator": 1,
+      "numerator": 25
+    },
+    "height": 1080,
+    "width": 1920
+  },
+  "texts": [
+    {
+      "end": 87,
+      "id": "9b942e4c-a401-4bd7-9e0c-39f239bb373f",
+      "start": 12,
+      "style": {
+        "backgroundColor": "#00000000",
+        "color": "#ffffffff",
+        "fontFamily": "Sans",
+        "fontSize": 7,
+        "height": 0.15,
+        "horizontalAlign": "center",
+        "preset": "default",
+        "verticalAlign": "middle",
+        "width": 0.55,
+        "x": 0.06,
+        "y": 0.05
+      },
+      "text": "HospitalityOS | Product overview"
+    }
+  ],
+  "tracks": [
+    {
+      "clips": [
+        {
+          "assetId": "419534ed-af34-45e8-bafb-132092a471c8",
+          "audio": {
+            "muted": false,
+            "pan": 0,
+            "volume": 1
+          },
+          "crop": {
+            "bottom": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0
+          },
+          "effects": [],
+          "id": "4e96032c-76ca-4182-b2aa-1a779835da13",
+          "linkedClipIds": [],
+          "name": "marketing-demo.mp4",
+          "opacity": 1,
+          "propertyKeyframes": {},
+          "sourceIn": 0,
+          "sourceOut": 665,
+          "speed": {
+            "denominator": 1,
+            "numerator": 1
+          },
+          "timelineStart": 0,
+          "transform": {
+            "height": 1,
+            "rotation": 0,
+            "width": 1,
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "effects": [],
+      "hidden": false,
+      "id": "841ceff0-4f29-43bb-b3c6-309ce0b983a5",
+      "kind": "video",
+      "locked": false,
+      "muted": false,
+      "name": "V1",
+      "syncLocked": true
+    }
+  ],
+  "transitions": [],
+  "updatedAt": "2026-11-21T16:52:15.229Z"
+}
