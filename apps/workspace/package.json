@@ -36,7 +36,7 @@
     "react-hot-toast": "2.6.0",
     "react-router-dom": "7.13.1",
     "recharts": "3.8.1",
-    "zod": "4.4.3",
+    "zod": "4.6.7",
     "zustand": "5.0.11"
   },
   "devDependencies": {
@@ -47,7 +47,7 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react-swc": "4.2.3",
     "@vitest/ui": "4.1.9",
-    "autocannon": "8.0.0",
+    "autocannon": "9.0.0",
     "eslint": "9.39.3",
     "eslint-plugin-react-hooks": "7.0.1",
     "eslint-plugin-react-refresh": "0.4.26",
@@ -56,7 +56,7 @@
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.56.1",
-    "vite": "7.3.1",
-    "vitest": "4.1.9"
+    "vite": "7.3.7",
+    "vitest": "4.1.11"
   }
 }
