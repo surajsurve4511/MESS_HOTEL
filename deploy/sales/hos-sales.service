@@ -1,0 +1,9 @@
+[Unit]
+Description=HospitalityOS pilot tracking and internal reminders
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=5min
+ExecStart=/usr/bin/node %h/.local/share/hos-sales/sync.mjs
