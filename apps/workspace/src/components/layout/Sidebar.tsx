@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useAuthStore } from '@/stores/authStore'
 import toast from 'react-hot-toast'
 import { products } from '@/features/products/catalog'
-import { accountNavigation, productForPath, productHome, productNavigation, filterNavigationByRole } from '@/platform/products/productNavigation'
+import { accountNavigation, productForPath, productHome, filterNavigationByRole } from '@/platform/products/productNavigation'
 import { useProductAccess } from '@/platform/products/useProductAccess'
 
 interface NavMeta {

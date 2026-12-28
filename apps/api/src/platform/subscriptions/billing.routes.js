@@ -1,7 +1,7 @@
 import {freezeDueMealSessions} from '../../products/mess/sessionWorker.js';
 /** Owner-scoped recurring Razorpay subscriptions, mode isolation, reconciliation, and raw signed webhooks. Codex, 2026-11-24. */
 import express from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { rateLimitIdentity } from '../security/rateLimitIdentity.js';
 import Razorpay from 'razorpay';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';

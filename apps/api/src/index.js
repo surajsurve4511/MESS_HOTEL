@@ -10,7 +10,7 @@ import cors from 'cors';
 import { resolveCorsOrigins, resolveLocalApp } from './platform/security/corsOrigins.js';
 import { isIdentityContextRead } from './platform/security/identityRateLimit.js';
 import { rateLimitIdentity } from './platform/security/rateLimitIdentity.js';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import supabaseAdmin from './platform/data/supabase.js';

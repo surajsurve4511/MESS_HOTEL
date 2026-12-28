@@ -1,13 +1,10 @@
 /** Unit tests for DataTransferControls (IMP-06 / PLT-10 / INT-06).
  * Antigravity, 2026-11-24. */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import DataTransferControls from './DataTransferControls';
 import {
-    sanitizeCsvCell,
-    formatCsvRow,
-    parseCsvContent,
     importPreviewInputSchema,
     importCommitInputSchema,
     exportRequestInputSchema,

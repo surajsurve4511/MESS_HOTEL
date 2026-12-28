@@ -127,7 +127,7 @@ describe('identity rate limiting', () => {
     it('context reads do not exhaust the credential budget; writes still do', async () => {
         const { default: express } = await import('express');
         const { default: request } = await import('supertest');
-        const { default: rateLimit } = await import('express-rate-limit');
+        const { rateLimit } = await import('express-rate-limit');
         const { isIdentityContextRead } = await import('../platform/security/identityRateLimit.js');
         const app = express();
         app.use(rateLimit({ windowMs: 60_000, limit: 2, skip: isIdentityContextRead }));
