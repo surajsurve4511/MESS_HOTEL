@@ -1,6 +1,6 @@
 /** Error boundary unit test in memory. */
 import { describe, it, expect, vi } from 'vitest'
-import { createElement, useState } from 'react'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -60,9 +60,9 @@ describe('ErrorBoundary', () => {
     const onReset = vi.fn()
     const boundary = new ErrorBoundary({ children: 'CHILD', onReset })
     boundary.state = { hasError: true, error: new Error('Boom') }
-    boundary.setState = vi.fn((newState) => {
-      Object.assign(boundary.state, newState)
-    }) as any
+    vi.spyOn(boundary, 'setState').mockImplementation(newState => {
+      if (newState && typeof newState === 'object') Object.assign(boundary.state, newState)
+    })
 
     boundary.handleReset()
     expect(onReset).toHaveBeenCalled()

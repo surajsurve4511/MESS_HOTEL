@@ -4,7 +4,7 @@
  * Author: Codex, 2026-11-24.
  */
 import { describe, it, expect } from 'vitest';
-import { products, productIds, getPlan } from '../platform/subscriptions/products.js';
+import { products, productIds, getPlan } from '@hospitalityos/product-catalogue';
 
 describe('Versioned Packages & Catalogue Terms (SUB-07 / SUB-09)', () => {
   it('every approved product has explicit units, trial days, starter and pro plans', () => {
